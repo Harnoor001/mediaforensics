@@ -1,0 +1,82 @@
+# Dataset and generator licence registry.
+#
+# Every dataset named in a training manifest must be listed here, and training checks
+# the manifest against this file (see src/mediaforensics/licensing.py).
+#
+#   commercial_use: true     terms allow commercial use (possibly with conditions in `terms`)
+#   commercial_use: false    terms forbid commercial use
+#   commercial_use: unknown  not checked yet; treated as false under the "commercial" policy
+#
+# This is our record of each licence, not legal advice. Re-check the terms at `source`
+# before use, and update this file (with the date) when they change.
+
+datasets:
+  # --- Research-only video sets (planned video layer) ---
+  faceforensics_pp:
+    modality: video
+    commercial_use: false
+    terms: Non-commercial research only; access requires accepting the FaceForensics++ terms of use.
+    source: https://github.com/ondyari/FaceForensics
+  celeb_df_v2:
+    modality: video
+    commercial_use: false
+    terms: Research use only.
+    source: https://github.com/yuezunli/celeb-deepfakeforensics
+  dfdc:
+    modality: video
+    commercial_use: false
+    terms: Non-commercial research licence.
+    source: https://ai.meta.com/datasets/dfdc/
+
+  # --- Research image sets ---
+  genimage:
+    modality: image
+    commercial_use: false
+    terms: Research use. Real images come from ImageNet, whose terms limit use to non-commercial research.
+    source: https://github.com/GenImage-Dataset/GenImage
+  forensynths:
+    modality: image
+    commercial_use: false
+    terms: Research release (CNNDetection); built on LSUN and other research datasets.
+    source: https://github.com/PeterWang512/CNNDetection
+  aigibench:
+    modality: image
+    commercial_use: unknown
+    terms: Not yet checked.
+    source: ""
+  deepfake_eval_2024:
+    modality: multi
+    commercial_use: unknown
+    terms: Real-world deepfakes collected from social media in 2024. Check the dataset card's access terms.
+    source: ""
+
+  # --- Sources that can be used commercially ---
+  open_images_v7:
+    modality: image
+    commercial_use: true
+    terms: >-
+      Images are listed by Google as CC BY 2.0 (attribution required), but Google did not
+      verify each licence. Keep the per-image licence and author columns and drop any image
+      whose licence is not CC BY.
+    source: https://storage.googleapis.com/openimages/web/index.html
+  self_generated:
+    modality: image
+    commercial_use: true
+    terms: Fakes we generate ourselves. Each row's `generator` must be listed under `generators` below.
+    source: ""
+    generators_must_be_registered: true
+
+# Generators used to make our own fakes (dataset `self_generated`).
+generators:
+  flux1_schnell:
+    commercial_use: true
+    terms: Apache-2.0 model licence.
+    source: https://huggingface.co/black-forest-labs/FLUX.1-schnell
+  sdxl_base_1_0:
+    commercial_use: true
+    terms: CreativeML Open RAIL++-M; outputs may be used commercially, subject to its use restrictions.
+    source: https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+  sd3_5_large:
+    commercial_use: true
+    terms: Stability AI Community Licence; free commercial use below USD 1M annual revenue, enterprise licence above.
+    source: https://huggingface.co/stabilityai/stable-diffusion-3.5-large

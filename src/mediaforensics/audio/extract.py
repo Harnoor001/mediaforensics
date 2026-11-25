@@ -81,7 +81,7 @@ class ExtractConfig:
     data_dir: Path
     sources: tuple[str, ...]
     seed: int = 0
-    eval_windows: int = 3
+    eval_windows: int = 2
     batch_size: int = 8
     max_minutes: float = 40.0
     workers: int = 4

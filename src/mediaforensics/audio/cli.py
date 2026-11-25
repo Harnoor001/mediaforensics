@@ -140,7 +140,7 @@ def data_extract(
     ),
     runtime: str = "auto",
     max_minutes: Annotated[float, typer.Option(help="Per locked chunk.")] = 40.0,
-    eval_windows: int = 3,
+    eval_windows: int = 2,
     once: Annotated[bool, typer.Option(help="Run one chunk and stop.")] = False,
     verbose: bool = False,
 ) -> None:
@@ -281,3 +281,7 @@ def ablate(
             f"{r['itw']:.4f}",
         )
     console.print(table)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    app()

@@ -21,16 +21,16 @@ web app, a REST API and a CLI.
 
 | Evaluation set | Images | ROC-AUC | Balanced accuracy | AI caught at 5% FPR | Real images flagged |
 |---|---|---|---|---|---|
-| OpenFake validation (seen generators) | 1,562 | 0.990 | 95.3% | 95.3% | 3.5% |
-| OpenFake test (unseen generators) | 3,108 | 0.965 | 86.4% | 82.9% | 2.9% |
-| &nbsp;&nbsp;Robustness subset, original files | 1,096 | 0.967 | 87.6% | 85.0% | 3.0% |
-| &nbsp;&nbsp;Same images, social-media recompression | 1,096 | 0.974 | 89.9% | 85.2% | 5.0% |
-| &nbsp;&nbsp;Same images, heavy recompression | 1,096 | 0.975 | 89.5% | 84.3% | 4.8% |
-| Reddit (in the wild) | 1,545 | 0.956 | 84.6% | 79.7% | 3.8% |
-| Real close-up photos of people (held out) | 787 | - | - | - | 6.2% |
+| OpenFake validation (seen generators, out-of-fold) | 1,562 | 0.993 | 96.4% | 96.6% | 2.0% |
+| OpenFake test (unseen generators) | 3,108 | 0.974 | 89.7% | 87.3% | 3.0% |
+| &nbsp;&nbsp;Robustness subset, original files | 1,096 | 0.976 | 90.0% | 87.5% | 3.1% |
+| &nbsp;&nbsp;Same images, social-media recompression | 1,096 | 0.980 | 91.3% | 90.3% | 3.5% |
+| &nbsp;&nbsp;Same images, heavy recompression | 1,096 | 0.978 | 90.6% | 87.9% | 3.3% |
+| Reddit (in the wild) | 1,545 | 0.963 | 87.4% | 83.2% | 2.9% |
+| Real close-up photos of people (held out) | 787 | - | - | - | 5.7% |
 | &nbsp;&nbsp;Same photos, cropped to head and shoulders | 787 | - | - | - | 6.5% |
 
-Probe v1.0.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.60) and bands (0.21 / 0.73) were set on the validation split only. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [docs/evaluation/README.md](docs/evaluation/README.md).
+Probe v1.1.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.64) and bands (0.25 / 0.64) were set on the validation split only. The probe also trains on the validation images, so their row uses out-of-fold scores: each image is scored by a probe that did not see it, the same scores used for calibration. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [docs/evaluation/README.md](docs/evaluation/README.md).
 
 <img src="docs/evaluation/roc.png" width="48%" alt="ROC curves"> <img src="docs/evaluation/scores_test.png" width="48%" alt="Score distribution">
 
@@ -140,7 +140,7 @@ curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
   "verdict_label": "Likely AI-generated",
   "score": 0.97,
   "summary": "The detector rates this image 97% likely to be AI-generated. No signed provenance confirms it, ...",
-  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.205, "band_high": 0.732, "crops": 1},
+  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.254, "band_high": 0.64, "crops": 1},
   "evidence": [
     {"source": "model", "code": "model.score", "direction": "ai", "strength": "strong", "...": "..."},
     {"source": "file", "code": "file.no_metadata", "direction": "neutral", "strength": "info", "...": "..."}
@@ -189,9 +189,12 @@ flowchart LR
    up to three square crops. A frozen CLIP ViT-L/14 encodes each crop. A
    logistic-regression probe on the CLS tokens of layers 12/16/20/24 plus the
    projected embedding (4,864 features) scores them, and Platt scaling
-   calibrates the averaged logit. In an [ablation](docs/evaluation/ablation.md)
-   these multi-layer features beat the final embedding alone (the UnivFD
-   recipe) on every evaluation set, e.g. Reddit 0.956 vs 0.931 ROC-AUC.
+   calibrates the averaged logit. Training weights each generator by
+   1/sqrt(its image count) and also uses the validation images, with
+   calibration fitted on out-of-fold scores (unseen generators 0.965 -> 0.974
+   ROC-AUC over v1.0). In an [ablation](docs/evaluation/ablation.md) these
+   multi-layer features beat the final embedding alone (the UnivFD recipe) on
+   every evaluation set, e.g. Reddit 0.956 vs 0.931 ROC-AUC.
 4. **Edit detector.** The image is only capped at 1536 px on its long side, and
    up to 3 x 3 patches of 224 px are cut at that resolution, so the texture an
    AI renderer leaves in every pixel survives. The same backbone encodes each
@@ -262,7 +265,7 @@ docs/                architecture, model card, evaluation outputs
   proof, and **no AI indicators** as "nothing found", not "authentic".
 - Accuracy drops on generators released after the training data, on heavily
   recompressed or resized images, and on screenshots.
-- Real close-ups of faces are flagged more often than other real photos (6.2%
+- Real close-ups of faces are flagged more often than other real photos (5.7%
   vs about 3% at the threshold; tight face crops more still), because AI
   portraits are so common. Retraining on real close-ups was tried and not
   shipped; see the [model card](docs/MODEL_CARD.md).

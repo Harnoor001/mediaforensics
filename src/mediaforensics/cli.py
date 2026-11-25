@@ -412,7 +412,7 @@ def train(
         Path | None, typer.Option(help="Feature cache (default: $MF_DATA_DIR/features).")
     ] = None,
     out: Annotated[Path | None, typer.Option(help="Where to write the probe.")] = None,
-    version: Annotated[str, typer.Option(help="Model version string.")] = "1.0.0",
+    version: Annotated[str, typer.Option(help="Model version string.")] = "1.1.0",
     portraits: Annotated[
         bool,
         typer.Option(
@@ -420,8 +420,21 @@ def train(
             "experiment, see the model card."
         ),
     ] = False,
+    balance_sources: Annotated[
+        bool,
+        typer.Option(help="Weight each generator / real source by 1/sqrt(count)."),
+    ] = True,
+    pool_validation: Annotated[
+        bool,
+        typer.Option(
+            help="Also train on the validation split, calibrating on cross-fitted scores."
+        ),
+    ] = True,
 ) -> None:
-    """Fit the linear probe on cached train features, calibrate on validation."""
+    """Fit the linear probe on cached features and calibrate it on validation scores.
+
+    ``--no-balance-sources --no-pool-validation --version 1.0.0`` reproduces v1.0.
+    """
     from mediaforensics.config import DEFAULT_WEIGHTS_DIR, Settings
     from mediaforensics.training.train import train_probe
 
@@ -432,6 +445,8 @@ def train(
         out or DEFAULT_WEIGHTS_DIR,
         version=version,
         portraits=portraits,
+        balance_sources=balance_sources,
+        pool_validation=pool_validation,
     )
     console.print_json(json.dumps(probe.config.validation_metrics))
 

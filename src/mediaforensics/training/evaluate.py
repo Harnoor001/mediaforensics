@@ -310,10 +310,14 @@ def headline_markdown(summary: dict[str, Any], charts_prefix: str) -> str:
         "Real images flagged |",
         "|---|---|---|---|---|---|",
     ]
+    oof = summary["sets"].get("validation", {}).get("title", "").endswith(", out-of-fold")
     for key, block in summary["sets"].items():
         m = block["metrics"]
+        name = SHORT_TITLES.get(key, block["title"])
+        if key == "validation" and oof:
+            name = "OpenFake validation (seen generators, out-of-fold)"
         lines.append(
-            f"| {SHORT_TITLES.get(key, block['title'])} | {m['n']:,} | {_fmt(m['roc_auc'])} | "
+            f"| {name} | {m['n']:,} | {_fmt(m['roc_auc'])} | "
             f"{_fmt(m['balanced_accuracy'], True)} | {_fmt(m['tpr_at_fpr_5pct'], True)} | "
             f"{_fmt(m['fpr'], True)} |"
         )
@@ -321,8 +325,15 @@ def headline_markdown(summary: dict[str, Any], charts_prefix: str) -> str:
         "",
         f"Probe v{model['version']} on `{model['backbone']}`. The decision threshold "
         f"({model['threshold']:.2f}) and bands ({model['band_low']:.2f} / "
-        f"{model['band_high']:.2f}) were set on the validation split only. "
-        '"Unseen generators": none of the test split\'s 20 generators occurs in training. Some '
+        f"{model['band_high']:.2f}) were set on the validation split only"
+        + (
+            ". The probe also trains on the validation images, so their row uses out-of-fold "
+            "scores: each image is scored by a probe that did not see it, the same scores "
+            "used for calibration. "
+            if oof
+            else ". "
+        )
+        + '"Unseen generators": none of the test split\'s 20 generators occurs in training. Some '
         "are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, "
         "Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, "
         "Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI "
@@ -362,6 +373,33 @@ def inject_between_markers(path: Path, marker: str, content: str) -> bool:
     return True
 
 
+def _trained_on_validation(training: dict[str, Any]) -> bool:
+    return bool(training.get("pooled_validation"))
+
+
+def validation_out_of_fold(features_dir: Path, val: FeatureSet, probe: LinearProbe) -> np.ndarray:
+    """Calibrated out-of-fold validation scores, exactly as used for calibration.
+
+    Only valid for the default training data (OpenFake train + validation); a
+    probe trained with extra data (e.g. portraits) raises instead of reporting
+    in-sample numbers.
+    """
+    from mediaforensics.training.train import cross_fitted_scores
+
+    training = probe.config.training
+    if training.get("extra_real"):
+        raise ValueError("out-of-fold validation scores need the default training data")
+    train = load_view(features_dir / "train", "train")
+    z = cross_fitted_scores(
+        train,
+        val,
+        float(training["c"]),
+        bool(training.get("balanced_sources")),
+        folds=int(training.get("cv_folds") or 5),
+    )
+    return np.asarray(probe.calibrate(z), dtype=np.float64)
+
+
 def evaluate_all(features_dir: Path, weights_dir: Path, out_dir: Path) -> dict[str, Any]:
     probe = LinearProbe.load(weights_dir)
     cfg = probe.config
@@ -388,9 +426,15 @@ def evaluate_all(features_dir: Path, weights_dir: Path, out_dir: Path) -> dict[s
         except FileNotFoundError:
             logger.warning("skipping %s: no features", es.key)
             continue
-        p = probe.predict_proba(fs.features)
+        title = es.title
+        if es.key == "validation" and _trained_on_validation(cfg.training):
+            # The shipped probe saw these images; score each one with a probe that did not.
+            p = validation_out_of_fold(features_dir, fs, probe)
+            title += ", out-of-fold"
+        else:
+            p = probe.predict_proba(fs.features)
         metrics = binary_metrics(fs.labels, p, cfg.threshold, cfg.band_low, cfg.band_high)
-        block: dict[str, Any] = {"title": es.title, "metrics": metrics}
+        block: dict[str, Any] = {"title": title, "metrics": metrics}
         if es.view == "clean" and es.split in ("test", "reddit"):
             block["groups"] = group_table(fs, p, cfg.threshold)
         if es.split == "reddit":
@@ -408,7 +452,7 @@ def evaluate_all(features_dir: Path, weights_dir: Path, out_dir: Path) -> dict[s
         summary["sets"][es.key] = block
         if metrics["roc_auc"] is not None:
             curves[es.key] = (fs.labels, p)
-            titles[es.key] = es.title.split(" (")[0]
+            titles[es.key] = title.split(" (")[0]
         if es.key == "test":
             plot_scores(
                 fs.labels,

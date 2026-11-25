@@ -232,10 +232,14 @@ def test_train_probe_adds_portraits(tmp_path: Path) -> None:
         parts = features / tp.FEATURES_SUBDIR / split / "parts"
         parts.mkdir(parents=True)
         np.savez(parts / "part-00000-0030.npz", **arrays)  # type: ignore[arg-type]
-    without = train_probe(features, tmp_path / "w1", portraits=False)
-    with_portraits = train_probe(features, tmp_path / "w2", portraits=True)
+    # Validation not pooled: only the 30 portrait *training* photos are added.
+    without = train_probe(features, tmp_path / "w1", portraits=False, pool_validation=False)
+    with_portraits = train_probe(features, tmp_path / "w2", portraits=True, pool_validation=False)
     assert with_portraits.config.training["n_train"] == without.config.training["n_train"] + 30
     assert with_portraits.config.training["real_sources"][tp.SOURCE] == 30
+    # Pooled (the default): the 60 portrait validation rows (whole + face) train too.
+    pooled = train_probe(features, tmp_path / "w3", portraits=True)
+    assert pooled.config.training["real_sources"][tp.SOURCE] == 90
     assert with_portraits.config.training["extra_real"]
     assert without.config.training["extra_real"] is None
     assert with_portraits.config.validation_metrics["n"] == 160  # 100 + 30 whole + 30 face

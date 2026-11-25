@@ -132,6 +132,13 @@ def test_train_and_evaluate_end_to_end(tmp_path: Path) -> None:
     assert subset_n == 100  # the rows that also have recompressed views
     metrics = json.loads((out / "metrics.json").read_text())
     assert metrics["sets"]["test"]["groups"]
+    # The default recipe also trains on validation, so its row must be out-of-fold:
+    # the same calibrated scores the training step used, not in-sample ones.
+    assert probe.config.training["pooled_validation"] is True
+    assert metrics["sets"]["validation"]["title"].endswith(", out-of-fold")
+    assert metrics["sets"]["validation"]["metrics"]["roc_auc"] == pytest.approx(
+        probe.config.validation_metrics["roc_auc"]
+    )
     for name in ("roc.png", "scores_test.png", "generators_test.png", "README.md"):
         assert (out / name).is_file()
 
@@ -171,3 +178,31 @@ def test_group_table_splits_sources_that_hold_both_classes() -> None:
     assert rows[("reddit", "ai")]["auc_vs_real"] == 1.0
     assert rows[("reddit", "real")]["false_positive_rate"] == 0.0
     assert rows[("imagenet", "real")]["n"] == n
+
+
+def test_source_weights_balance_sources_and_classes() -> None:
+    from mediaforensics.training.train import source_weights
+
+    labels = np.array([1] * 90 + [1] * 10 + [0] * 50)
+    sources = np.array(["big"] * 90 + ["small"] * 10 + ["real"] * 50)
+    w = source_weights(labels, sources)
+    assert w[labels == 1].sum() == pytest.approx(w[labels == 0].sum())
+    assert w.sum() == pytest.approx(len(labels))
+    # 1/sqrt(count): a source 9x larger gets 3x the total weight, not 9x.
+    assert w[sources == "big"].sum() / w[sources == "small"].sum() == pytest.approx(3.0)
+
+
+def test_v1_recipe_is_still_reproducible(tmp_path: Path) -> None:
+    pytest.importorskip("sklearn")
+    from mediaforensics.training import train as train_mod
+
+    features = tmp_path / "features"
+    _write_part(features / "train", "train", 300, seed=1)
+    _write_part(features / "validation", "clean", 120, seed=2)
+    probe = train_mod.train_probe(
+        features, tmp_path / "w", version="1.0.0", balance_sources=False, pool_validation=False
+    )
+    t = probe.config.training
+    assert t["pooled_validation"] is False and t["cv_folds"] is None
+    assert t["n_train"] == 300
+    assert t["sample_weighting"] == "class_weight=balanced"

@@ -73,9 +73,20 @@ re-encoded as JPEG (quality 65-100) before cropping at a random position.
 Evaluation also reports results after social-media-style and heavy
 recompression.
 
-**Calibration and bands.** Platt scaling on the validation split turns logits
-into probabilities. Two thresholds, also set on validation data only, split
-the score into three bands:
+**Long-tail balancing.** OpenFake's AI class is dominated by a few generators
+(SD 2.1, SD 3.5 and Flux.1-dev are a third of it). Each source is weighted by
+1/sqrt(its count), with both classes carrying equal weight, so rare generators
+count for more without drowning out common ones.
+
+**Using validation data twice, safely.** The validation images also train the
+shipped probe (v1.1). To keep calibration honest, each validation image is
+first scored by a probe trained on the training set plus the other four fifths
+of validation (5-fold cross-fitting); calibration, threshold and bands are fitted
+on these out-of-fold scores, and the reported validation metrics use them too.
+
+**Calibration and bands.** Platt scaling on the out-of-fold validation scores
+turns logits into probabilities. Two thresholds, also set on validation data
+only, split the score into three bands:
 
 * *likely AI* - above the score that only 2% of validation real images exceed;
 * *no AI indicators* - below the score that only 2% of validation AI images fall under;
@@ -84,8 +95,10 @@ the score into three bands:
 Tails of 5% were tried first. With a strong probe (validation AUC 0.99) the two
 edges crossed, leaving no inconclusive band, and the tool would then sound
 equally sure about generators it has never seen. On the unseen-generator test
-split the 2% rule gives "likely AI" verdicts that are right about 97% of the
-time, and sends about 13% of images to "inconclusive".
+split the 2% rule gives "likely AI" verdicts that are right about 96.5% of the
+time, and sends about 7% of images to "inconclusive". For v1.1 the upper edge
+lands at the decision threshold; the model card shows what a stricter 1% edge
+would change.
 
 **Runtimes.** On machines with an Intel GPU the forward pass can run through
 OpenVINO in FP16. The forward pass is about 5x faster than PyTorch on a laptop

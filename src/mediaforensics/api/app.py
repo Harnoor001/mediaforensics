@@ -7,6 +7,7 @@ import threading
 from collections import OrderedDict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from importlib import resources
 from typing import Annotated, Any
 
@@ -16,13 +17,13 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
-from mediaforensics import __version__
+from mediaforensics import __version__, plugins
 from mediaforensics.analyzer import Analyzer
 from mediaforensics.config import Settings
 from mediaforensics.errors import AnalysisError, FileTooLargeError
 from mediaforensics.imaging import decode, to_rgb
 from mediaforensics.report.pdf import build_pdf
-from mediaforensics.schemas import AnalysisResult
+from mediaforensics.schemas import AnalysisResult, BaseAnalysis
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = resources.files("mediaforensics.api") / "static"
@@ -30,26 +31,39 @@ THUMB_SIDE = 1024
 
 
 class ResultStore:
-    """Small in-memory LRU of recent results, so reports can be downloaded later."""
+    """Small in-memory LRU of recent results, so reports can be downloaded later.
+
+    Holds results of every media type, each with an optional attachment (the
+    image thumbnail for images; whatever a media plug-in needs for its report).
+    """
 
     def __init__(self, capacity: int) -> None:
         self.capacity = capacity
-        self._items: OrderedDict[str, tuple[AnalysisResult, Image.Image | None]] = OrderedDict()
+        self._items: OrderedDict[str, tuple[BaseAnalysis, Any]] = OrderedDict()
         self._lock = threading.Lock()
 
-    def put(self, result: AnalysisResult, thumb: Image.Image | None) -> None:
+    def put(self, result: BaseAnalysis, attachment: Any = None) -> None:
         with self._lock:
-            self._items[result.id] = (result, thumb)
+            self._items[result.id] = (result, attachment)
             self._items.move_to_end(result.id)
             while len(self._items) > self.capacity:
                 self._items.popitem(last=False)
 
-    def get(self, key: str) -> tuple[AnalysisResult, Image.Image | None] | None:
+    def get(self, key: str) -> tuple[BaseAnalysis, Any] | None:
         with self._lock:
             item = self._items.get(key)
             if item:
                 self._items.move_to_end(key)
             return item
+
+
+@dataclass
+class ApiContext:
+    """What the service shares with media plug-ins (see :mod:`mediaforensics.plugins`)."""
+
+    settings: Settings
+    store: ResultStore
+    status: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 def _thumbnail(data: bytes) -> Image.Image | None:
@@ -64,6 +78,7 @@ def _thumbnail(data: bytes) -> Image.Image | None:
 def create_app(settings: Settings | None = None, analyzer: Analyzer | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     store = ResultStore(settings.result_cache_size)
+    ctx = ApiContext(settings=settings, store=store)
     state: dict[str, Any] = {"analyzer": analyzer, "error": None}
 
     @asynccontextmanager
@@ -119,6 +134,7 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             "edit_detector_loaded": bool(current and current.edit_detector),
             "model_error": state["error"],
             "max_upload_mb": settings.max_upload_mb,
+            "media": {"image": True, **{m: ctx.status.get(m, {}) for m in mounted}},
         }
 
     @app.get("/api/v1/model", tags=["service"])
@@ -174,19 +190,19 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
         store.put(result, thumb)
         return result
 
+    def _image_item(analysis_id: str) -> tuple[AnalysisResult, Image.Image | None]:
+        item = store.get(analysis_id)
+        if item is None or not isinstance(item[0], AnalysisResult):
+            raise HTTPException(status_code=404, detail="Unknown or expired analysis id.")
+        return item[0], item[1]
+
     @app.get("/api/v1/analyses/{analysis_id}", response_model=AnalysisResult, tags=["analysis"])
     def get_analysis(analysis_id: str) -> AnalysisResult:
-        item = store.get(analysis_id)
-        if item is None:
-            raise HTTPException(status_code=404, detail="Unknown or expired analysis id.")
-        return item[0]
+        return _image_item(analysis_id)[0]
 
     @app.get("/api/v1/analyses/{analysis_id}/report.pdf", tags=["analysis"])
     async def get_report(analysis_id: str) -> Response:
-        item = store.get(analysis_id)
-        if item is None:
-            raise HTTPException(status_code=404, detail="Unknown or expired analysis id.")
-        result, thumb = item
+        result, thumb = _image_item(analysis_id)
         pdf = await run_in_threadpool(build_pdf, result, thumb)
         stem = result.file.filename.rsplit(".", 1)[0][:60] or "image"
         safe_stem = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in stem)
@@ -195,6 +211,15 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             media_type="application/pdf",
             headers={"Content-Disposition": f'attachment; filename="{safe_stem}-report.pdf"'},
         )
+
+    # Video, audio, ...: each media package that exists adds its own routes.
+    mounted: list[str] = []
+    for media in plugins.MEDIA_PACKAGES:
+        module = plugins.load_media_module(media, "api")
+        if module is None:
+            continue
+        app.include_router(module.create_router(ctx), prefix=f"/api/v1/{media}", tags=[media])
+        mounted.append(media)
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

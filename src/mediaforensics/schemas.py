@@ -27,7 +27,12 @@ VERDICT_LABELS: dict[Verdict, str] = {
     Verdict.NO_AI_INDICATORS: "No AI indicators found",
 }
 
-Source = Literal["model", "c2pa", "xmp", "exif", "png", "jpeg", "file"]
+MediaType = Literal["image", "video", "audio"]
+# "container", "video" and "audio" are for evidence from video and audio files
+# (container metadata, frame or track analysis).
+Source = Literal[
+    "model", "c2pa", "xmp", "exif", "png", "jpeg", "file", "container", "video", "audio"
+]
 Direction = Literal["ai", "authentic", "neutral"]
 Strength = Literal["strong", "moderate", "weak", "info"]
 
@@ -43,12 +48,19 @@ class Evidence(BaseModel):
     strength: Strength
 
 
-class FileInfo(BaseModel):
+class MediaFile(BaseModel):
+    """File facts shared by every media type."""
+
     filename: str
     size_bytes: int
     sha256: str
     format: str
     mime_type: str
+
+
+class FileInfo(MediaFile):
+    """An image file."""
+
     width: int
     height: int
     mode: str
@@ -71,13 +83,32 @@ class ModelScore(BaseModel):
     )
 
 
-class AnalysisResult(BaseModel):
+class BaseAnalysis(BaseModel):
+    """Fields every analysis result has, whatever the media type.
+
+    Video and audio results subclass this (see :mod:`mediaforensics.plugins`)
+    and add their own file details, detector scores and timelines.
+    """
+
     id: str
     created_utc: datetime
     tool_version: str
-    file: FileInfo
+    media_type: MediaType
+    file: MediaFile
     verdict: Verdict
     verdict_label: str
+    score: float = Field(ge=0.0, le=1.0, description="Overall calibrated score for 'AI'.")
+    summary: str
+    evidence: list[Evidence]
+    timings_ms: dict[str, float] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)
+
+
+class AnalysisResult(BaseAnalysis):
+    """Result for a still image."""
+
+    media_type: Literal["image"] = "image"
+    file: FileInfo
     score: float = Field(
         ge=0.0,
         le=1.0,
@@ -88,12 +119,10 @@ class AnalysisResult(BaseModel):
             "scores between a detector's bands mean 'inconclusive', not 'partly AI'."
         ),
     )
-    summary: str
     model: ModelScore | None = Field(description="Content detector (whole image at 224 px).")
     edit_model: ModelScore | None = Field(
         default=None, description="Pixel-level edit detector (native-resolution patches)."
     )
-    evidence: list[Evidence]
     metadata: dict[str, Any] = Field(default_factory=dict)
     heatmap_png: str | None = Field(
         default=None, description="Data URI of the content detector's relevance overlay."
@@ -101,5 +130,3 @@ class AnalysisResult(BaseModel):
     edit_heatmap_png: str | None = Field(
         default=None, description="Data URI of the edit detector's patch-score overlay."
     )
-    timings_ms: dict[str, float] = Field(default_factory=dict)
-    limitations: list[str] = Field(default_factory=list)

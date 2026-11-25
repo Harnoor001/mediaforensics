@@ -475,5 +475,18 @@ def evaluate(
     console.print_json(json.dumps(aucs))
 
 
+def _add_media_commands() -> None:
+    """``mediaforensics video ...``, ``mediaforensics audio ...`` when those packages exist."""
+    from mediaforensics import plugins
+
+    for media in plugins.MEDIA_PACKAGES:
+        module = plugins.load_media_module(media, "cli")
+        if module is not None:
+            app.add_typer(module.app, name=media)
+
+
+_add_media_commands()
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()

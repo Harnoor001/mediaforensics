@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -118,6 +120,33 @@ def tool_matches(texts: list[str]) -> list[str]:
     return found
 
 
+_BASE64 = re.compile(r"^[A-Za-z0-9+/=]{16,}$")
+_PRINTABLE = re.compile(rb"[ -~]{6,}")
+
+
+def encoded_markers(tags: dict[str, str]) -> list[str]:
+    """Readable strings inside base64-encoded tag values.
+
+    Some services write their own binary metadata into generic tags; Kling, for
+    example, stores a protobuf whose first field is ``security.kling.meta_encrypt``.
+    Only the readable fragments are kept; nothing is decrypted.
+    """
+    found: list[str] = []
+    for value in tags.values():
+        text = value.strip()
+        if not _BASE64.match(text):
+            continue
+        try:
+            blob = base64.b64decode(text + "=" * (-len(text) % 4), validate=False)
+        except (ValueError, binascii.Error):
+            continue
+        for frag in _PRINTABLE.findall(blob[:256]):
+            word = frag.decode("ascii")
+            if tool_matches([word.replace(".", " ").replace("_", " ")]) and word not in found:
+                found.append(word)
+    return found
+
+
 def find_xmp(raw: bytes) -> str | None:
     """The first XMP packet in the file (MP4 ``uuid``/``XMP_`` boxes hold it verbatim)."""
     start = raw.find(b"<x:xmpmeta")
@@ -174,13 +203,18 @@ def inspect_container(raw: bytes, probe: VideoProbe) -> ContainerFindings:
 
     tool_values = _values(tags, TOOL_TAGS) + xmp_fields.get("creator_tool", [])
     tools = tool_matches(tool_values)
+    encoded = encoded_markers(tags)
+    if encoded:
+        fields["encoded_markers"] = encoded
+        tools += [t for t in tool_matches(encoded) if t not in tools]
     if tools:
         ev.append(
             Evidence(
                 source="container",
                 code="container.ai_tool",
                 title="Container metadata names an AI video tool",
-                detail=f"Encoder/software tags mention: {', '.join(tools)}.",
+                detail=f"Encoder/software tags mention: {', '.join(tools)}."
+                + (f" Encoded tags decode to: {', '.join(encoded)}." if encoded else ""),
                 direction="ai",
                 strength="strong",
             )

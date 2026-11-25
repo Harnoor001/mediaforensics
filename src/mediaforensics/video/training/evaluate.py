@@ -126,6 +126,35 @@ def resolution_strata(clips: ClipFeatures, p: np.ndarray) -> dict[str, Any]:
     return out
 
 
+def leave_one_family_out(
+    train: ClipFeatures, val: ClipFeatures, blocks: tuple[str, ...], c: float
+) -> dict[str, Any]:
+    """For each seen family: train without it, score its validation clips against real ones.
+
+    Gives an unseen-generator estimate for every training family, not only the
+    six held out by design. Real clips are the same in every fold.
+    """
+    out: dict[str, Any] = {}
+    families = sorted(set(train.families[train.labels == 1].tolist()))
+    for fam in families:
+        tr = train.subset(train.families != fam)
+        va_mask = (val.labels == 0) | (val.families == fam)
+        va = val.subset(va_mask)
+        if va.labels.sum() == 0:
+            continue
+        # Model selection uses the other families' validation clips only.
+        sel = val.subset((val.labels == 0) | ((val.labels == 1) & (val.families != fam)))
+        fit = fit_blocks(tr, sel, blocks, c_grid=(c,))
+        z = ((aggregate_many(va.feats, blocks) - fit.mean) / fit.scale) @ fit.coef
+        out[fam] = {"n_ai": int(va.labels.sum()), "auc_vs_real": _auc(va.labels, z)}
+    aucs = [v["auc_vs_real"] for v in out.values() if v["auc_vs_real"] is not None]
+    out["_mean"] = {
+        "n_ai": sum(v["n_ai"] for v in out.values()),
+        "auc_vs_real": float(np.mean(aucs)),
+    }
+    return out
+
+
 def evaluate_video(
     features_dir: Path, weights_dir: Path, image_weights_dir: Path | None, out_dir: Path
 ) -> dict[str, Any]:
@@ -210,6 +239,9 @@ def evaluate_video(
             )
         ablation["image probe, frame average (baseline)"] = row
     summary["ablation"] = ablation
+    summary["leave_one_family_out"] = leave_one_family_out(
+        train, val, probe_blocks(probe), float(probe.config.training.get("C", 0.01))
+    )
 
     summary = _round(summary)
     out_dir.mkdir(parents=True, exist_ok=True)

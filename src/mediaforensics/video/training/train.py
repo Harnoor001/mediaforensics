@@ -217,6 +217,7 @@ def train_video_probe(
             ),
             "frame_preprocessing": "letterbox trim, short side 224, centred 224 px crop",
             "classifier": f"logistic regression, C={chosen.c}, family-balanced sample weights",
+            "C": chosen.c,
             "feature_runtime": info["runtime"],
             "val_auc_by_c": chosen.auc_by_c,
             "block_ablation_val_auc": ablation,

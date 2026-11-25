@@ -154,7 +154,9 @@ def test_decode_frames_and_rotation() -> None:
 
 
 def test_webm_and_frame_cap() -> None:
-    data = synthetic_clip(seconds=1.0, fps=10, size=(160, 120), codec="libvpx-vp9", container="webm")
+    data = synthetic_clip(
+        seconds=1.0, fps=10, size=(160, 120), codec="libvpx-vp9", container="webm"
+    )
     loaded = load_video(data, "a.webm")
     assert loaded.probe.container.label == "webm"
     with pytest.raises(InvalidVideoError):
@@ -425,10 +427,10 @@ def test_reencode_normalises_size_and_drops_tags() -> None:
 
 
 def test_train_and_load_video_probe(tmp_path: Path) -> None:
+    from mediaforensics.training.features import load_view
     from mediaforensics.video.training.extract import load_clip_features
     from mediaforensics.video.training.frames_for_image import export_frames_for_image
     from mediaforensics.video.training.train import train_video_probe
-    from mediaforensics.training.features import load_view
 
     rng = np.random.default_rng(0)
     feats_root = tmp_path / "features"
@@ -511,7 +513,9 @@ def test_video_api_roundtrip(api_client: TestClient, clip: bytes) -> None:
     pdf = api_client.get(f"/api/v1/video/analyses/{body['id']}/report.pdf")
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     assert api_client.get("/api/v1/video/analyses/nope").status_code == 404
-    bad = api_client.post("/api/v1/video/analyze", files={"file": ("a.txt", b"hello", "text/plain")})
+    bad = api_client.post(
+        "/api/v1/video/analyze", files={"file": ("a.txt", b"hello", "text/plain")}
+    )
     assert bad.status_code == 415
     big = api_client.post(
         "/api/v1/video/analyze", files={"file": ("a.mp4", b"\0" * (2 * 1024 * 1024), "video/mp4")}
@@ -550,3 +554,25 @@ def test_cli_video_analyze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert report.read_bytes().startswith(b"%PDF")
     res = CliRunner().invoke(app, ["analyze", str(path), "--no-model", "--json"])
     assert '"media_type": "video"' in res.output
+
+
+def test_encoded_tool_markers() -> None:
+    from mediaforensics.video.container import encoded_markers
+
+    tags = {"metadata0": "ChtzZWN1cml0eS5rbGluZy5tZXRhX2VuY3J5cHQS", "title": "holiday"}
+    assert encoded_markers(tags) == ["security.kling.meta_encrypt"]
+    assert encoded_markers({"x": "aGVsbG8gd29ybGQgdGhpcyBpcyBmaW5l"}) == []
+
+
+NFI_SORA = Path.home() / ".cache" / "mediaforensics" / "video" / "raw" / "ext" / "nfi-sora_syn"
+
+
+@pytest.mark.skipif(not (NFI_SORA / "1.mp4").is_file(), reason="NFI Sora clips not downloaded")
+def test_c2pa_is_read_from_mp4() -> None:
+    raw = (NFI_SORA / "1.mp4").read_bytes()
+    loaded = load_video(raw, "1.mp4")
+    found = inspect_container(raw, loaded.probe)
+    assert found.fields["c2pa"]["issuer"] == "OpenAI"
+    gen = [e for e in found.evidence if e.code == "c2pa.ai_generated"]
+    assert gen and gen[0].strength == "strong"
+    assert fuse_video(score(0.1), found.evidence).verdict is Verdict.AI_GENERATED

@@ -48,7 +48,7 @@ def video_evidence(model: VideoModelScore) -> Evidence:
     else:
         direction, strength = "neutral", "weak"
     return Evidence(
-        source="video",
+        source="model",
         code="model.video_score",
         title=f"Video detector rates the clip {p:.0%} likely AI-generated",
         detail=(
@@ -72,7 +72,7 @@ def face_evidence(model: VideoModelScore, tracks: int) -> Evidence:
     else:
         direction, strength = "neutral", "weak"
     return Evidence(
-        source="video",
+        source="model",
         code="model.face_score",
         title=f"Face detector rates the most suspicious face {p:.0%} likely manipulated",
         detail=(

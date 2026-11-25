@@ -141,6 +141,7 @@ def per_system(probe: LinearProbe, fs: AudioFeatureSet) -> dict[str, dict[str, A
             "likely_band": float((pk >= cfg.band_high).mean()),
             "no_indicator_band": float((pk <= cfg.band_low).mean()),
             "median_p": float(np.median(pk)),
+            "native_sr": int(np.median(fs.clips["native_sr"][m].astype(np.float64))),
         }
     return out
 

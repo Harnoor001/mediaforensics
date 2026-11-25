@@ -73,11 +73,17 @@ def bands_table(results: dict[str, Any], probe: LinearProbe) -> list[str]:
 
 
 def system_table(systems: dict[str, dict[str, Any]]) -> list[str]:
-    lines = ["| System | Clips | Caught at threshold | In 'likely' band | Median score |"]
-    lines.append("|---|---|---|---|---|")
+    lines = [
+        "| System | Native rate | Clips | Caught at threshold | In 'likely' band | Median score |"
+    ]
+    lines.append("|---|---|---|---|---|---|")
     for name, s in sorted(systems.items(), key=lambda kv: -kv[1]["detected"]):
+        rate = s.get("native_sr")
         lines.append(
-            f"| {name} | {s['n']} | {_pct(s['detected'])} | {_pct(s['likely_band'])} | "
+            f"| {name} | {rate / 1000:g} kHz | {s['n']} | {_pct(s['detected'])} | "
+            f"{_pct(s['likely_band'])} | {s['median_p']:.2f} |"
+            if rate
+            else f"| {name} | - | {s['n']} | {_pct(s['detected'])} | {_pct(s['likely_band'])} | "
             f"{s['median_p']:.2f} |"
         )
     return lines

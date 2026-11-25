@@ -1,0 +1,468 @@
+{
+  "model": {
+    "backbone": "openai/clip-vit-large-patch14",
+    "layers": [
+      12,
+      16,
+      20,
+      24
+    ],
+    "version": "1.0.0",
+    "threshold": 0.5979999899864197,
+    "band_low": 0.20501859486103058,
+    "band_high": 0.731623649597168
+  },
+  "sets": {
+    "validation": {
+      "title": "OpenFake validation (same sources as training)",
+      "metrics": {
+        "n": 1562,
+        "n_real": 761,
+        "n_ai": 801,
+        "roc_auc": 0.9896286015673575,
+        "average_precision": 0.9908828835376456,
+        "accuracy": 0.9526248399487837,
+        "tpr": 0.9413233458177278,
+        "fpr": 0.035479632063074903,
+        "balanced_accuracy": 0.9529218568773264,
+        "tpr_at_fpr_1pct": 0.8801498127340824,
+        "tpr_at_fpr_5pct": 0.9525593008739076,
+        "brier": 0.03527452544546597,
+        "ece": 0.008698840910285523,
+        "share_likely_ai": 0.48079385403329067,
+        "share_no_indicators": 0.44494238156209986,
+        "share_inconclusive": 0.07426376440460947,
+        "precision_likely_ai": 0.9786950732356857,
+        "precision_no_indicators": 0.9769784172661871
+      }
+    },
+    "test": {
+      "title": "OpenFake test (newer generators, new real sources)",
+      "metrics": {
+        "n": 3108,
+        "n_real": 1555,
+        "n_ai": 1553,
+        "roc_auc": 0.9645590010414445,
+        "average_precision": 0.9670225943572749,
+        "accuracy": 0.8642213642213642,
+        "tpr": 0.7572440437862202,
+        "fpr": 0.028938906752411574,
+        "balanced_accuracy": 0.8641525685169043,
+        "tpr_at_fpr_1pct": 0.613650998068255,
+        "tpr_at_fpr_5pct": 0.8287186091435931,
+        "brier": 0.09178046470043572,
+        "ece": 0.08233058130986017,
+        "share_likely_ai": 0.36293436293436293,
+        "share_no_indicators": 0.509009009009009,
+        "share_inconclusive": 0.1280566280566281,
+        "precision_likely_ai": 0.973404255319149,
+        "precision_no_indicators": 0.8893805309734513
+      },
+      "groups": [
+        {
+          "group": "nano-banana-pro",
+          "kind": "ai",
+          "n": 13,
+          "mean_score": 0.9240135248992823,
+          "detection_rate": 1.0,
+          "auc_vs_real": 0.994607964382884
+        },
+        {
+          "group": "illustrious",
+          "kind": "ai",
+          "n": 218,
+          "mean_score": 0.9903375935574493,
+          "detection_rate": 0.9908256880733946,
+          "auc_vs_real": 0.9980441900941031
+        },
+        {
+          "group": "wan-video-2.5",
+          "kind": "ai",
+          "n": 48,
+          "mean_score": 0.978096220141934,
+          "detection_rate": 0.9791666666666666,
+          "auc_vs_real": 0.9984458735262594
+        },
+        {
+          "group": "lumina-17-2-25",
+          "kind": "ai",
+          "n": 17,
+          "mean_score": 0.9443039256529739,
+          "detection_rate": 0.9411764705882353,
+          "auc_vs_real": 0.9962927936447892
+        },
+        {
+          "group": "gpt-image-1.5",
+          "kind": "ai",
+          "n": 184,
+          "mean_score": 0.8883735013526805,
+          "detection_rate": 0.8967391304347826,
+          "auc_vs_real": 0.9874143715923389
+        },
+        {
+          "group": "veo-3",
+          "kind": "ai",
+          "n": 77,
+          "mean_score": 0.8916130621832222,
+          "detection_rate": 0.8961038961038961,
+          "auc_vs_real": 0.9894684094041009
+        },
+        {
+          "group": "gpt-image-2",
+          "kind": "ai",
+          "n": 14,
+          "mean_score": 0.8580343356356206,
+          "detection_rate": 0.8571428571428571,
+          "auc_vs_real": 0.9893890675241158
+        },
+        {
+          "group": "sora-2",
+          "kind": "ai",
+          "n": 20,
+          "mean_score": 0.8547393763248584,
+          "detection_rate": 0.85,
+          "auc_vs_real": 0.9857234726688102
+        },
+        {
+          "group": "z-image-turbo",
+          "kind": "ai",
+          "n": 417,
+          "mean_score": 0.8128489850132312,
+          "detection_rate": 0.8057553956834532,
+          "auc_vs_real": 0.9793425709593098
+        },
+        {
+          "group": "recraft-v2",
+          "kind": "ai",
+          "n": 14,
+          "mean_score": 0.8198291248442917,
+          "detection_rate": 0.7857142857142857,
+          "auc_vs_real": 0.98194763435921
+        },
+        {
+          "group": "midjourney-7",
+          "kind": "ai",
+          "n": 121,
+          "mean_score": 0.7625794848184787,
+          "detection_rate": 0.768595041322314,
+          "auc_vs_real": 0.9677234195211395
+        },
+        {
+          "group": "ernie-image-turbo",
+          "kind": "ai",
+          "n": 21,
+          "mean_score": 0.7558981137451042,
+          "detection_rate": 0.7142857142857143,
+          "auc_vs_real": 0.9649058337161232
+        },
+        {
+          "group": "flux.2-klein-9b",
+          "kind": "ai",
+          "n": 304,
+          "mean_score": 0.46761696006091286,
+          "detection_rate": 0.39144736842105265,
+          "auc_vs_real": 0.9039367913352513
+        },
+        {
+          "group": "recraft-v3",
+          "kind": "ai",
+          "n": 34,
+          "mean_score": 0.2705944602387371,
+          "detection_rate": 0.23529411764705882,
+          "auc_vs_real": 0.8035369774919614
+        },
+        {
+          "group": "docci",
+          "kind": "real",
+          "n": 519,
+          "mean_score": 0.16858474865904544,
+          "false_positive_rate": 0.08285163776493257
+        },
+        {
+          "group": "imagenet",
+          "kind": "real",
+          "n": 1036,
+          "mean_score": 0.00824320637085639,
+          "false_positive_rate": 0.0019305019305019305
+        }
+      ]
+    },
+    "test_subset": {
+      "title": "Test robustness subset, original files",
+      "metrics": {
+        "n": 1096,
+        "n_real": 542,
+        "n_ai": 554,
+        "roc_auc": 0.9673624895093715,
+        "average_precision": 0.9707179413171959,
+        "accuracy": 0.875,
+        "tpr": 0.7815884476534296,
+        "fpr": 0.02952029520295203,
+        "balanced_accuracy": 0.8760340762252388,
+        "tpr_at_fpr_1pct": 0.6606498194945848,
+        "tpr_at_fpr_5pct": 0.8501805054151624,
+        "brier": 0.08770379124662214,
+        "ece": 0.08144873798139317,
+        "share_likely_ai": 0.3740875912408759,
+        "share_no_indicators": 0.5045620437956204,
+        "share_inconclusive": 0.12135036496350371,
+        "precision_likely_ai": 0.9780487804878049,
+        "precision_no_indicators": 0.8896925858951176
+      },
+      "groups": [
+        {
+          "group": "illustrious",
+          "kind": "ai",
+          "n": 73,
+          "mean_score": 0.9952466179335165,
+          "detection_rate": 1.0,
+          "auc_vs_real": 0.999873628873275
+        },
+        {
+          "group": "wan-video-2.5",
+          "kind": "ai",
+          "n": 18,
+          "mean_score": 0.9901290985584955,
+          "detection_rate": 1.0,
+          "auc_vs_real": 0.9997949979499795
+        },
+        {
+          "group": "veo-3",
+          "kind": "ai",
+          "n": 24,
+          "mean_score": 0.8721453538606309,
+          "detection_rate": 0.9166666666666666,
+          "auc_vs_real": 0.9894680196801968
+        },
+        {
+          "group": "gpt-image-1.5",
+          "kind": "ai",
+          "n": 75,
+          "mean_score": 0.8802416192752037,
+          "detection_rate": 0.9066666666666666,
+          "auc_vs_real": 0.9866912669126691
+        },
+        {
+          "group": "z-image-turbo",
+          "kind": "ai",
+          "n": 150,
+          "mean_score": 0.8162905191625647,
+          "detection_rate": 0.82,
+          "auc_vs_real": 0.9831365313653136
+        },
+        {
+          "group": "midjourney-7",
+          "kind": "ai",
+          "n": 43,
+          "mean_score": 0.7354001140269714,
+          "detection_rate": 0.7441860465116279,
+          "auc_vs_real": 0.965588260533768
+        },
+        {
+          "group": "flux.2-klein-9b",
+          "kind": "ai",
+          "n": 102,
+          "mean_score": 0.494372766097482,
+          "detection_rate": 0.4411764705882353,
+          "auc_vs_real": 0.908400260473193
+        },
+        {
+          "group": "recraft-v3",
+          "kind": "ai",
+          "n": 12,
+          "mean_score": 0.24298031957503527,
+          "detection_rate": 0.25,
+          "auc_vs_real": 0.7744464944649446
+        },
+        {
+          "group": "docci",
+          "kind": "real",
+          "n": 167,
+          "mean_score": 0.17277493037972808,
+          "false_positive_rate": 0.09580838323353294
+        },
+        {
+          "group": "imagenet",
+          "kind": "real",
+          "n": 375,
+          "mean_score": 0.007373241047533108,
+          "false_positive_rate": 0.0
+        }
+      ]
+    },
+    "test_social": {
+      "title": "Test after social-media recompression (1080 px, JPEG q80)",
+      "metrics": {
+        "n": 1096,
+        "n_real": 542,
+        "n_ai": 554,
+        "roc_auc": 0.9739299559060572,
+        "average_precision": 0.9759192079405526,
+        "accuracy": 0.8987226277372263,
+        "tpr": 0.8483754512635379,
+        "fpr": 0.04981549815498155,
+        "balanced_accuracy": 0.8992799765542782,
+        "tpr_at_fpr_1pct": 0.6353790613718412,
+        "tpr_at_fpr_5pct": 0.851985559566787,
+        "brier": 0.06593437154543223,
+        "ece": 0.03744210579708275,
+        "share_likely_ai": 0.43156934306569344,
+        "share_no_indicators": 0.4607664233576642,
+        "share_inconclusive": 0.10766423357664229,
+        "precision_likely_ai": 0.9619450317124736,
+        "precision_no_indicators": 0.9405940594059405
+      }
+    },
+    "test_heavy": {
+      "title": "Test after heavy recompression (512 px, JPEG q60)",
+      "metrics": {
+        "n": 1096,
+        "n_real": 542,
+        "n_ai": 554,
+        "roc_auc": 0.9749523758775495,
+        "average_precision": 0.9755298866131547,
+        "accuracy": 0.8941605839416058,
+        "tpr": 0.8375451263537906,
+        "fpr": 0.04797047970479705,
+        "balanced_accuracy": 0.8947873233244967,
+        "tpr_at_fpr_1pct": 0.6732851985559567,
+        "tpr_at_fpr_5pct": 0.8429602888086642,
+        "brier": 0.06679242730129235,
+        "ece": 0.03741217130992474,
+        "share_likely_ai": 0.41332116788321166,
+        "share_no_indicators": 0.4425182481751825,
+        "share_inconclusive": 0.1441605839416059,
+        "precision_likely_ai": 0.9580573951434879,
+        "precision_no_indicators": 0.9567010309278351
+      }
+    },
+    "reddit": {
+      "title": "OpenFake Reddit (in-the-wild images)",
+      "metrics": {
+        "n": 1545,
+        "n_real": 315,
+        "n_ai": 1230,
+        "roc_auc": 0.9556045941411795,
+        "average_precision": 0.987991349239539,
+        "accuracy": 0.7766990291262136,
+        "tpr": 0.7292682926829268,
+        "fpr": 0.0380952380952381,
+        "balanced_accuracy": 0.8455865272938443,
+        "tpr_at_fpr_1pct": 0.5975609756097561,
+        "tpr_at_fpr_5pct": 0.7967479674796748,
+        "brier": 0.13559787437534707,
+        "ece": 0.18160726530162846,
+        "share_likely_ai": 0.5307443365695793,
+        "share_no_indicators": 0.2614886731391586,
+        "share_inconclusive": 0.2077669902912621,
+        "precision_likely_ai": 0.9926829268292683,
+        "precision_no_indicators": 0.6757425742574257
+      },
+      "groups": [
+        {
+          "group": "reddit",
+          "kind": "ai",
+          "n": 1230,
+          "mean_score": 0.7501137418057229,
+          "detection_rate": 0.7292682926829268,
+          "auc_vs_real": 0.9556045941411795
+        },
+        {
+          "group": "reddit",
+          "kind": "real",
+          "n": 315,
+          "mean_score": 0.08500594504109481,
+          "false_positive_rate": 0.0380952380952381
+        }
+      ],
+      "by_kind": {
+        "image": {
+          "n": 394,
+          "n_real": 273,
+          "n_ai": 121,
+          "roc_auc": 0.9845911664093483,
+          "average_precision": 0.9782343939299841,
+          "accuracy": 0.949238578680203,
+          "tpr": 0.9173553719008265,
+          "fpr": 0.03663003663003663,
+          "balanced_accuracy": 0.9403626676353949,
+          "tpr_at_fpr_1pct": 0.8264462809917356,
+          "tpr_at_fpr_5pct": 0.9669421487603306,
+          "brier": 0.037241781402364296,
+          "ece": 0.03527222459089457,
+          "share_likely_ai": 0.2766497461928934,
+          "share_no_indicators": 0.6142131979695431,
+          "share_inconclusive": 0.1091370558375635,
+          "precision_likely_ai": 0.9541284403669725,
+          "precision_no_indicators": 0.987603305785124
+        },
+        "video": {
+          "n": 1151,
+          "n_real": 42,
+          "n_ai": 1109,
+          "roc_auc": 0.9392631714543347,
+          "average_precision": 0.9973510539936155,
+          "accuracy": 0.7176368375325803,
+          "tpr": 0.7087466185752931,
+          "fpr": 0.047619047619047616,
+          "balanced_accuracy": 0.8305637854781227,
+          "tpr_at_fpr_1pct": 0.46077547339945896,
+          "tpr_at_fpr_5pct": 0.7889990982867449,
+          "brier": 0.16926625024967823,
+          "ece": 0.2536687660346563,
+          "share_likely_ai": 0.6177237185056472,
+          "share_no_indicators": 0.14074717636837533,
+          "share_inconclusive": 0.24152910512597744,
+          "precision_likely_ai": 0.9985935302390999,
+          "precision_no_indicators": 0.2098765432098766
+        }
+      }
+    },
+    "portraits": {
+      "title": "Real photos of people with large faces (Open Images, held out)",
+      "metrics": {
+        "n": 787,
+        "n_real": 787,
+        "n_ai": 0,
+        "roc_auc": null,
+        "average_precision": null,
+        "accuracy": 0.9377382465057179,
+        "tpr": null,
+        "fpr": 0.062261753494282084,
+        "balanced_accuracy": null,
+        "tpr_at_fpr_1pct": null,
+        "tpr_at_fpr_5pct": null,
+        "brier": null,
+        "ece": 0.13026663741935876,
+        "share_likely_ai": 0.035578144853875476,
+        "share_no_indicators": 0.8017789072426937,
+        "share_inconclusive": 0.1626429479034308,
+        "precision_likely_ai": 0.0,
+        "precision_no_indicators": 1.0
+      }
+    },
+    "portraits_face": {
+      "title": "Same photos cropped to head and shoulders",
+      "metrics": {
+        "n": 787,
+        "n_real": 787,
+        "n_ai": 0,
+        "roc_auc": null,
+        "average_precision": null,
+        "accuracy": 0.9351969504447268,
+        "tpr": null,
+        "fpr": 0.06480304955527319,
+        "balanced_accuracy": null,
+        "tpr_at_fpr_1pct": null,
+        "tpr_at_fpr_5pct": null,
+        "brier": null,
+        "ece": 0.13300030111928565,
+        "share_likely_ai": 0.04066073697585769,
+        "share_no_indicators": 0.8043202033036849,
+        "share_inconclusive": 0.15501905972045738,
+        "precision_likely_ai": 0.0,
+        "precision_no_indicators": 1.0
+      }
+    }
+  }
+}

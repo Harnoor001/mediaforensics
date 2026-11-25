@@ -1,76 +1,94 @@
 from __future__ import annotations
 
-from pathlib import Path
+from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
 
+from mediaforensics.analyzer import Analyzer
 from mediaforensics.api.app import create_app
-from mediaforensics.pipeline import ImageAnalyzer
-from mediaforensics.settings import Settings
-from tests.conftest import REGISTRY, StubDetector, png_bytes
+from mediaforensics.config import Settings
+
+from .helpers import jpeg_bytes, noise_image
 
 
-def client_for(tmp_path: Path, probability: float | None = 0.9, **kwargs: object) -> TestClient:
-    settings = Settings(
-        image_head_path=tmp_path / "none.npz",
-        datasets_registry=REGISTRY,
-        _env_file=None,  # type: ignore[call-arg]
-        **kwargs,  # type: ignore[arg-type]
-    )
-    analyzer = ImageAnalyzer(settings, detector=StubDetector(probability))
-    return TestClient(create_app(settings, analyzer))
+@pytest.fixture
+def client(settings: Settings, analyzer: Analyzer) -> Iterator[TestClient]:
+    with TestClient(create_app(settings, analyzer)) as c:
+        yield c
 
 
-def upload(client: TestClient, data: bytes, name: str = "x.png", **headers: str):  # type: ignore[no-untyped-def]
+def upload(client: TestClient, data: bytes, name: str = "a.jpg", explain: bool = True):
     return client.post(
-        "/v1/analyze/image", files={"file": (name, data, "image/png")}, headers=headers
+        f"/api/v1/analyze?explain={str(explain).lower()}",
+        files={"file": (name, data, "image/jpeg")},
     )
 
 
-def test_health(tmp_path: Path) -> None:
-    body = client_for(tmp_path).get("/health").json()
+def test_health(client: TestClient) -> None:
+    body = client.get("/api/health").json()
     assert body["status"] == "ok"
-    assert body["detectors"][0]["available"] is True
+    assert body["model_loaded"] is True
+    assert body["max_upload_mb"] == 2
 
 
-def test_analyze_image(tmp_path: Path) -> None:
-    resp = upload(client_for(tmp_path), png_bytes(), "photo.png")
-    assert resp.status_code == 200
-    body = resp.json()
+def test_model_info(client: TestClient) -> None:
+    body = client.get("/api/v1/model").json()
+    assert body["loaded"] is True
+    assert body["band_high"] == 0.8
+
+
+def test_analyze_and_fetch_report(client: TestClient) -> None:
+    res = upload(client, jpeg_bytes(noise_image()))
+    assert res.status_code == 200, res.text
+    body = res.json()
     assert body["verdict"] == "likely_ai_generated"
-    assert body["file"]["filename"] == "photo.png"
-    assert len(body["file"]["sha256"]) == 64
-    assert body["thresholds"] == {"ai_threshold": 0.8, "real_threshold": 0.2}
-    assert set(body["timings_ms"]) >= {"decode", "metadata", "model", "total"}
+    assert body["heatmap_png"].startswith("data:image/png")
+    again = client.get(f"/api/v1/analyses/{body['id']}")
+    assert again.status_code == 200
+    assert again.json()["file"]["sha256"] == body["file"]["sha256"]
+    pdf = client.get(f"/api/v1/analyses/{body['id']}/report.pdf")
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF")
+    assert 'filename="a-report.pdf"' in pdf.headers["content-disposition"]
 
 
-def test_declared_file_without_model(tmp_path: Path) -> None:
-    params = "cat\nSteps: 20, Sampler: Euler a, CFG scale: 7, Seed: 1"
-    resp = upload(client_for(tmp_path, probability=None), png_bytes(text={"parameters": params}))
-    assert resp.json()["verdict"] == "declared_ai_generated"
+def test_invalid_image(client: TestClient) -> None:
+    res = upload(client, b"definitely not an image")
+    assert res.status_code == 400
+    assert "decode" in res.json()["detail"]
 
 
-@pytest.mark.parametrize(("data", "status"), [(b"definitely not an image", 415), (b"", 400)])
-def test_bad_uploads(tmp_path: Path, data: bytes, status: int) -> None:
-    assert upload(client_for(tmp_path), data).status_code == status
+def test_too_large(client: TestClient) -> None:
+    res = upload(client, b"\x00" * (2 * 1024 * 1024 + 10))
+    assert res.status_code == 413
 
 
-def test_upload_limit(tmp_path: Path) -> None:
-    client = client_for(tmp_path, max_upload_mb=1)
-    assert upload(client, b"\0" * (1024 * 1024 + 1)).status_code == 413
+def test_unknown_analysis(client: TestClient) -> None:
+    assert client.get("/api/v1/analyses/nope").status_code == 404
+    assert client.get("/api/v1/analyses/nope/report.pdf").status_code == 404
 
 
-def test_api_key_required_when_configured(tmp_path: Path) -> None:
-    client = client_for(tmp_path, api_keys="k1, k2")
-    assert upload(client, png_bytes()).status_code == 401
-    assert upload(client, png_bytes(), **{"X-API-Key": "wrong"}).status_code == 401
-    assert upload(client, png_bytes(), **{"X-API-Key": "k2"}).status_code == 200
-    assert client.get("/health").status_code == 200
+def test_web_app_is_served(client: TestClient) -> None:
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "MediaForensics" in page.text
+    assert client.get("/static/app.js").status_code == 200
+    assert page.headers["x-content-type-options"] == "nosniff"
 
 
-def test_pixel_limit(tmp_path: Path) -> None:
-    client = client_for(tmp_path, max_image_pixels=1000)
-    resp = upload(client, png_bytes(size=(64, 48)))
-    assert resp.status_code == 415
-    assert "limit" in resp.json()["detail"]
+def test_openapi_schema(client: TestClient) -> None:
+    paths = client.get("/openapi.json").json()["paths"]
+    assert "/api/v1/analyze" in paths
+
+
+def test_app_survives_model_load_failure(settings: Settings) -> None:
+    # No trained weights in the temp weights dir: the app falls back to file forensics.
+    with TestClient(create_app(settings)) as c:
+        health = c.get("/api/health").json()
+        assert health["model_loaded"] is False
+        assert health["model_error"]
+        res = upload(c, jpeg_bytes(noise_image()))
+        assert res.status_code == 200
+        assert res.json()["model"] is None

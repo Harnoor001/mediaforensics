@@ -1,139 +1,296 @@
-# mediaforensics
+# MediaForensics
 
-> Working name. Rename the package freely before release.
+**Detect AI-generated and AI-edited images, and explain why.** MediaForensics
+combines two detectors on a shared CLIP backbone with file forensics (C2PA
+Content Credentials, IPTC/XMP, EXIF, embedded generation parameters):
 
-Detects AI-generated and manipulated media. Like commercial forensic platforms, it works in
-layers: file forensics and provenance checks first, then a learned detector, then a fusion step
-that gives one verdict and lists the evidence behind it.
+* a **content detector** that looks at the whole image and catches scenes
+  invented by 70+ image generators, and
+* a **pixel-level edit detector** that looks at full-resolution patches and
+  catches real photos re-rendered by AI photo editors such as Gemini
+  ("Nano Banana") or ChatGPT, even after a screenshot strips the file's
+  Content Credentials.
 
-## Status
+It returns an auditable verdict, heatmaps and a PDF forensic report, through a
+web app, a REST API and a CLI.
 
-| Layer | State |
-|---|---|
-| Image: metadata and provenance (C2PA, IPTC DigitalSourceType, generator metadata, EXIF, JPEG tables) | Working, tested |
-| Image: frozen CLIP ViT-L/14 + calibrated linear head | Code working and tested; needs a dataset and a trained head |
-| Fusion, JSON report, CLI, HTTP API, licence gate | Working, tested |
-| PDF forensic report | Planned |
-| Audio: wav2vec2/WavLM front end + AASIST | Planned |
-| Video: face crops, frame classifier, temporal model | Planned |
+![Web app](docs/assets/screenshot.png)
 
-## Verdicts
+<!-- RESULTS:START -->
+## Results
 
-| Verdict | Meaning |
-|---|---|
-| `declared_ai_generated` | The file itself says it was made with AI (C2PA, IPTC, generator metadata). |
-| `likely_ai_generated` | The model score is at or above the AI threshold. |
-| `inconclusive` | The score falls between the thresholds, or there is no model and no declaration. |
-| `no_ai_indicators` | The score is at or below the real threshold. This does **not** prove the file is authentic. |
+| Evaluation set | Images | ROC-AUC | Balanced accuracy | AI caught at 5% FPR | Real images flagged |
+|---|---|---|---|---|---|
+| OpenFake validation (seen generators) | 1,562 | 0.990 | 95.3% | 95.3% | 3.5% |
+| OpenFake test (unseen generators) | 3,108 | 0.965 | 86.4% | 82.9% | 2.9% |
+| &nbsp;&nbsp;Robustness subset, original files | 1,096 | 0.967 | 87.6% | 85.0% | 3.0% |
+| &nbsp;&nbsp;Same images, social-media recompression | 1,096 | 0.974 | 89.9% | 85.2% | 5.0% |
+| &nbsp;&nbsp;Same images, heavy recompression | 1,096 | 0.975 | 89.5% | 84.3% | 4.8% |
+| Reddit (in the wild) | 1,545 | 0.956 | 84.6% | 79.7% | 3.8% |
+| Real close-up photos of people (held out) | 787 | - | - | - | 6.2% |
+| &nbsp;&nbsp;Same photos, cropped to head and shoulders | 787 | - | - | - | 6.5% |
 
-The thresholds come from the trained head. They are chosen on validation data so that at most 1%
-of real images are called `likely_ai_generated` and at most 5% of AI images are called
-`no_ai_indicators`. Every report includes the evidence list, the model version, the thresholds,
-a SHA-256 of the file and the known limitations.
+Probe v1.0.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.60) and bands (0.21 / 0.73) were set on the validation split only. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [docs/evaluation/README.md](docs/evaluation/README.md).
 
-## Quick start (Windows PowerShell)
+<img src="docs/evaluation/roc.png" width="48%" alt="ROC curves"> <img src="docs/evaluation/scores_test.png" width="48%" alt="Score distribution">
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"     # core + test tools
-pip install -e ".[ml]"      # torch + transformers, for the image model
-pytest
-mediaforensics analyze path\to\image.jpg
-mediaforensics serve        # http://127.0.0.1:8000/docs
+<details><summary>Detection rate per generator (test split)</summary>
+
+![Per-generator detection](docs/evaluation/generators_test.png)
+
+</details>
+<!-- RESULTS:END -->
+
+<!-- EDIT-RESULTS:START -->
+### AI-edited photos
+
+AI photo editors such as Gemini re-render a real photo, so its content still looks
+real and the content detector alone misses most edits. The pixel-level edit detector
+scores 224 px patches at full resolution. Share of images that get a 'likely AI'
+verdict, without any help from file metadata:
+
+| Evaluation set | 'Likely AI', content detector only | 'Likely AI', both detectors | Real photos wrongly 'likely AI' (content only / both) | Real photos 'inconclusive' |
+|---|---|---|---|---|
+| Gemini edits of real photos (held-out pairs) | 25.8% | 98.7% | 3.5% / 3.8% | 12.9% |
+| edits of people only | 32.5% | 99.5% | 5.4% / 5.9% | 15.8% |
+| OpenFake validation: LAION/Pexels photos vs fully generated images | 91.5% | 93.0% | 0.7% / 0.7% | 9.9% |
+| Outside: ImageNet/DOCCI photos vs 20 newer generators | 71.8% | 72.8% | 1.8% / 1.8% | 8.2% |
+
+For the edit rows, the real photos are the unedited originals of the same pictures.
+
+Held-out Gemini edits flagged by the edit detector: 99.6% of original files, 98.1% after a screenshot, 94.7% after social-media recompression. Full tables: [docs/evaluation/edits/README.md](docs/evaluation/edits/README.md).
+<!-- EDIT-RESULTS:END -->
+
+## Features
+
+- **Two independent kinds of evidence.**
+  *File forensics* reads what the file declares: signed C2PA manifests (Adobe
+  Firefly, OpenAI, Google, camera makers), the IPTC `DigitalSourceType` field,
+  Stable Diffusion / ComfyUI / NovelAI / InvokeAI parameters, AI tool names,
+  camera EXIF and JPEG quality. The *detector* looks at the pixels.
+- **A content detector that generalises.** Frozen CLIP ViT-L/14, CLS tokens
+  from four transformer layers, and a calibrated linear probe, trained on
+  OpenFake (SD 1.5 to 3.5, SDXL fine-tunes, Flux 1/2, DALL-E 3, Imagen,
+  GPT-image and more). It is evaluated on *newer* generators it never saw
+  (Midjourney 7, GPT-image 1.5, Flux.2, Seedream, Veo and Sora frames), on
+  images from Reddit and on held-out real close-ups of people.
+- **A pixel-level edit detector.** AI photo editors keep the scene of a real
+  photo but re-render every pixel, so the content looks real. The same frozen
+  backbone scores 224 px patches cut at the image's own resolution, with a
+  probe trained on real photos paired with Gemini edits of the same photos
+  (Pico-Banana-400K) plus diverse real photos, processed identically so that
+  file format and size cannot be used as a shortcut. A patch map shows which
+  regions look AI-rendered.
+- **Honest output.** Calibrated probabilities, three decision bands (likely
+  AI / inconclusive / no indicators) set on validation data, explicit
+  limitations, and fusion weights you can read in [`fusion.py`](src/mediaforensics/fusion.py).
+- **Explainability.** Gradient-based relevance heatmaps, an evidence list with
+  sources and strengths, and a PDF report with the file's SHA-256.
+- **Built to run anywhere.** FastAPI service with OpenAPI docs, a
+  dependency-free web UI, a CLI, Docker, and optional OpenVINO acceleration on
+  Intel GPUs (about 3x faster end to end than PyTorch on a laptop CPU).
+- **Engineering hygiene.** Strict mypy, ruff, around 125 tests, CI on Python
+  3.10-3.12, no pickled models (safetensors + JSON), and upload limits against
+  decompression bombs.
+
+## Quick start
+
+Requires Python 3.10+.
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[c2pa]"            # add ,openvino for Intel GPU acceleration
+
+mediaforensics serve                # web app on http://127.0.0.1:8000, API docs at /docs
 ```
 
-Without a trained head, `analyze` still runs the metadata and provenance checks. It reports
-`inconclusive` unless the file declares itself AI-generated.
+The first start downloads the CLIP ViT-L/14 weights (about 1.7 GB) from
+Hugging Face. The trained probe ships with the package.
 
-## Training the image detector
+**CLI**
 
-1. **Write a manifest**: a CSV with columns `path,label,dataset,split,generator`. Paths can be
-   relative to the CSV. `label` is `real` or `fake`. Every `dataset` must be listed in
-   `configs/datasets.yaml`.
-2. **Extract features once.** Use a GPU (Kaggle and Colab work); CPU is fine for a few thousand
-   images. The CLIP weights (~1.7 GB) download from Hugging Face on first use.
-   ```powershell
-   mediaforensics extract-features data\manifest.csv --split train --out features\train.npz
-   mediaforensics extract-features data\manifest.csv --split val   --out features\val.npz
-   mediaforensics extract-features data\manifest.csv --split test  --out features\test.npz
-   mediaforensics extract-features data\manifest.csv --split test  --out features\test_social.npz --perturb social
-   ```
-3. **Train**: fits the head, picks the regularisation strength, calibrates and sets thresholds.
-   ```powershell
-   mediaforensics train --train features\train.npz --val features\val.npz --policy research
-   ```
-4. **Evaluate on held-out data**, never on validation:
-   ```powershell
-   mediaforensics evaluate features\test.npz features\test_social.npz
-   ```
-   This writes JSON and Markdown reports to `reports\eval\`, broken down by generator, with
-   generators the head never saw in training marked `(unseen)`.
+```bash
+mediaforensics analyze photo.jpg                      # table output
+mediaforensics analyze photo.jpg --json --explain     # full JSON
+mediaforensics analyze *.png --report reports/        # one PDF per image
+mediaforensics analyze photo.jpg --no-model           # file forensics only, no download
+mediaforensics data samples --per-class 6             # labelled demo images from OpenFake
+```
 
-## Evaluation protocol
+**Docker**
 
-A high score on a benchmark proves little. These tests show whether the detector actually works:
+```bash
+docker compose up --build          # bakes the model weights into the image
+```
 
-- **Unseen generators:** keep at least one generator family out of training entirely and report it separately.
-- **Cross-dataset:** train on one source and test on another.
-- **Robustness:** re-test with `--perturb jpeg:75`, `resize:0.5` and `social`, which stands in for
-  the recompression messaging and social apps apply.
-- **Real-world:** report results on Deepfake-Eval-2024 (real deepfakes from social media).
+**REST API**
 
-## Data licensing
+```bash
+curl -F "file=@photo.jpg" "http://127.0.0.1:8000/api/v1/analyze?explain=false"
+curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
+```
 
-Many deepfake datasets (FaceForensics++, Celeb-DF, DFDC, GenImage and others) allow
-**non-commercial research only**. The code enforces this:
+<details>
+<summary>Example response (abridged)</summary>
 
-- `configs/datasets.yaml` records each dataset's terms: `commercial_use: true | false | unknown`.
-- `--policy research` allows any registered dataset but records warnings in the trained head.
-- `--policy commercial` refuses training if any dataset, or any generator used for
-  self-generated fakes, is not marked `true`.
-- With `MF_LICENSE_POLICY=commercial`, the service refuses to load a head that was trained under
-  the research policy.
+```json
+{
+  "verdict": "likely_ai_generated",
+  "verdict_label": "Likely AI-generated",
+  "score": 0.97,
+  "summary": "The detector rates this image 97% likely to be AI-generated. No signed provenance confirms it, ...",
+  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.205, "band_high": 0.732, "crops": 1},
+  "evidence": [
+    {"source": "model", "code": "model.score", "direction": "ai", "strength": "strong", "...": "..."},
+    {"source": "file", "code": "file.no_metadata", "direction": "neutral", "strength": "info", "...": "..."}
+  ],
+  "file": {"filename": "photo.jpg", "sha256": "…", "width": 1024, "height": 1024}
+}
+```
+</details>
 
-A commercially clean dataset needs two halves. For real images, use licensed sources such as
-Open Images (CC BY; keep the per-image attribution). For fakes, generate your own with models whose
-licences allow it (FLUX.1 schnell, SDXL, SD 3.5 under its revenue limit), prompted with captions of
-the real images so the content matches. The registry is a record, not legal advice: re-check the
-terms before you sell anything.
+## Performance
 
-## HTTP API
+Measured on a laptop (Intel i7-12700H, Iris Xe integrated GPU, no CUDA):
 
-| Method | Path | Notes |
-|---|---|---|
-| `GET` | `/health` | Version, licence policy, detector status |
-| `POST` | `/v1/analyze/image` | Multipart field `file`; returns the full report |
+| Runtime | Content detector | Edit detector (4-9 patches) | Heatmaps |
+|---|---|---|---|
+| OpenVINO, Iris Xe GPU, FP16 (`pip install -e ".[openvino]"`) | ~0.35 s | 0.45-1.1 s | +2-3 s (gradients run in PyTorch) |
+| PyTorch, CPU, FP32 (default, Docker) | ~0.6-1.1 s | 2-4.6 s | +2-3 s |
 
-Set `MF_API_KEYS=key1,key2` to require an `X-API-Key` header. Uploads are analysed in memory and
-never stored. In production, also cap the upload size at the reverse proxy.
+A full analysis takes about 1-1.5 s with OpenVINO and 3-5 s on the CPU. Both
+runtimes give the same answer: for the content detector the largest difference
+in calibrated probability across sample images was 0.002. File forensics take
+a few milliseconds. The two detectors share one CLIP backbone, so the edit
+detector adds forward passes, not memory.
 
-## Configuration
+## How it works
 
-All settings are environment variables with the prefix `MF_`, or entries in `.env`. See
-[.env.example](.env.example).
+```mermaid
+flowchart LR
+    U[Image bytes] --> L[Safe decode + SHA-256]
+    L --> F[File forensics<br/>C2PA · IPTC/XMP · EXIF · PNG chunks]
+    L --> D[Content detector<br/>whole image at 224 px → CLIP → probe]
+    L --> E[Edit detector<br/>native-resolution patches → CLIP → probe]
+    F --> X[Fusion<br/>documented log-odds weights]
+    D --> X
+    E --> X
+    X --> V[Verdict · score · evidence · heatmaps · PDF]
+```
 
-## Layout
+1. **Decode safely.** Size, pixel-count and decompression-bomb limits; the
+   SHA-256 of the exact bytes identifies the file in the report.
+2. **File forensics.** A signed C2PA claim of `trainedAlgorithmicMedia`,
+   an IPTC source-type label or embedded generation parameters settle the
+   question on their own. Camera EXIF is weak evidence, because it is easy to
+   forge, and missing metadata is not evidence at all.
+3. **Detector.** The image is resized to a 224 px short side and covered with
+   up to three square crops. A frozen CLIP ViT-L/14 encodes each crop. A
+   logistic-regression probe on the CLS tokens of layers 12/16/20/24 plus the
+   projected embedding (4,864 features) scores them, and Platt scaling
+   calibrates the averaged logit. In an [ablation](docs/evaluation/ablation.md)
+   these multi-layer features beat the final embedding alone (the UnivFD
+   recipe) on every evaluation set, e.g. Reddit 0.956 vs 0.931 ROC-AUC.
+4. **Edit detector.** The image is only capped at 1536 px on its long side, and
+   up to 3 x 3 patches of 224 px are cut at that resolution, so the texture an
+   AI renderer leaves in every pixel survives. The same backbone encodes each
+   patch; a second probe scores it, and the mean patch logit is calibrated.
+   Because AI editors re-render the whole frame, even a small edit (a new hair
+   colour, a removed object) leaves the traces everywhere.
+5. **Fusion.** File evidence shifts both detectors' log-odds by fixed amounts.
+   The content detector decides *likely AI-generated*; if only the edit
+   detector is above its upper band the verdict is *likely AI-edited*; if both
+   are below their lower bands it is *no AI indicators*; anything else is
+   *inconclusive*. Signed or embedded declarations of AI use decide on their own.
+
+Design decisions, references and the full weight table are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); training data, metrics and
+known failure modes are in the [model card](docs/MODEL_CARD.md).
+
+## Reproduce the model
+
+Training uses [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake)
+(CC BY-NC 4.0, about 4M images). Rather than downloading 3 TB, the pipeline
+reads random parquet *row groups* over HTTP range requests and caches only
+CLIP features.
+
+```bash
+pip install -e ".[train,openvino]"
+mediaforensics data extract --split validation --rows 1500
+mediaforensics data extract --split train --rows 8000 --mode train
+mediaforensics data extract --split test --rows 3000 --robust-fraction 0.35
+mediaforensics data extract --split reddit --rows 1500
+mediaforensics data portraits --photos 4000   # real close-ups of people (Open Images), for evaluation
+mediaforensics data portrait-features          # whole photo + head-and-shoulders crop
+mediaforensics train                 # writes src/mediaforensics/weights/clip-l14-probe-v1
+mediaforensics evaluate              # writes docs/evaluation/ and refreshes the tables here
+python scripts/ablation.py           # feature ablation -> docs/evaluation/ablation.md
+python scripts/content_breakdown.py --weights <old> --weights <new>  # portraits vs other images
+
+# Edit detector: real photos + Nano-Banana edits, raw OpenFake files, patch features
+mediaforensics data edits --pairs 3000
+mediaforensics data raw --split train --per-class 2000
+mediaforensics data raw --split test --per-class 400
+mediaforensics data edit-features    # resumable; native-resolution patches
+mediaforensics train-edit            # writes src/mediaforensics/weights/clip-l14-edit-v1
+mediaforensics evaluate-edit         # writes docs/evaluation/edits/ and the tables here
+```
+
+Extraction is resumable and deterministic (seeded plans are saved next to the
+features). On a laptop it is limited by download speed, not compute.
+
+## Project layout
 
 ```
-configs/datasets.yaml        licence registry
 src/mediaforensics/
-  forensics/                 metadata, provenance, C2PA (no ML)
-  detectors/                 CLIP embedder, linear head, image detector
-  training/                  manifests, features, training, metrics, evaluation, perturbations
-  fusion.py                  evidence -> verdict
-  pipeline.py                one image -> AnalysisReport
-  api/app.py                 FastAPI service
-  cli.py                     command line
-tests/
+  analyzer.py        orchestration
+  fusion.py          evidence weights -> verdict
+  forensics/         C2PA, XMP/IPTC, EXIF, PNG chunks, JPEG
+  detectors/         CLIP backbone (PyTorch/OpenVINO), probe, content + edit detectors
+  report/pdf.py      PDF forensic report
+  api/               FastAPI app + static web UI
+  data/, training/   OpenFake, Pico-Banana and Open Images sampling, feature caches, training, evaluation
+  weights/           trained probes (safetensors + JSON config)
+tests/               unit, API, CLI and pipeline tests (pytest -m "not slow")
+docs/                architecture, model card, evaluation outputs
 ```
 
 ## Limitations and responsible use
 
-- Scores are probabilities, not proof. Use human review for consequential decisions.
-- Detectors degrade on generators released after training. Retrain regularly on fresh fakes.
-- Metadata can be stripped or forged; its absence is not evidence either way.
-- Out of scope: child sexual abuse material and non-consensual intimate imagery. That work needs
-  law-enforcement partnerships and data that cannot legally be collected.
-- Face and voice data count as biometric personal data under GDPR and India's DPDP Act. Plan for
-  consent, retention limits and deletion before adding the video and audio layers.
+- Scores are statistical. Treat **likely AI** as a lead to investigate, not
+  proof, and **no AI indicators** as "nothing found", not "authentic".
+- Accuracy drops on generators released after the training data, on heavily
+  recompressed or resized images, and on screenshots.
+- Real close-ups of faces are flagged more often than other real photos (6.2%
+  vs about 3% at the threshold; tight face crops more still), because AI
+  portraits are so common. Retraining on real close-ups was tried and not
+  shipped; see the [model card](docs/MODEL_CARD.md).
+- The edit detector looks for AI re-rendering of pixels. Phone "beauty" modes
+  and AI filters re-render pixels too and can trigger it; small edits pasted
+  into an otherwise untouched photo (classic inpainting in Photoshop) may be
+  missed. Face-swap videos are out of scope.
+- Do not use the output as the sole basis for decisions about people.
+
+## Roadmap
+
+- Audio deepfakes: wav2vec2/WavLM front end + AASIST (ASVspoof 5, In-the-Wild).
+- Video face-swaps: face crops + temporal model (FaceForensics++, Celeb-DF).
+- Evaluation on Deepfake-Eval-2024 (gated; needs the authors' approval).
+- Pixel-accurate masks of edited regions (the patch map is coarse).
+- More photo editors in the edit detector's training data (GPT-image, Flux
+  Kontext, Qwen-Image-Edit) and real selfies taken with phone beauty modes.
+- Modern real phone photos of people (selfies) in the content detector's
+  training data, to remove its portrait bias without the trade-offs measured
+  in the model card.
+
+## Credits
+
+- Ojha, Li & Lee, *Towards Universal Fake Image Detectors that Generalize Across Generative Models*, CVPR 2023.
+- Koutlis & Papadopoulos, *Leveraging Representations from Intermediate Encoder-blocks for Synthetic Image Detection* (RINE), ECCV 2024.
+- OpenFake dataset, ComplexDataLab (CC BY-NC 4.0). The bundled probe weights inherit its non-commercial terms.
+- Open Images V7 (Google; photos CC BY 2.0, annotations CC BY 4.0): photos of people with large faces, chosen by their "Human face" boxes, measure how often real close-ups are flagged. The photos are not redistributed.
+- Pico-Banana-400K, Apple (CC BY-NC-ND 4.0), with Open Images photos (CC BY 2.0). Used to train the edit probe for non-commercial research and demonstration; the dataset itself is not redistributed.
+- OpenAI CLIP ViT-L/14; C2PA via `c2pa-python`.
+
+Code is MIT-licensed; see [LICENSE](LICENSE).

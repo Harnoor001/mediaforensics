@@ -1,0 +1,212 @@
+# Model card: clip-l14-probe v1
+
+## Summary
+
+| | |
+|---|---|
+| Task | Binary classification: is a still image fully AI-generated? |
+| Architecture | Frozen OpenAI CLIP ViT-L/14 image encoder; CLS tokens of blocks 12, 16, 20 and 24 plus the 768-d projected embedding (4,864 features), standardised; L2-regularised logistic regression; Platt calibration |
+| Input | Any RGB image. Resized to a 224 px short side and covered by up to three 224x224 crops whose logits are averaged |
+| Output | Calibrated P(AI-generated); a decision threshold and two band edges (see below) |
+| Weights | `src/mediaforensics/weights/clip-l14-probe-v1/` (safetensors + JSON, about 60 KB; the backbone is downloaded from Hugging Face) |
+| Licence | Code MIT. Probe weights CC BY-NC 4.0, inherited from OpenFake |
+
+<!-- CARD:START -->
+## Results
+
+| Evaluation set | Images | ROC-AUC | Balanced accuracy | AI caught at 5% FPR | Real images flagged |
+|---|---|---|---|---|---|
+| OpenFake validation (seen generators) | 1,562 | 0.990 | 95.3% | 95.3% | 3.5% |
+| OpenFake test (unseen generators) | 3,108 | 0.965 | 86.4% | 82.9% | 2.9% |
+| &nbsp;&nbsp;Robustness subset, original files | 1,096 | 0.967 | 87.6% | 85.0% | 3.0% |
+| &nbsp;&nbsp;Same images, social-media recompression | 1,096 | 0.974 | 89.9% | 85.2% | 5.0% |
+| &nbsp;&nbsp;Same images, heavy recompression | 1,096 | 0.975 | 89.5% | 84.3% | 4.8% |
+| Reddit (in the wild) | 1,545 | 0.956 | 84.6% | 79.7% | 3.8% |
+| Real close-up photos of people (held out) | 787 | - | - | - | 6.2% |
+| &nbsp;&nbsp;Same photos, cropped to head and shoulders | 787 | - | - | - | 6.5% |
+
+Probe v1.0.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.60) and bands (0.21 / 0.73) were set on the validation split only. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [evaluation/README.md](evaluation/README.md).
+
+<img src="evaluation/roc.png" width="48%" alt="ROC curves"> <img src="evaluation/scores_test.png" width="48%" alt="Score distribution">
+
+<details><summary>Detection rate per generator (test split)</summary>
+
+![Per-generator detection](evaluation/generators_test.png)
+
+</details>
+<!-- CARD:END -->
+
+## Training data
+
+[OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake)
+(ComplexDataLab, 2025-2026, CC BY-NC 4.0). Rows were sampled as random parquet
+row groups spread over the `core/train` shards (seeded, plan saved for
+reproducibility).
+
+* **Real:** LAION-400M photos (filtered by the dataset authors) and Pexels.
+* **AI-generated:** a long tail of generators, including Stable Diffusion
+  1.4/1.5/2.1/3.5, SDXL and dozens of community fine-tunes, Flux.1 and Flux.2
+  variants, DALL-E 3, Imagen 3/4, GPT-image-1, Ideogram, Grok, Chroma, video
+  model frames (Wan) and more.
+
+**Augmentation** (applied identically to both classes, so file format and
+size cannot be used as a shortcut): random downscale of the short side to
+256-1024 px (p=0.7), Gaussian blur (p=0.1), JPEG re-encode at quality 65-100
+(p=0.9), random crop position.
+
+**Calibration and thresholds** were fitted on `core/validation` only.
+
+## Evaluation data
+
+| Set | What it tests |
+|---|---|
+| `core/validation` | Same sources and generators as training |
+| `core/test` | Different real sources (ImageNet, DOCCI) and **newer generators not in training**: Z-Image Turbo, Flux.2 Klein, GPT-image 1.5/2, Midjourney 7, Illustrious, Recraft v3, Seedream 5, Ernie-Image, Lumina, and frames from Veo 3, Sora 2 and Wan 2.5 |
+| `core/test` + recompression | The same images after 1080 px / JPEG q80 ("social") and 512 px / JPEG q60 ("heavy") |
+| `reddit/test` | Images collected from Reddit; the closest to real-world conditions |
+
+Full tables and charts: [evaluation/README.md](evaluation/README.md).
+
+## Runtime agreement
+
+Training features were computed with OpenVINO (FP16, Intel Iris Xe). Serving
+defaults to PyTorch FP32. On ten held-out OpenFake images (five real, five AI)
+the two runtimes' calibrated probabilities differed by at most 0.0016 (mean
+0.0005), and every image fell into the same decision band. All ten were
+classified correctly: AI images scored 0.92-0.9998, real photos 0.0004-0.11.
+
+## Decision bands
+
+| Band | Calibrated score | Validation | Unseen generators (test) | Reddit |
+|---|---|---|---|---|
+| Likely AI-generated | >= 0.732 | 48% of images, 97.9% correct | 36%, 97.3% correct | 53%, 99.3% correct |
+| Inconclusive | 0.205 - 0.732 | 7% | 13% | 21% |
+| No AI indicators | <= 0.205 | 45%, 97.7% correct | 51%, 88.9% correct | 26%, 67.6% correct |
+
+"Likely AI" is reliable on every set. "No AI indicators" is not proof of
+authenticity: on Reddit a third of the images in that band are actually
+AI-generated, mostly frames from AI video.
+
+## Feature ablation
+
+The same probe trained on different CLIP features (ROC-AUC; full table in
+[evaluation/ablation.md](evaluation/ablation.md)):
+
+| Features | Validation | Unseen generators | Heavy recompression | Reddit |
+|---|---|---|---|---|
+| Final projected embedding only (UnivFD-style) | 0.939 | 0.957 | 0.956 | 0.931 |
+| Layer 24 CLS only | 0.957 | 0.955 | 0.956 | 0.934 |
+| Layer 16 CLS only | 0.981 | 0.955 | 0.923 | 0.882 |
+| **Layers 12+16+20+24 + embedding (used)** | **0.990** | **0.965** | **0.975** | **0.956** |
+
+Intermediate layers alone fit the training generators well but generalise
+poorly; combining them with the final embedding gives the best result on every
+set.
+
+## Known limitations
+
+* **Generators unlike the training set.** On the test split, detection at the
+  decision threshold ranges from 98-99% (Illustrious, Wan 2.5) and 90% (GPT-image
+  1.5, Veo 3) down to 77% (Midjourney 7), 39% (Flux.2 Klein) and 24% (Recraft
+  v3). See the per-generator chart.
+* **AI video frames in the wild.** On Reddit, ROC-AUC is 0.985 for still images
+  but 0.939 for video frames, and only 71% of AI video frames are caught at the
+  threshold.
+* **Large professional photos.** Most false positives are sharp 2048 px DOCCI
+  photos (8% flagged versus 0.2% of ImageNet photos). The training "real" class
+  is dominated by smaller web photos.
+* **Recompression shifts scores upward** rather than removing the signal. On
+  the like-for-like subset ranking quality holds (ROC-AUC 0.967 -> 0.974-0.975),
+  but at the fixed threshold more AI images are caught (78% -> 84-85%) *and* more
+  large real photos are flagged (DOCCI 10% -> 15-16%). Screenshots, filters and
+  repeated re-uploads were not tested.
+* **Close-up photos of people.** Generators produce huge numbers of portraits,
+  and casual selfies are rare among the real training photos, so real close-ups
+  score higher than other real photos. Of 787 held-out Open Images photos whose
+  largest face covers at least 5% of the frame, 6.2% are flagged at the decision
+  threshold and only 80% get "no AI indicators" (2.9-3.8% and about 90% for
+  other real photos). Tight crops of a face can move a real selfie into "likely
+  AI". See the experiment below.
+* Trained for fully generated images. Local edits (inpainting, face swaps,
+  object removal) are not the target and are often missed.
+* Labels in web-scraped "real" data are not perfectly clean (some LAION photos
+  are edited or synthetic), which caps measurable accuracy.
+
+### Experiment: training on real close-ups (not shipped)
+
+To remove the portrait bias, the probe was retrained with 2,804 Open Images
+photos of people (whole photo plus a head-and-shoulders crop; 409 more for
+validation, 787 held out). AI portraits in the outside sets were found by
+zero-shot CLIP tagging (`scripts/content_breakdown.py`; v1 per content type in [evaluation/content_breakdown.md](evaluation/content_breakdown.md)).
+
+| | v1 (shipped) | A: `train --portraits` | B: face crops at weight 0.5, plus 3,412 more OpenFake train files |
+|---|---|---|---|
+| Held-out real close-ups, "no AI indicators" (whole / face crop) | 80.2% / 80.4% | 97.2% / 97.8% | 95.6% / 95.4% |
+| Outside real photos of people not cleared (ImageNet + Reddit, 154) | 22.7% | 25.3% | 18.8% |
+| AI portraits vs all real photos, ROC-AUC (test + Reddit, 307 AI) | 0.958 | 0.930 | 0.945 |
+| AI portraits rated "likely AI" | 66.4% | 63.2% | 66.1% |
+| DOCCI real photos wrongly "likely AI" (519) | 5.4% | 10.2% | 9.2% |
+| ROC-AUC: OpenFake test / Reddit | 0.965 / 0.956 | 0.961 / 0.951 | 0.962 / 0.962 |
+
+Both variants clear real close-ups from the *same source* (Open Images), but
+the gain barely carries over to other real photos of people, and each one costs
+something elsewhere: AI portraits are ranked less well against real photos, and
+more large professional photos (DOCCI) are called "likely AI". v1 stays the
+bundled probe. Fixing this properly needs modern real phone photos of people
+(selfies with today's camera processing) in training, which no freely
+downloadable dataset used here provides in bulk.
+
+## Edit detector: clip-l14-edit v1
+
+| | |
+|---|---|
+| Task | Were a still image's pixels rendered by an AI model? Targets real photos re-rendered or edited by AI photo editors, which keep the scene but leave generator texture in every pixel |
+| Architecture | Same frozen CLIP ViT-L/14 and the same 4,864 features as the content detector, computed on 224x224 patches cut **without resizing** (long side capped at 1536 px; 2x2 to 3x3 patches spread over the image); L2-regularised logistic regression on patches; image score = mean patch logit, Platt-calibrated |
+| Training data | Pico-Banana-400K (Apple, CC BY-NC-ND 4.0): Open Images photos paired with edits made by Gemini 2.5 Flash Image ("Nano Banana"), about a third of them edits of people (pose, clothing, accessories, expression, age). Stylised edits (cartoon, sketch, toy figure) are excluded when sampling; 43 of the 3,000 pairs (1.4%) are such edits left over from the pilot sample. OpenFake train files add diverse real photos (LAION and Pexels). Fully generated images are deliberately left out (see below); the content detector covers them |
+| Shortcut prevention | Every image, real or AI, gets the same augmentation: long side capped at a random 1024-2048 px, random rescale 0.5-1.0 with a random filter (p=0.6), JPEG q60-100 (p=0.7); patch positions are random. Two shortcuts were found and removed during development: a pilot that resized only the real photos learned that processing and flagged 39% of outside real photos; a version that also trained on fully generated images learned their content (close-up portraits) and flagged 5% of outside real photos. Without them: 0% of the same 80 outside photos |
+| Splits | Edit pairs split by pair (70% train / 10% validation / 20% test), so a photo and its edit never straddle splits. Calibration, threshold and bands come from validation images only. "Outside" = OpenFake test files (ImageNet and DOCCI photos, 20 newer generators), never used for training or tuning |
+| Weights | `src/mediaforensics/weights/clip-l14-edit-v1/` (safetensors + JSON) |
+
+<!-- EDIT-CARD:START -->
+### AI-edited photos
+
+AI photo editors such as Gemini re-render a real photo, so its content still looks
+real and the content detector alone misses most edits. The pixel-level edit detector
+scores 224 px patches at full resolution. Share of images that get a 'likely AI'
+verdict, without any help from file metadata:
+
+| Evaluation set | 'Likely AI', content detector only | 'Likely AI', both detectors | Real photos wrongly 'likely AI' (content only / both) | Real photos 'inconclusive' |
+|---|---|---|---|---|
+| Gemini edits of real photos (held-out pairs) | 25.8% | 98.7% | 3.5% / 3.8% | 12.9% |
+| edits of people only | 32.5% | 99.5% | 5.4% / 5.9% | 15.8% |
+| OpenFake validation: LAION/Pexels photos vs fully generated images | 91.5% | 93.0% | 0.7% / 0.7% | 9.9% |
+| Outside: ImageNet/DOCCI photos vs 20 newer generators | 71.8% | 72.8% | 1.8% / 1.8% | 8.2% |
+
+For the edit rows, the real photos are the unedited originals of the same pictures.
+
+Held-out Gemini edits flagged by the edit detector: 99.6% of original files, 98.1% after a screenshot, 94.7% after social-media recompression. Full tables: [evaluation/edits/README.md](evaluation/edits/README.md).
+<!-- EDIT-CARD:END -->
+
+**Known limitations of the edit detector**
+
+* **Phone beauty modes and AI filters** (skin smoothing, Snapchat or Instagram
+  filters, "AI enhance") re-render pixels too. The detector cannot tell a
+  filter from an editor and may flag such selfies; the verdict text says "a
+  real photo edited or re-rendered with AI", not "fake".
+* **Local paste-in edits** (inpainting that leaves the rest of the file
+  untouched, e.g. Photoshop Generative Fill on a few hundred pixels) affect few
+  patches and may be missed. The editors it was trained on re-render the whole
+  frame.
+* **One editor family.** Edits come from Gemini 2.5 Flash Image. Other editors
+  (GPT-image, Flux Kontext, Qwen-Image-Edit) were not in training.
+* **Very small images** (under about 400 px) give few patches and noisier scores.
+* **Heavy recompression can erase the traces.** Screenshots and typical
+  social-media JPEGs keep them (98% and 95% of held-out edits caught), but a
+  Gemini edit re-encoded by a chat app as low-quality WebP (about 0.3 bits per
+  pixel) scored 0%. Training did not include WebP compression.
+
+## Intended use
+
+Triage and research: flag images for human review, study detector
+behaviour, teach image forensics. Not intended as sole evidence in legal,
+employment, journalistic or moderation decisions about individuals.

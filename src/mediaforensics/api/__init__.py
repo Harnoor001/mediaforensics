@@ -1,1 +1,1 @@
-"""HTTP API."""
+"""HTTP API and web app."""

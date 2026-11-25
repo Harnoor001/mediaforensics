@@ -1,101 +1,105 @@
-"""Report types shared by the pipeline, CLI and API.
-
-Field names and enum values are part of the public API contract: add fields freely,
-but do not rename or remove them without bumping the API version.
-"""
+"""Public result types returned by the analyzer, CLI and REST API."""
 
 from __future__ import annotations
 
 from datetime import datetime
-from enum import StrEnum
+from enum import Enum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 
-class Verdict(StrEnum):
-    # Provenance data (C2PA, IPTC, generator metadata) says the file was made with AI.
-    DECLARED_AI_GENERATED = "declared_ai_generated"
+class Verdict(str, Enum):
+    AI_GENERATED = "ai_generated"
+    AI_EDITED = "ai_edited"
     LIKELY_AI_GENERATED = "likely_ai_generated"
+    LIKELY_AI_EDITED = "likely_ai_edited"
     INCONCLUSIVE = "inconclusive"
-    # Deliberately not "authentic": a detector can fail to find traces, it cannot prove absence.
     NO_AI_INDICATORS = "no_ai_indicators"
 
 
-class Signal(StrEnum):
-    AI = "ai"  # points towards AI generation
-    EDITED = "edited"  # points towards editing, not necessarily AI
-    CAPTURE = "capture"  # points towards a camera capture (all such claims are forgeable)
-    INFO = "info"  # context only
+VERDICT_LABELS: dict[Verdict, str] = {
+    Verdict.AI_GENERATED: "AI-generated (declared in provenance)",
+    Verdict.AI_EDITED: "AI-edited (declared in provenance)",
+    Verdict.LIKELY_AI_GENERATED: "Likely AI-generated",
+    Verdict.LIKELY_AI_EDITED: "Likely AI-edited",
+    Verdict.INCONCLUSIVE: "Inconclusive",
+    Verdict.NO_AI_INDICATORS: "No AI indicators found",
+}
 
-
+Source = Literal["model", "c2pa", "xmp", "exif", "png", "jpeg", "file"]
+Direction = Literal["ai", "authentic", "neutral"]
 Strength = Literal["strong", "moderate", "weak", "info"]
-Layer = Literal["provenance", "metadata", "model"]
 
 
 class Evidence(BaseModel):
-    layer: Layer
+    """One observation that supports, weakens or merely describes a verdict."""
+
+    source: Source
     code: str = Field(description="Stable machine-readable identifier, e.g. 'png.sd_parameters'.")
-    signal: Signal
+    title: str
+    detail: str
+    direction: Direction
     strength: Strength
-    message: str
-    details: dict[str, Any] = Field(default_factory=dict)
-
-
-class C2PAStatus(BaseModel):
-    present: bool = False
-    verified: bool | None = Field(
-        None, description="None if the c2pa library is not installed or reading failed."
-    )
-    claim_generator: str | None = None
-    digital_source_types: list[str] = Field(default_factory=list)
-    validation_errors: list[str] = Field(default_factory=list)
-
-
-class MetadataReport(BaseModel):
-    format: str | None
-    width: int
-    height: int
-    mode: str
-    exif: dict[str, str] = Field(default_factory=dict)
-    text_chunk_keys: list[str] = Field(default_factory=list)
-    xmp_present: bool = False
-    iptc_digital_source_types: list[str] = Field(default_factory=list)
-    c2pa: C2PAStatus = Field(default_factory=C2PAStatus)
-    jpeg_quality_estimate: int | None = None
-    jpeg_standard_tables: bool | None = None
-    evidence: list[Evidence] = Field(default_factory=list)
-
-
-class ModelResult(BaseModel):
-    detector: str
-    version: str | None = None
-    available: bool
-    probability_ai: float | None = Field(None, ge=0.0, le=1.0)
-    logit: float | None = None
-    note: str | None = None
 
 
 class FileInfo(BaseModel):
     filename: str
-    sha256: str
     size_bytes: int
+    sha256: str
+    format: str
+    mime_type: str
+    width: int
+    height: int
+    mode: str
+    frames: int = 1
 
 
-class AnalysisReport(BaseModel):
-    report_id: str
-    created_at: datetime
+class ModelScore(BaseModel):
+    name: str
+    version: str
+    backbone: str
+    runtime: str
+    probability_ai: float = Field(ge=0.0, le=1.0, description="Calibrated probability.")
+    logit: float
+    threshold: float
+    band_low: float
+    band_high: float
+    crops: int = Field(description="Number of 224 px crops or patches scored.")
+    patch_probabilities: list[float] | None = Field(
+        default=None, description="Edit detector only: score of each native-resolution patch."
+    )
+
+
+class AnalysisResult(BaseModel):
+    id: str
+    created_utc: datetime
     tool_version: str
-    media_type: Literal["image"] = "image"
     file: FileInfo
     verdict: Verdict
-    score: float | None = Field(
-        None, ge=0.0, le=1.0, description="Fused probability that the content is AI-generated."
+    verdict_label: str
+    score: float = Field(
+        ge=0.0,
+        le=1.0,
+        description=(
+            "The higher of the two detectors' calibrated probabilities (AI-generated content, "
+            "AI-rendered pixels) after file evidence has shifted them. A signed or embedded "
+            "declaration of AI use sets it to at least 0.99. Read it together with the verdict: "
+            "scores between a detector's bands mean 'inconclusive', not 'partly AI'."
+        ),
     )
     summary: str
+    model: ModelScore | None = Field(description="Content detector (whole image at 224 px).")
+    edit_model: ModelScore | None = Field(
+        default=None, description="Pixel-level edit detector (native-resolution patches)."
+    )
     evidence: list[Evidence]
-    metadata: MetadataReport
-    models: list[ModelResult]
-    thresholds: dict[str, float]
-    timings_ms: dict[str, float]
-    limitations: list[str]
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    heatmap_png: str | None = Field(
+        default=None, description="Data URI of the content detector's relevance overlay."
+    )
+    edit_heatmap_png: str | None = Field(
+        default=None, description="Data URI of the edit detector's patch-score overlay."
+    )
+    timings_ms: dict[str, float] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)

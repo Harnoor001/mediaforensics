@@ -1,82 +1,205 @@
-"""FastAPI service.
-
-Run with ``mediaforensics serve`` or ``uvicorn --factory mediaforensics.api.app:create_app``.
-Uploads are analysed in memory and never written to disk or kept after the response.
-"""
+"""FastAPI service: REST API plus the bundled single-page web app."""
 
 from __future__ import annotations
 
-import secrets
+import logging
+import threading
+from collections import OrderedDict
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from importlib import resources
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image
 
 from mediaforensics import __version__
-from mediaforensics.pipeline import ImageAnalyzer, UnsupportedMediaError
-from mediaforensics.schemas import AnalysisReport
-from mediaforensics.settings import Settings, get_settings
+from mediaforensics.analyzer import Analyzer
+from mediaforensics.config import Settings
+from mediaforensics.errors import AnalysisError, FileTooLargeError
+from mediaforensics.imaging import decode, to_rgb
+from mediaforensics.report.pdf import build_pdf
+from mediaforensics.schemas import AnalysisResult
 
-_CHUNK = 1024 * 1024
-
-
-async def _read_limited(upload: UploadFile, limit: int) -> bytes:
-    chunks: list[bytes] = []
-    total = 0
-    while chunk := await upload.read(_CHUNK):
-        total += len(chunk)
-        if total > limit:
-            raise HTTPException(413, f"File exceeds the {limit // _CHUNK} MB limit.")
-        chunks.append(chunk)
-    if total == 0:
-        raise HTTPException(400, "Empty file.")
-    return b"".join(chunks)
+logger = logging.getLogger(__name__)
+STATIC_DIR = resources.files("mediaforensics.api") / "static"
+THUMB_SIDE = 1024
 
 
-def create_app(settings: Settings | None = None, analyzer: ImageAnalyzer | None = None) -> FastAPI:
-    settings = settings or get_settings()
-    analyzer = analyzer or ImageAnalyzer(settings)
+class ResultStore:
+    """Small in-memory LRU of recent results, so reports can be downloaded later."""
+
+    def __init__(self, capacity: int) -> None:
+        self.capacity = capacity
+        self._items: OrderedDict[str, tuple[AnalysisResult, Image.Image | None]] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def put(self, result: AnalysisResult, thumb: Image.Image | None) -> None:
+        with self._lock:
+            self._items[result.id] = (result, thumb)
+            self._items.move_to_end(result.id)
+            while len(self._items) > self.capacity:
+                self._items.popitem(last=False)
+
+    def get(self, key: str) -> tuple[AnalysisResult, Image.Image | None] | None:
+        with self._lock:
+            item = self._items.get(key)
+            if item:
+                self._items.move_to_end(key)
+            return item
+
+
+def _thumbnail(data: bytes) -> Image.Image | None:
+    try:
+        img = to_rgb(decode(data))
+    except Exception:
+        return None
+    img.thumbnail((THUMB_SIDE, THUMB_SIDE))
+    return img
+
+
+def create_app(settings: Settings | None = None, analyzer: Analyzer | None = None) -> FastAPI:
+    settings = settings or Settings.from_env()
+    store = ResultStore(settings.result_cache_size)
+    state: dict[str, Any] = {"analyzer": analyzer, "error": None}
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        if state["analyzer"] is None:
+            try:
+                state["analyzer"] = await run_in_threadpool(
+                    Analyzer.from_settings, settings, settings.load_model
+                )
+            except Exception as exc:  # keep serving file forensics if the model fails
+                logger.exception("model failed to load; serving file forensics only")
+                state["error"] = str(exc)
+                state["analyzer"] = Analyzer(settings, detector=None)
+        yield
 
     app = FastAPI(
-        title="mediaforensics",
+        title="MediaForensics API",
         version=__version__,
-        description="Detection of AI-generated and manipulated media.",
+        description=(
+            "Detects AI-generated images. Combines a CLIP-based detector with C2PA, IPTC/XMP, "
+            "EXIF and PNG-chunk forensics, and returns an explainable verdict."
+        ),
+        lifespan=lifespan,
+        docs_url="/docs",
+        redoc_url=None,
     )
 
-    def require_api_key(
-        x_api_key: Annotated[str | None, Header()] = None,
-    ) -> None:
-        keys = settings.api_key_list
-        if not keys:
-            return
-        if x_api_key is None or not any(secrets.compare_digest(x_api_key, k) for k in keys):
-            raise HTTPException(401, "Missing or invalid X-API-Key header.")
+    @app.exception_handler(AnalysisError)
+    async def _analysis_error(_: Request, exc: AnalysisError) -> JSONResponse:
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
-    @app.get("/health")
+    @app.middleware("http")
+    async def _security_headers(request: Request, call_next: Any) -> Response:
+        response: Response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        return response
+
+    def _analyzer() -> Analyzer:
+        current = state["analyzer"]
+        if current is None:
+            raise HTTPException(status_code=503, detail="The model is still loading.")
+        return current  # type: ignore[no-any-return]
+
+    @app.get("/api/health", tags=["service"])
     def health() -> dict[str, Any]:
+        current = state["analyzer"]
         return {
-            "status": "ok",
+            "status": "ok" if current is not None else "loading",
             "version": __version__,
-            "license_policy": settings.license_policy,
-            "detectors": [analyzer.detector.status().model_dump()],
+            "model_loaded": bool(current and current.detector),
+            "edit_detector_loaded": bool(current and current.edit_detector),
+            "model_error": state["error"],
+            "max_upload_mb": settings.max_upload_mb,
         }
 
-    @app.post(
-        "/v1/analyze/image",
-        response_model=AnalysisReport,
-        dependencies=[Depends(require_api_key)],
-        responses={
-            400: {"description": "Empty upload"},
-            401: {"description": "Missing or invalid API key"},
-            413: {"description": "Upload too large"},
-            415: {"description": "Not a supported image"},
-        },
-    )
-    async def analyze_image(file: Annotated[UploadFile, File()]) -> AnalysisReport:
-        data = await _read_limited(file, settings.max_upload_bytes)
-        try:
-            return await run_in_threadpool(analyzer.analyze, data, file.filename or "upload")
-        except UnsupportedMediaError as exc:
-            raise HTTPException(415, str(exc)) from exc
+    @app.get("/api/v1/model", tags=["service"])
+    def model_info() -> dict[str, Any]:
+        current = _analyzer()
+        detector = current.detector
+        if detector is None:
+            return {"loaded": False, "error": state["error"]}
+        cfg = detector.probe.config
+        edit = current.edit_detector
+        edit_info: dict[str, Any] | None = None
+        if edit is not None:
+            ecfg = edit.probe.config
+            edit_info = {
+                "name": edit.name,
+                "version": ecfg.version,
+                "input": ecfg.input,
+                "max_side": ecfg.max_side,
+                "max_per_side": ecfg.max_per_side,
+                "threshold": ecfg.threshold,
+                "band_low": ecfg.band_low,
+                "band_high": ecfg.band_high,
+                "validation_metrics": ecfg.validation_metrics,
+                "training": ecfg.training,
+            }
+        return {
+            "loaded": True,
+            "name": detector.name,
+            "version": cfg.version,
+            "backbone": cfg.backbone,
+            "layers": cfg.layers,
+            "runtime": detector.runtime,
+            "threshold": cfg.threshold,
+            "band_low": cfg.band_low,
+            "band_high": cfg.band_high,
+            "validation_metrics": cfg.validation_metrics,
+            "training": cfg.training,
+            "edit_detector": edit_info,
+        }
+
+    @app.post("/api/v1/analyze", response_model=AnalysisResult, tags=["analysis"])
+    async def analyze(
+        file: Annotated[UploadFile, File(description="Image to analyse (JPEG, PNG, WebP, ...).")],
+        explain: Annotated[bool, Query(description="Also compute the relevance heatmap.")] = True,
+    ) -> AnalysisResult:
+        limit = settings.max_upload_bytes
+        data = await file.read(limit + 1)
+        if len(data) > limit:
+            raise FileTooLargeError(f"File exceeds the {settings.max_upload_mb} MB limit.")
+        current = _analyzer()
+        result = await run_in_threadpool(current.analyze, data, file.filename or "upload", explain)
+        thumb = await run_in_threadpool(_thumbnail, data)
+        store.put(result, thumb)
+        return result
+
+    @app.get("/api/v1/analyses/{analysis_id}", response_model=AnalysisResult, tags=["analysis"])
+    def get_analysis(analysis_id: str) -> AnalysisResult:
+        item = store.get(analysis_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Unknown or expired analysis id.")
+        return item[0]
+
+    @app.get("/api/v1/analyses/{analysis_id}/report.pdf", tags=["analysis"])
+    async def get_report(analysis_id: str) -> Response:
+        item = store.get(analysis_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Unknown or expired analysis id.")
+        result, thumb = item
+        pdf = await run_in_threadpool(build_pdf, result, thumb)
+        stem = result.file.filename.rsplit(".", 1)[0][:60] or "image"
+        safe_stem = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in stem)
+        return Response(
+            content=pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{safe_stem}-report.pdf"'},
+        )
+
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(str(STATIC_DIR / "index.html"))
 
     return app

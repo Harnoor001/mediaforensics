@@ -1,0 +1,75 @@
+"""Runtime settings, read from ``MF_*`` environment variables."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PACKAGE_DIR = Path(__file__).resolve().parent
+DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
+DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    return int(raw) if raw else default
+
+
+def _default_data_dir() -> Path:
+    return Path.home() / ".cache" / "mediaforensics"
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Application settings.
+
+    Every field can be overridden with an environment variable of the same name,
+    upper-cased and prefixed with ``MF_`` (for example ``MF_MAX_UPLOAD_MB=50``).
+    """
+
+    weights_dir: Path = DEFAULT_WEIGHTS_DIR
+    edit_weights_dir: Path = DEFAULT_EDIT_WEIGHTS_DIR
+    # The pixel-level edit detector runs when its weights exist and this is true.
+    edit_detector: bool = True
+    device: str = "auto"
+    runtime: str = "auto"
+    max_upload_mb: int = 25
+    max_pixels: int = 90_000_000
+    max_crops: int = 3
+    num_threads: int = 0
+    load_model: bool = True
+    result_cache_size: int = 200
+    data_dir: Path = field(default_factory=_default_data_dir)
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        base = cls()
+        weights = os.environ.get("MF_WEIGHTS_DIR")
+        edit_weights = os.environ.get("MF_EDIT_WEIGHTS_DIR")
+        data = os.environ.get("MF_DATA_DIR")
+        return cls(
+            weights_dir=Path(weights) if weights else base.weights_dir,
+            edit_weights_dir=Path(edit_weights) if edit_weights else base.edit_weights_dir,
+            edit_detector=_env_bool("MF_EDIT_DETECTOR", base.edit_detector),
+            device=os.environ.get("MF_DEVICE", base.device),
+            runtime=os.environ.get("MF_RUNTIME", base.runtime),
+            max_upload_mb=_env_int("MF_MAX_UPLOAD_MB", base.max_upload_mb),
+            max_pixels=_env_int("MF_MAX_PIXELS", base.max_pixels),
+            max_crops=_env_int("MF_MAX_CROPS", base.max_crops),
+            num_threads=_env_int("MF_NUM_THREADS", base.num_threads),
+            load_model=_env_bool("MF_LOAD_MODEL", base.load_model),
+            result_cache_size=_env_int("MF_RESULT_CACHE_SIZE", base.result_cache_size),
+            data_dir=Path(data) if data else base.data_dir,
+        )
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024

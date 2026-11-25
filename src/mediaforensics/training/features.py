@@ -1,121 +1,68 @@
-"""Extract backbone features once, then train and evaluate heads on the cached arrays.
-
-Feature files are compressed ``.npz`` archives that load without pickle.
-"""
+"""Load cached feature parts into arrays."""
 
 from __future__ import annotations
 
-import json
-import logging
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import numpy as np
-from PIL import Image, ImageOps
-
-from mediaforensics.detectors.base import ImageEmbedder
-from mediaforensics.training.manifest import ManifestRow
-from mediaforensics.training.perturb import Perturbation
-
-log = logging.getLogger(__name__)
 
 
 @dataclass
 class FeatureSet:
-    X: np.ndarray  # (n, d) float32
-    y: np.ndarray  # (n,) int8, 1 = AI-generated
-    dataset: np.ndarray  # (n,) str
-    generator: np.ndarray  # (n,) str, "" for real images
-    path: np.ndarray  # (n,) str
-    meta: dict[str, Any] = field(default_factory=dict)
+    features: np.ndarray  # (N, D) float32
+    labels: np.ndarray  # (N,) int, 1 = AI-generated
+    generators: np.ndarray  # (N,) str
+    kinds: np.ndarray
+    row_ids: np.ndarray
+    formats: np.ndarray
+    widths: np.ndarray
+    heights: np.ndarray
 
     def __len__(self) -> int:
-        return int(self.y.shape[0])
+        return len(self.labels)
 
     def subset(self, mask: np.ndarray) -> FeatureSet:
         return FeatureSet(
-            self.X[mask], self.y[mask], self.dataset[mask], self.generator[mask],
-            self.path[mask], dict(self.meta),
-        )  # fmt: skip
-
-    def save(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            path,
-            X=self.X.astype(np.float32),
-            y=self.y.astype(np.int8),
-            dataset=self.dataset.astype(str),
-            generator=self.generator.astype(str),
-            path=self.path.astype(str),
-            meta=np.array(json.dumps(self.meta, sort_keys=True)),
+            self.features[mask],
+            self.labels[mask],
+            self.generators[mask],
+            self.kinds[mask],
+            self.row_ids[mask],
+            self.formats[mask],
+            self.widths[mask],
+            self.heights[mask],
         )
 
-    @classmethod
-    def load(cls, path: Path) -> FeatureSet:
-        with np.load(path, allow_pickle=False) as z:
-            return cls(
-                X=z["X"], y=z["y"], dataset=z["dataset"], generator=z["generator"],
-                path=z["path"], meta=json.loads(str(z["meta"])),
-            )  # fmt: skip
+
+def load_view(split_dir: Path, view: str) -> FeatureSet:
+    """Concatenate every part of ``split_dir`` for one view (train/clean/social/heavy)."""
+    parts = sorted((split_dir / "parts").glob("*.npz"))
+    parts = [p for p in parts if not p.name.endswith(".tmp.npz")]
+    if not parts:
+        raise FileNotFoundError(f"no feature parts in {split_dir}")
+    cols: dict[str, list[np.ndarray]] = {k: [] for k in FeatureSet.__dataclass_fields__}
+    for part in parts:
+        with np.load(part) as z:
+            if f"feat_{view}" not in z:
+                continue
+            idx = z[f"idx_{view}"]
+            if len(idx) == 0:
+                continue
+            cols["features"].append(z[f"feat_{view}"].astype(np.float32))
+            cols["labels"].append(z["label"][idx].astype(np.int64))
+            cols["generators"].append(z["generator"][idx])
+            cols["kinds"].append(z["kind"][idx])
+            cols["row_ids"].append(z["row_id"][idx])
+            cols["formats"].append(z["format"][idx])
+            cols["widths"].append(z["width"][idx])
+            cols["heights"].append(z["height"][idx])
+    if not cols["features"]:
+        raise FileNotFoundError(f"view {view!r} not found in {split_dir}")
+    return FeatureSet(**{k: np.concatenate(v) for k, v in cols.items()})
 
 
-def load_rgb(path: Path) -> Image.Image:
-    with Image.open(path) as img:
-        img.load()
-        return ImageOps.exif_transpose(img).convert("RGB")
-
-
-def extract_features(
-    rows: Sequence[ManifestRow],
-    embedder: ImageEmbedder,
-    batch_size: int = 32,
-    perturbation: Perturbation | None = None,
-    perturbation_spec: str = "none",
-) -> FeatureSet:
-    feats: list[np.ndarray] = []
-    kept: list[ManifestRow] = []
-    skipped: list[str] = []
-
-    def flush(batch_imgs: list[Image.Image], batch_rows: list[ManifestRow]) -> None:
-        if batch_imgs:
-            feats.append(embedder.embed(batch_imgs))
-            kept.extend(batch_rows)
-
-    batch_imgs: list[Image.Image] = []
-    batch_rows: list[ManifestRow] = []
-    for i, row in enumerate(rows, start=1):
-        try:
-            img = load_rgb(row.path)
-            if perturbation is not None:
-                img = perturbation(img).convert("RGB")
-        except (OSError, ValueError) as exc:
-            log.warning("skipping %s: %s", row.path, exc)
-            skipped.append(str(row.path))
-            continue
-        batch_imgs.append(img)
-        batch_rows.append(row)
-        if len(batch_imgs) >= batch_size:
-            flush(batch_imgs, batch_rows)
-            batch_imgs, batch_rows = [], []
-        if i % 500 == 0:
-            log.info("embedded %d / %d images", i, len(rows))
-    flush(batch_imgs, batch_rows)
-
-    if not kept:
-        raise ValueError("no images could be read")
-    return FeatureSet(
-        X=np.concatenate(feats).astype(np.float32),
-        y=np.array([r.label for r in kept], dtype=np.int8),
-        dataset=np.array([r.dataset for r in kept], dtype=str),
-        generator=np.array([r.generator for r in kept], dtype=str),
-        path=np.array([str(r.path) for r in kept], dtype=str),
-        meta={
-            "backbone": embedder.backbone,
-            "crops": embedder.crops,
-            "feature_dim": embedder.dim,
-            "perturbation": perturbation_spec,
-            "skipped": skipped,
-        },
-    )
+def concat_sets(*sets: FeatureSet) -> FeatureSet:
+    """Stack feature sets row-wise."""
+    fields = FeatureSet.__dataclass_fields__
+    return FeatureSet(**{k: np.concatenate([getattr(s, k) for s in sets]) for k in fields})

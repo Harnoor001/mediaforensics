@@ -1,76 +1,47 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
-import pytest
 from typer.testing import CliRunner
 
+from mediaforensics import __version__
 from mediaforensics.cli import app
-from mediaforensics.settings import get_settings
-from tests.conftest import ROOT, png_bytes
-from tests.helpers import synthetic_features
+
+from .helpers import A1111_PARAMETERS, noise_image, png_bytes
 
 runner = CliRunner()
 
 
-@pytest.fixture(autouse=True)
-def _repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.chdir(ROOT)
-    monkeypatch.setenv("MF_IMAGE_HEAD_PATH", str(tmp_path / "head.npz"))
-    get_settings.cache_clear()
-    yield
-    get_settings.cache_clear()
-
-
-def test_datasets_lists_registry() -> None:
-    result = runner.invoke(app, ["datasets"])
+def test_version() -> None:
+    result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
-    assert "faceforensics_pp" in result.output and "commercial_use=false" in result.output
+    assert __version__ in result.stdout
 
 
-def test_analyze_declared_png(tmp_path: Path) -> None:
-    image = tmp_path / "gen.png"
-    image.write_bytes(png_bytes(text={"parameters": "x\nSteps: 20, Sampler: Euler, Seed: 3"}))
-    result = runner.invoke(app, ["analyze", str(image), "--out", str(tmp_path / "reports")])
-    assert result.exit_code == 0, result.output
-    assert "declared_ai_generated" in result.output
-    assert "No trained image head" in result.output
-    assert (tmp_path / "reports" / "gen.report.json").exists()
-
-
-def test_analyze_rejects_non_image(tmp_path: Path) -> None:
-    bad = tmp_path / "notes.txt"
-    bad.write_text("hello")
-    assert runner.invoke(app, ["analyze", str(bad)]).exit_code == 1
-
-
-def test_train_then_evaluate(tmp_path: Path) -> None:
-    for name, seed in (("train", 0), ("val", 1), ("test", 2)):
-        synthetic_features(seed=seed).save(tmp_path / f"{name}.npz")
-    head = tmp_path / "head.npz"
+def test_analyze_forensics_only_json(tmp_path: Path) -> None:
+    img = tmp_path / "gen.png"
+    img.write_bytes(png_bytes(noise_image(), {"parameters": A1111_PARAMETERS}))
+    report = tmp_path / "out.pdf"
     result = runner.invoke(
-        app,
-        ["train", "--train", str(tmp_path / "train.npz"), "--val", str(tmp_path / "val.npz"),
-         "--out", str(head), "--policy", "commercial"],
-    )  # fmt: skip
+        app, ["analyze", str(img), "--no-model", "--json", "--report", str(report)]
+    )
     assert result.exit_code == 0, result.output
-    assert head.exists()
+    body = json.loads(result.stdout)
+    assert body["verdict"] == "ai_generated"
+    assert report.read_bytes().startswith(b"%PDF")
 
-    result = runner.invoke(
-        app, ["evaluate", str(tmp_path / "test.npz"), "--head", str(head),
-              "--out-dir", str(tmp_path / "eval")],
-    )  # fmt: skip
+
+def test_analyze_table_output(tmp_path: Path) -> None:
+    img = tmp_path / "plain.png"
+    img.write_bytes(png_bytes(noise_image()))
+    result = runner.invoke(app, ["analyze", str(img), "--no-model"])
     assert result.exit_code == 0, result.output
-    assert (tmp_path / "eval" / "test.md").exists()
+    assert "Inconclusive" in result.stdout
 
 
-def test_train_licence_failure_exit_code(tmp_path: Path) -> None:
-    fs = synthetic_features(real_dataset="genimage", fake_dataset="genimage")
-    fs.save(tmp_path / "f.npz")
-    result = runner.invoke(
-        app,
-        ["train", "--train", str(tmp_path / "f.npz"), "--val", str(tmp_path / "f.npz"),
-         "--out", str(tmp_path / "h.npz"), "--policy", "commercial"],
-    )  # fmt: skip
-    assert result.exit_code == 2
-    assert "genimage" in result.output
+def test_analyze_invalid_file_exits_nonzero(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.jpg"
+    bad.write_bytes(b"nope")
+    result = runner.invoke(app, ["analyze", str(bad), "--no-model"])
+    assert result.exit_code == 1

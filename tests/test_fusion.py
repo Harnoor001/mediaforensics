@@ -1,62 +1,93 @@
 from __future__ import annotations
 
-from mediaforensics.fusion import fuse
-from mediaforensics.schemas import Evidence, MetadataReport, ModelResult, Signal, Verdict
+import pytest
+
+from mediaforensics.fusion import fuse, model_evidence
+from mediaforensics.schemas import Evidence, ModelScore, Verdict
 
 
-def meta(*evidence: Evidence) -> MetadataReport:
-    return MetadataReport(format="PNG", width=64, height=64, mode="RGB", evidence=list(evidence))
+def model(p: float) -> ModelScore:
+    return ModelScore(
+        name="m",
+        version="1",
+        backbone="b",
+        runtime="r",
+        probability_ai=p,
+        logit=0.0,
+        threshold=0.5,
+        band_low=0.2,
+        band_high=0.8,
+        crops=1,
+    )
 
 
-def model(p: float | None) -> ModelResult:
-    return ModelResult(detector="stub", available=p is not None, probability_ai=p)
+def ev(code: str, direction: str, strength: str, source: str = "png") -> Evidence:
+    return Evidence(
+        source=source,  # type: ignore[arg-type]
+        code=code,
+        title=code,
+        detail="d",
+        direction=direction,  # type: ignore[arg-type]
+        strength=strength,  # type: ignore[arg-type]
+    )
 
 
-def ev(signal: Signal, strength: str, layer: str = "metadata") -> Evidence:
-    return Evidence(layer=layer, code="x", signal=signal, strength=strength, message="m")  # type: ignore[arg-type]
+@pytest.mark.parametrize(
+    ("p", "expected"),
+    [
+        (0.95, Verdict.LIKELY_AI_GENERATED),
+        (0.5, Verdict.INCONCLUSIVE),
+        (0.05, Verdict.NO_AI_INDICATORS),
+        (0.81, Verdict.LIKELY_AI_GENERATED),
+        (0.19, Verdict.NO_AI_INDICATORS),
+    ],
+)
+def test_bands_without_file_evidence(p: float, expected: Verdict) -> None:
+    result = fuse(model(p), [])
+    assert result.verdict is expected
+    assert result.score == pytest.approx(p, abs=1e-6)
 
 
-THR = {"ai_threshold": 0.8, "real_threshold": 0.2}
+def test_declared_generation_overrides_low_score() -> None:
+    result = fuse(model(0.01), [ev("png.sd_parameters", "ai", "strong")])
+    assert result.verdict is Verdict.AI_GENERATED
+    assert result.score > 0.5
 
 
-def test_declaration_overrides_model() -> None:
-    result = fuse(meta(ev(Signal.AI, "strong", "provenance")), [model(0.05)], **THR)
-    assert result.verdict is Verdict.DECLARED_AI_GENERATED
-    assert result.score is not None and result.score >= 0.99
-    assert "did not flag" in result.summary
+def test_declared_edit() -> None:
+    result = fuse(model(0.3), [ev("c2pa.ai_edited", "ai", "strong", "c2pa")])
+    assert result.verdict is Verdict.AI_EDITED
 
 
-def test_model_bands() -> None:
-    assert fuse(meta(), [model(0.95)], **THR).verdict is Verdict.LIKELY_AI_GENERATED
-    assert fuse(meta(), [model(0.05)], **THR).verdict is Verdict.NO_AI_INDICATORS
-    assert fuse(meta(), [model(0.5)], **THR).verdict is Verdict.INCONCLUSIVE
+def test_moderate_declaration_does_not_decide_alone() -> None:
+    result = fuse(model(0.3), [ev("c2pa.ai_generated", "ai", "moderate", "c2pa")])
+    assert result.verdict is not Verdict.AI_GENERATED
+    assert result.score > 0.3
 
 
-def test_no_model_is_inconclusive_without_score() -> None:
-    result = fuse(meta(), [model(None)], **THR)
+def test_camera_evidence_lowers_score_and_flags_conflict() -> None:
+    plain = fuse(model(0.85), [])
+    camera = fuse(model(0.85), [ev("exif.camera", "authentic", "weak", "exif")])
+    assert camera.score < plain.score
+    assert "conflicts" in camera.summary
+
+
+def test_model_evidence_is_ignored_by_fusion() -> None:
+    m = model(0.5)
+    assert fuse(m, [model_evidence(m)]).score == pytest.approx(0.5)
+
+
+def test_no_model_is_inconclusive() -> None:
+    result = fuse(None, [ev("exif.camera", "authentic", "weak", "exif")])
     assert result.verdict is Verdict.INCONCLUSIVE
-    assert result.score is None
 
 
-def test_no_model_mentions_weak_hint() -> None:
-    result = fuse(meta(ev(Signal.AI, "weak")), [model(None)], **THR)
-    assert "weaker AI indicator" in result.summary
+def test_extreme_probabilities_do_not_overflow() -> None:
+    assert fuse(model(1.0), []).verdict is Verdict.LIKELY_AI_GENERATED
+    assert fuse(model(0.0), []).verdict is Verdict.NO_AI_INDICATORS
 
 
-def test_weak_ai_hint_nudges_score_up() -> None:
-    base = fuse(meta(), [model(0.5)], **THR).score
-    nudged = fuse(meta(ev(Signal.AI, "weak")), [model(0.5)], **THR).score
-    assert base is not None and nudged is not None and nudged > base
-
-
-def test_signed_capture_claim_nudges_down_but_unsigned_does_not() -> None:
-    base = fuse(meta(), [model(0.5)], **THR).score
-    signed = fuse(meta(ev(Signal.CAPTURE, "moderate", "provenance")), [model(0.5)], **THR).score
-    unsigned = fuse(meta(ev(Signal.CAPTURE, "weak")), [model(0.5)], **THR).score
-    assert signed is not None and base is not None and signed < base
-    assert unsigned == base
-
-
-def test_model_evidence_added() -> None:
-    result = fuse(meta(), [model(0.9)], **THR)
-    assert any(e.layer == "model" for e in result.evidence)
+def test_model_evidence_direction() -> None:
+    assert model_evidence(model(0.97)).direction == "ai"
+    assert model_evidence(model(0.5)).direction == "neutral"
+    assert model_evidence(model(0.03)).direction == "authentic"

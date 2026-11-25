@@ -1,145 +1,165 @@
-"""Train the linear head on cached features, calibrate it and pick decision thresholds.
+"""Fit the linear probe on cached features, then calibrate and set thresholds.
 
-The validation split is used for three things: choosing the regularisation strength,
-fitting the calibration temperature and choosing thresholds. Report final numbers on a
-separate test split (``mediaforensics evaluate``), never on validation.
+* Training data: the cached OpenFake train features. ``portraits=True`` adds
+  real close-up photos of people (:mod:`mediaforensics.training.portraits`);
+  that experiment is documented in the model card and is not used for the
+  bundled probe.
+* Logistic regression on standardised features; ``C`` is chosen by validation
+  ROC-AUC.
+* Platt scaling on the validation split turns logits into probabilities.
+* The decision threshold maximises validation balanced accuracy. The "likely
+  AI" band starts where at most 2% of validation real images score higher; the
+  "no indicators" band ends where at most 2% of AI images score lower. Scores in
+  between are "inconclusive".
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from datetime import UTC, datetime
+import json
+import logging
+from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
 
-from mediaforensics import __version__
-from mediaforensics.detectors.linear_head import LinearHead, fit_temperature
-from mediaforensics.licensing import check_usage, load_registry
-from mediaforensics.settings import LicensePolicy
-from mediaforensics.training.features import FeatureSet
-from mediaforensics.training.metrics import binary_metrics, threshold_at_fnr, threshold_at_fpr
+from mediaforensics.detectors.backbone import DEFAULT_BACKBONE, DEFAULT_LAYERS
+from mediaforensics.detectors.probe import LinearProbe, ProbeConfig
+from mediaforensics.training.features import FeatureSet, concat_sets, load_view
+from mediaforensics.training.metrics import best_threshold, binary_metrics
+from mediaforensics.training.portraits import FEATURES_SUBDIR as PORTRAIT_FEATURES
 
-DEFAULT_CS = (0.01, 0.1, 1.0, 10.0)
-TARGET_FPR = 0.01  # at most 1% of real validation images may be called "likely AI"
-TARGET_FNR = 0.05  # at most 5% of AI validation images may be called "no AI indicators"
+logger = logging.getLogger(__name__)
 
-
-def _class_counts(fs: FeatureSet) -> dict[str, int]:
-    return {"real": int(np.sum(fs.y == 0)), "ai": int(np.sum(fs.y == 1))}
+C_GRID = (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3)
+# 2% tails: with 5% tails a strong probe has no inconclusive band at all, which
+# would overstate confidence on generators unlike the validation data.
+BAND_QUANTILE = 0.02
 
 
-def _require_both_classes(fs: FeatureSet, name: str) -> None:
-    counts = _class_counts(fs)
-    if counts["real"] == 0 or counts["ai"] == 0:
-        raise ValueError(f"{name} features need both real and AI images, got {counts}")
-
-
-def licence_check(
-    feature_sets: Sequence[FeatureSet], registry_path: Path, policy: LicensePolicy
-) -> list[str]:
-    registry = load_registry(registry_path)
-    pairs = {
-        (str(d), str(g) or None)
-        for fs in feature_sets
-        for d, g in zip(fs.dataset, fs.generator, strict=True)
+def _feature_source(features_dir: Path) -> dict[str, object]:
+    """Backbone, layers and runtime recorded by the extraction run."""
+    meta = features_dir / "runtime.json"
+    info: dict[str, object] = {
+        "backbone": DEFAULT_BACKBONE,
+        "layers": list(DEFAULT_LAYERS),
+        "runtime": None,
     }
-    return check_usage(registry, sorted(pairs, key=lambda p: (p[0], p[1] or "")), policy)
+    if meta.is_file():
+        info.update(json.loads(meta.read_text(encoding="utf-8")))
+    return info
 
 
-def choose_thresholds(y: np.ndarray, probs: np.ndarray) -> dict[str, float]:
-    ai = max(threshold_at_fpr(y, probs, TARGET_FPR), 0.5)
-    real = min(threshold_at_fnr(y, probs, TARGET_FNR), 0.5)
-    return {
-        "ai_threshold": ai,
-        "real_threshold": min(real, ai),
-        "target_fpr": TARGET_FPR,
-        "target_fnr": TARGET_FNR,
-    }
-
-
-def train_head(
-    train: FeatureSet,
-    val: FeatureSet,
-    *,
-    policy: LicensePolicy,
-    registry_path: Path,
-    cs: Sequence[float] = DEFAULT_CS,
-    seed: int = 0,
-) -> LinearHead:
-    _require_both_classes(train, "training")
-    _require_both_classes(val, "validation")
-    for key in ("backbone", "crops", "feature_dim"):
-        if train.meta.get(key) != val.meta.get(key):
-            raise ValueError(
-                f"train and val features differ in {key}: "
-                f"{train.meta.get(key)!r} vs {val.meta.get(key)!r}"
+def load_training_data(features_dir: Path, portraits: bool) -> tuple[FeatureSet, FeatureSet]:
+    """Train and validation features, with the real portraits added when asked."""
+    train = load_view(features_dir / "train", "train")
+    val = load_view(features_dir / "validation", "clean")
+    if portraits:
+        pdir = features_dir / PORTRAIT_FEATURES
+        if not (pdir / "train").is_dir():
+            raise FileNotFoundError(
+                f"no portrait features in {pdir}; run `mediaforensics data portrait-features`"
             )
-    warnings = licence_check([train, val], registry_path, policy)
+        train = concat_sets(train, load_view(pdir / "train", "train"))
+        val = concat_sets(
+            val, load_view(pdir / "validation", "clean"), load_view(pdir / "validation", "face")
+        )
+    return train, val
 
-    x = train.X.astype(np.float64)
-    mean = x.mean(axis=0)
-    scale = x.std(axis=0)
-    scale[scale < 1e-8] = 1.0
-    z_train = (x - mean) / scale
-    z_val = (val.X.astype(np.float64) - mean) / scale
+
+def train_probe(
+    features_dir: Path, out_dir: Path, version: str = "1.0.0", portraits: bool = False
+) -> LinearProbe:
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+
+    train, val = load_training_data(features_dir, portraits)
+    logger.info(
+        "train %s (AI %d), val %s", train.features.shape, train.labels.sum(), val.features.shape
+    )
+
+    mean = train.features.mean(axis=0)
+    scale = train.features.std(axis=0)
+    scale = np.where(scale < 1e-6, 1.0, scale)
+    xtr = (train.features - mean) / scale
+    xva = (val.features - mean) / scale
 
     best: tuple[float, float, LogisticRegression] | None = None
-    search: list[dict[str, float]] = []
-    for c in sorted(cs):
-        clf = LogisticRegression(C=c, max_iter=5000, class_weight="balanced", random_state=seed)
-        clf.fit(z_train, train.y)
-        auc = float(roc_auc_score(val.y, clf.decision_function(z_val)))
-        search.append({"C": c, "val_auc": auc})
-        if best is None or auc > best[0] + 1e-6:  # ties go to the smaller (simpler) C
+    auc_by_c: dict[str, float] = {}
+    for c in C_GRID:
+        clf = LogisticRegression(C=c, max_iter=5000, class_weight="balanced")
+        clf.fit(xtr, train.labels)
+        auc = float(roc_auc_score(val.labels, clf.decision_function(xva)))
+        auc_by_c[str(c)] = round(auc, 5)
+        logger.info("C=%g val AUC=%.4f", c, auc)
+        if best is None or auc > best[0] + 1e-4:
             best = (auc, c, clf)
-    if best is None:
-        raise ValueError("no regularisation values to search")
-    _, best_c, clf = best
+    assert best is not None
+    val_auc, c_best, clf = best
 
-    head = LinearHead(
-        mean=mean, scale=scale, coef=clf.coef_[0].copy(), intercept=float(clf.intercept_[0])
+    z_val = clf.decision_function(xva)
+    platt = LogisticRegression(C=1e6, max_iter=1000)
+    platt.fit(z_val.reshape(-1, 1), val.labels)
+    a, b = float(platt.coef_[0, 0]), float(platt.intercept_[0])
+    p_val = 1.0 / (1.0 + np.exp(-(a * z_val + b)))
+
+    threshold = best_threshold(val.labels, p_val)
+    band_high = float(np.quantile(p_val[val.labels == 0], 1 - BAND_QUANTILE))
+    band_low = float(np.quantile(p_val[val.labels == 1], BAND_QUANTILE))
+    if band_low > band_high:
+        band_low = band_high = threshold
+    band_low = min(band_low, threshold)
+    band_high = max(band_high, threshold)
+
+    metrics = binary_metrics(val.labels, p_val, threshold, band_low, band_high)
+    gens = Counter(train.generators[train.labels == 1].tolist())
+    reals = Counter(train.generators[train.labels == 0].tolist())
+    source = _feature_source(features_dir)
+    config = ProbeConfig(
+        backbone=str(source["backbone"]),
+        layers=[int(i) for i in source["layers"]],  # type: ignore[attr-defined]
+        feature_dim=int(train.features.shape[1]),
+        version=version,
+        created_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        platt_a=a,
+        platt_b=b,
+        threshold=threshold,
+        band_low=band_low,
+        band_high=band_high,
+        training={
+            "dataset": "ComplexDataLab/OpenFake (CC BY-NC 4.0)",
+            "train_split": "core/train (random row groups)",
+            "calibration_split": "core/validation"
+            + (" + portrait validation photos (whole and head-and-shoulders)" if portraits else ""),
+            "extra_real": (
+                "Open Images V7 validation/test photos whose largest real face covers >= 5% "
+                "of the frame (CC BY 2.0): whole photo and a head-and-shoulders crop"
+                if portraits
+                else None
+            ),
+            "n_train": len(train),
+            "n_train_ai": int(train.labels.sum()),
+            "n_train_real": int((train.labels == 0).sum()),
+            "n_generators": len(gens),
+            "top_generators": dict(gens.most_common(25)),
+            "real_sources": dict(reals),
+            "augmentation": (
+                "random downscale (short side 256-1024, p=0.7), Gaussian blur (p=0.1), "
+                "JPEG re-encode q65-100 (p=0.9), random crop position"
+            ),
+            "classifier": f"logistic regression, C={c_best}, class_weight=balanced",
+            "feature_runtime": source["runtime"],
+            "val_auc_by_c": auc_by_c,
+        },
+        validation_metrics=metrics,
     )
-    head.temperature = fit_temperature(head.logits(val.X), val.y)
-    val_probs = head.predict_proba(val.X)
-    thresholds = choose_thresholds(val.y, val_probs)
-
-    created = datetime.now(UTC)
-    head.meta = {
-        "head_id": f"clip-lp-{created:%Y%m%dT%H%M%SZ}",
-        "created_at": created.isoformat(),
-        "tool_version": __version__,
-        "backbone": train.meta.get("backbone"),
-        "crops": train.meta.get("crops"),
-        "feature_dim": head.dim,
-        "license_policy": policy,
-        "licence_warnings": warnings,
-        "datasets": sorted({str(d) for fs in (train, val) for d in fs.dataset}),
-        "generators": sorted({str(g) for fs in (train, val) for g in fs.generator if g}),
-        "n_train": _class_counts(train),
-        "n_val": _class_counts(val),
-        "train_perturbation": train.meta.get("perturbation"),
-        "C": best_c,
-        "c_search": search,
-        "temperature": head.temperature,
-        "thresholds": thresholds,
-        "val_metrics": binary_metrics(val.y, val_probs, thresholds["ai_threshold"]),
-    }
-    return head
-
-
-def summarise(head: LinearHead) -> dict[str, Any]:
-    m = head.meta.get("val_metrics", {})
-    return {
-        "head_id": head.meta.get("head_id"),
-        "C": head.meta.get("C"),
-        "temperature": round(head.temperature, 4),
-        "val_auc": m.get("auc"),
-        "val_eer": m.get("eer"),
-        "val_tpr_at_fpr_1pct": m.get("tpr_at_fpr_1pct"),
-        "thresholds": head.meta.get("thresholds"),
-        "licence_warnings": head.meta.get("licence_warnings"),
-    }
+    probe = LinearProbe(
+        mean=mean.astype(np.float32),
+        scale=scale.astype(np.float32),
+        coef=clf.coef_[0].astype(np.float32),
+        intercept=float(clf.intercept_[0]),
+        config=config,
+    )
+    probe.save(out_dir)
+    logger.info("saved probe to %s (val AUC %.4f)", out_dir, val_auc)
+    return probe

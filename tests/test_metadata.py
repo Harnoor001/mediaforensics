@@ -1,170 +1,152 @@
 from __future__ import annotations
 
-import json
+import io
 
-import pytest
+from PIL import Image
 
-from mediaforensics.forensics.c2pa_check import parse_store
-from mediaforensics.forensics.metadata import analyze_metadata, estimate_jpeg_quality
-from mediaforensics.schemas import MetadataReport, Signal
-from tests.conftest import XMP_AI, jpeg_bytes, open_bytes, png_bytes
+from mediaforensics.forensics import inspect_file
+from mediaforensics.forensics.metadata import (
+    estimate_jpeg_quality,
+    inspect_metadata,
+    parse_a1111_parameters,
+    parse_comfyui,
+    xmp_values,
+)
 
-SOFTWARE = 0x0131
-MAKE = 0x010F
-MODEL = 0x0110
-
-
-def run(data: bytes) -> MetadataReport:
-    return analyze_metadata(data, open_bytes(data))
-
-
-def codes(report: MetadataReport) -> set[str]:
-    return {e.code for e in report.evidence}
-
-
-def only(report: MetadataReport, code: str):  # type: ignore[no-untyped-def]
-    matches = [e for e in report.evidence if e.code == code]
-    assert len(matches) == 1, f"expected one {code}, got {[e.code for e in report.evidence]}"
-    return matches[0]
+from .helpers import (
+    A1111_PARAMETERS,
+    COMFYUI_PROMPT,
+    jpeg_bytes,
+    noise_image,
+    png_bytes,
+    xmp_packet,
+)
 
 
-def test_sd_webui_parameters_are_declared_ai() -> None:
-    params = "a castle at dusk\nSteps: 30, Sampler: DPM++ 2M, CFG scale: 7, Seed: 42, Size: 512x512"
-    report = run(png_bytes(text={"parameters": params}))
-    ev = only(report, "text.sd_webui_parameters")
-    assert ev.signal is Signal.AI and ev.strength == "strong"
-    assert "parameters" in report.text_chunk_keys
+def _inspect(data: bytes):
+    img = Image.open(io.BytesIO(data))
+    img.load()
+    return inspect_metadata(data, img)
 
 
-def test_parameters_key_without_sd_fields_is_ignored() -> None:
-    report = run(png_bytes(text={"parameters": "exposure +1, contrast 10"}))
-    assert "text.sd_webui_parameters" not in codes(report)
+def _codes(findings) -> set[str]:
+    return {e.code for e in findings.evidence}
+
+
+def test_a1111_parameters_in_png_are_strong_ai_evidence() -> None:
+    findings = _inspect(png_bytes(noise_image(), {"parameters": A1111_PARAMETERS}))
+    ev = next(e for e in findings.evidence if e.code == "png.sd_parameters")
+    assert ev.direction == "ai"
+    assert ev.strength == "strong"
+    params = findings.fields["generation_parameters"]
+    assert params["Steps"] == "30"
+    assert params["Seed"] == "1234567"
+    assert params["Model"] == "sd_xl_base_1.0"
+    assert params["prompt"].startswith("a photo of an astronaut")
+
+
+def test_a1111_parameters_in_jpeg_user_comment() -> None:
+    comment = b"UNICODE\x00" + A1111_PARAMETERS.encode("utf-16-be")
+    data = jpeg_bytes(noise_image(), exif_ifd={0x9286: comment})
+    assert "exif.sd_parameters" in _codes(_inspect(data))
 
 
 def test_comfyui_workflow_detected() -> None:
-    prompt = json.dumps({"3": {"class_type": "KSampler", "inputs": {"seed": 1}}})
-    report = run(png_bytes(text={"prompt": prompt}))
-    assert only(report, "text.comfyui_workflow").strength == "strong"
+    findings = _inspect(png_bytes(noise_image(), {"prompt": COMFYUI_PROMPT}))
+    assert "png.comfyui_workflow" in _codes(findings)
+    assert findings.fields["generation_parameters"]["Model"] == "flux1-dev.safetensors"
 
 
-def test_invokeai_metadata_detected() -> None:
-    report = run(png_bytes(text={"invokeai_metadata": "{}"}))
-    assert only(report, "text.invokeai_metadata").signal is Signal.AI
-
-
-def test_exif_software_naming_generator_is_strong() -> None:
-    report = run(jpeg_bytes(exif={SOFTWARE: "Adobe Firefly"}))
-    ev = only(report, "metadata.generator_named")
-    assert ev.strength == "strong"
-    assert ev.details["generator"] == "Adobe Firefly"
-    assert report.exif["Software"] == "Adobe Firefly"
-
-
-def test_exif_editor_is_weak_edit_signal_not_ai() -> None:
-    report = run(jpeg_bytes(exif={SOFTWARE: "Adobe Photoshop 25.0 (Windows)"}))
-    ev = only(report, "metadata.editor_named")
-    assert ev.signal is Signal.EDITED and ev.strength == "weak"
-    assert "metadata.generator_named" not in codes(report)
-
-
-def test_free_text_generator_mention_is_only_moderate() -> None:
-    report = run(png_bytes(text={"Comment": "made with Midjourney v6"}))
-    assert only(report, "metadata.generator_named").strength == "moderate"
-
-
-@pytest.mark.parametrize("comment", ["Paris fashion runway", "edited in photoshop"])
-def test_free_text_does_not_produce_false_hits(comment: str) -> None:
-    report = run(png_bytes(text={"Comment": comment}))
-    assert not codes(report) & {"metadata.generator_named", "metadata.editor_named"}
-
-
-def test_camera_exif_is_weak_capture_signal() -> None:
-    report = run(jpeg_bytes(exif={MAKE: "Canon", MODEL: "Canon EOS R5"}))
-    ev = only(report, "metadata.camera_exif")
-    assert ev.signal is Signal.CAPTURE and ev.strength == "weak"
-    assert "(Canon EOS R5)" in ev.message
-
-
-def test_iptc_source_type_in_jpeg_xmp() -> None:
-    report = run(jpeg_bytes(xmp=XMP_AI))
-    ev = only(report, "provenance.iptc_digital_source_type")
-    assert ev.signal is Signal.AI and ev.strength == "strong"
-    assert ev.details == {"value": "trainedAlgorithmicMedia", "found_in": "xmp"}
-    assert report.xmp_present
-    assert report.iptc_digital_source_types == ["trainedAlgorithmicMedia"]
-
-
-def test_iptc_source_type_in_png_itxt() -> None:
-    report = run(png_bytes(itxt={"XML:com.adobe.xmp": XMP_AI.decode()}))
-    assert only(report, "provenance.iptc_digital_source_type").details["found_in"] == "xmp"
-
-
-def test_xmp_creator_tool_checked_for_generators() -> None:
-    xmp = XMP_AI.replace(b"Example Studio 2.0", b"Midjourney")
-    report = run(jpeg_bytes(xmp=xmp))
-    ev = only(report, "metadata.generator_named")
-    assert ev.details["field"] == "XMP CreatorTool"
-
-
-def test_c2pa_marker_detected() -> None:
-    jumbf = (
-        b"JP\x00\x01\x00\x00\x00\x01" + b"\x00\x00\x00\x30jumb\x00\x00\x00\x28jumd" + b"\x00" * 16
+def test_xmp_trained_algorithmic_media() -> None:
+    xmp = xmp_packet(
+        "<Iptc4xmpExt:DigitalSourceType>"
+        "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+        "</Iptc4xmpExt:DigitalSourceType>"
     )
-    report = run(jpeg_bytes(app11=jumbf + b"\x03c2pa\x00"))
-    assert report.c2pa.present
-    assert report.c2pa.verified is None
-    assert "provenance.c2pa_unverified" in codes(report)
+    findings = _inspect(jpeg_bytes(noise_image(), xmp=xmp))
+    ev = next(e for e in findings.evidence if e.code == "xmp.ai_generated")
+    assert ev.strength == "strong"
 
 
-@pytest.mark.parametrize("quality", [30, 50, 75, 90, 95, 100])
-def test_jpeg_quality_estimate_matches_encoder(quality: int) -> None:
-    img = open_bytes(jpeg_bytes(quality=quality))
-    assert estimate_jpeg_quality(img) == (quality, True)
+def test_xmp_composite_is_ai_edited() -> None:
+    xmp = xmp_packet('<Iptc4xmpExt:DigitalSourceType rdf:resource="x"/>').replace(
+        'rdf:about=""',
+        'rdf:about="" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/'
+        'digitalsourcetype/compositeWithTrainedAlgorithmicMedia"',
+    )
+    assert "xmp.ai_edited" in _codes(_inspect(jpeg_bytes(noise_image(), xmp=xmp)))
 
 
-def test_no_metadata_is_info_only() -> None:
-    report = run(png_bytes())
-    ev = only(report, "metadata.none")
-    assert ev.signal is Signal.INFO
-    assert all(e.signal is Signal.INFO for e in report.evidence)
+def test_camera_exif_is_weak_authentic_evidence() -> None:
+    data = jpeg_bytes(
+        noise_image(),
+        quality=90,
+        exif={0x010F: "Canon", 0x0110: "Canon EOS R6"},
+        exif_ifd={0x829D: 2.8, 0x829A: 0.004, 0x8827: 200},
+    )
+    findings = _inspect(data)
+    ev = next(e for e in findings.evidence if e.code == "exif.camera")
+    assert ev.direction == "authentic"
+    assert ev.strength == "weak"
+    assert "Canon EOS R6" in ev.detail
+    assert "1/250 s" in ev.detail
+    assert findings.fields["jpeg_quality"] == 90
 
 
-def test_generator_sized_image_without_camera_exif() -> None:
-    report = run(png_bytes(size=(1024, 1024)))
-    assert only(report, "metadata.generator_dimensions").strength == "weak"
+def test_ai_tool_in_software_field() -> None:
+    data = jpeg_bytes(noise_image(), exif={0x0131: "Adobe Firefly Image 3"})
+    ev = next(e for e in _inspect(data).evidence if e.code == "meta.ai_tool")
+    assert "Adobe Firefly" in ev.detail
 
 
-def test_c2pa_store_parsing() -> None:
-    store = {
-        "active_manifest": "urn:uuid:1",
-        "manifests": {
-            "urn:uuid:1": {
-                "claim_generator_info": [{"name": "Example Generator", "version": "1.2"}],
-                "assertions": [
-                    {
-                        "label": "c2pa.actions",
-                        "data": {
-                            "actions": [
-                                {
-                                    "action": "c2pa.created",
-                                    "digitalSourceType": "http://cv.iptc.org/newscodes/"
-                                    "digitalsourcetype/trainedAlgorithmicMedia",
-                                }
-                            ]
-                        },
-                    }
-                ],
-            }
-        },
-        "validation_status": [{"code": "assertion.dataHash.mismatch"}],
-    }
-    status = parse_store(store)
-    assert status.claim_generator == "Example Generator 1.2"
-    assert status.digital_source_types == ["trainedAlgorithmicMedia"]
-    assert status.verified is False
-    assert status.validation_errors == ["assertion.dataHash.mismatch"]
+def test_editor_is_context_only() -> None:
+    data = jpeg_bytes(noise_image(), exif={0x0131: "Adobe Photoshop 25.0 (Windows)"})
+    findings = _inspect(data)
+    ev = next(e for e in findings.evidence if e.code == "meta.editor")
+    assert ev.direction == "neutral"
+    assert "meta.ai_tool" not in _codes(findings)
 
 
-def test_c2pa_validation_state_wins() -> None:
-    assert parse_store({"validation_state": "Valid", "validation_status": []}).verified is True
-    assert parse_store({"validation_state": "Invalid"}).verified is False
+def test_plain_png_has_no_metadata_and_generator_size_info() -> None:
+    findings = _inspect(png_bytes(noise_image(1024, 1024)))
+    codes = _codes(findings)
+    assert "file.no_metadata" in codes
+    assert "file.generator_size" in codes
+    assert all(e.strength == "info" for e in findings.evidence)
+
+
+def test_parse_a1111_rejects_plain_text() -> None:
+    assert parse_a1111_parameters("just a caption") is None
+
+
+def test_parse_comfyui_rejects_non_graph_json() -> None:
+    assert parse_comfyui('{"hello": "world"}') is None
+    assert parse_comfyui("not json") is None
+
+
+def test_xmp_values_forms() -> None:
+    xmp = (
+        '<rdf:Description xmp:CreatorTool="Tool A"><dc:description><rdf:Alt>'
+        '<rdf:li xml:lang="x-default">A &amp; B</rdf:li></rdf:Alt></dc:description>'
+        "<xmp:Label>Plain</xmp:Label></rdf:Description>"
+    )
+    assert xmp_values(xmp, "xmp:CreatorTool") == ["Tool A"]
+    assert xmp_values(xmp, "dc:description") == ["A & B"]
+    assert xmp_values(xmp, "xmp:Label") == ["Plain"]
+
+
+def test_jpeg_quality_estimate_tracks_encoder_setting() -> None:
+    for q in (60, 75, 95):
+        data = jpeg_bytes(noise_image(), quality=q)
+        img = Image.open(io.BytesIO(data))
+        est = estimate_jpeg_quality(img)
+        assert est is not None
+        assert abs(est[0] - q) <= 1
+        assert est[1] is True
+
+
+def test_inspect_file_reports_no_c2pa_for_plain_jpeg() -> None:
+    data = jpeg_bytes(noise_image())
+    img = Image.open(io.BytesIO(data))
+    report = inspect_file(data, img, "image/jpeg")
+    assert report.fields["c2pa"]["present"] is False

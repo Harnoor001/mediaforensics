@@ -1,82 +1,79 @@
-"""Detection metrics. Label 1 = AI-generated (positive class), 0 = real."""
+"""Classification metrics for a binary AI-vs-real detector."""
 
 from __future__ import annotations
 
 from typing import Any
 
 import numpy as np
-from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 
-def _both_classes(y: np.ndarray) -> bool:
-    return bool(np.any(y == 1) and np.any(y == 0))
+def tpr_at_fpr(y: np.ndarray, p: np.ndarray, target_fpr: float) -> float:
+    from sklearn.metrics import roc_curve
 
-
-def equal_error_rate(y: np.ndarray, scores: np.ndarray) -> float:
-    fpr, tpr, _ = roc_curve(y, scores)
-    fnr = 1.0 - tpr
-    idx = int(np.nanargmin(np.abs(fnr - fpr)))
-    return float((fpr[idx] + fnr[idx]) / 2.0)
-
-
-def tpr_at_fpr(y: np.ndarray, scores: np.ndarray, target_fpr: float) -> float:
-    fpr, tpr, _ = roc_curve(y, scores)
+    fpr, tpr, _ = roc_curve(y, p)
     ok = fpr <= target_fpr
-    return float(tpr[ok].max()) if np.any(ok) else 0.0
+    return float(tpr[ok].max()) if ok.any() else 0.0
 
 
-def threshold_at_fpr(y: np.ndarray, scores: np.ndarray, target_fpr: float) -> float:
-    """Smallest threshold t such that at most ``target_fpr`` of real images score >= t."""
-    real = np.sort(scores[y == 0])[::-1]
-    if real.size == 0:
-        raise ValueError("no real images")
-    k = int(np.floor(target_fpr * real.size))
-    return float(np.nextafter(real[min(k, real.size - 1)], np.inf))
-
-
-def threshold_at_fnr(y: np.ndarray, scores: np.ndarray, target_fnr: float) -> float:
-    """Largest threshold t such that at most ``target_fnr`` of AI images score <= t."""
-    fake = np.sort(scores[y == 1])
-    if fake.size == 0:
-        raise ValueError("no AI-generated images")
-    k = int(np.floor(target_fnr * fake.size))
-    return float(np.nextafter(fake[min(k, fake.size - 1)], -np.inf))
-
-
-def expected_calibration_error(y: np.ndarray, probs: np.ndarray, bins: int = 10) -> float:
+def expected_calibration_error(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     edges = np.linspace(0.0, 1.0, bins + 1)
-    idx = np.clip(np.digitize(probs, edges[1:-1]), 0, bins - 1)
+    idx = np.clip(np.digitize(p, edges[1:-1]), 0, bins - 1)
     ece = 0.0
     for b in range(bins):
         mask = idx == b
-        if np.any(mask):
-            ece += mask.mean() * abs(probs[mask].mean() - y[mask].mean())
+        if mask.any():
+            ece += abs(float(y[mask].mean()) - float(p[mask].mean())) * mask.mean()
     return float(ece)
 
 
-def binary_metrics(y: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> dict[str, Any]:
+def best_threshold(y: np.ndarray, p: np.ndarray) -> float:
+    """Threshold that maximises balanced accuracy."""
+    candidates = np.unique(np.round(p, 4))
+    if len(candidates) > 2000:
+        candidates = np.quantile(p, np.linspace(0, 1, 2001))
+    best_t, best_score = 0.5, -1.0
+    pos, neg = y == 1, y == 0
+    for t in candidates:
+        pred = p >= t
+        score = 0.5 * (pred[pos].mean() + (~pred[neg]).mean())
+        if score > best_score:
+            best_t, best_score = float(t), float(score)
+    return best_t
+
+
+def binary_metrics(
+    y: np.ndarray,
+    p: np.ndarray,
+    threshold: float,
+    band_low: float,
+    band_high: float,
+) -> dict[str, Any]:
+    from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+
     y = np.asarray(y).astype(int)
-    probs = np.asarray(probs, dtype=np.float64)
-    pred = probs >= threshold
+    p = np.asarray(p, dtype=np.float64)
+    pos, neg = y == 1, y == 0
+    pred = p >= threshold
     out: dict[str, Any] = {
-        "n_real": int(np.sum(y == 0)),
-        "n_ai": int(np.sum(y == 1)),
-        "threshold": float(threshold),
-        "accuracy": float(np.mean(pred == (y == 1))),
-        "brier": float(np.mean((probs - y) ** 2)),
-        "ece": expected_calibration_error(y, probs),
+        "n": len(y),
+        "n_real": int(neg.sum()),
+        "n_ai": int(pos.sum()),
     }
-    if np.any(y == 0):
-        out["fpr"] = float(np.mean(pred[y == 0]))
-    if np.any(y == 1):
-        out["tpr"] = float(np.mean(pred[y == 1]))
-    if _both_classes(y):
-        out.update(
-            auc=float(roc_auc_score(y, probs)),
-            average_precision=float(average_precision_score(y, probs)),
-            eer=equal_error_rate(y, probs),
-            tpr_at_fpr_1pct=tpr_at_fpr(y, probs, 0.01),
-            tpr_at_fpr_5pct=tpr_at_fpr(y, probs, 0.05),
-            balanced_accuracy=float((out["tpr"] + 1.0 - out["fpr"]) / 2.0),
-        )
+    both = pos.any() and neg.any()
+    out["roc_auc"] = float(roc_auc_score(y, p)) if both else None
+    out["average_precision"] = float(average_precision_score(y, p)) if both else None
+    out["accuracy"] = float((pred == pos).mean())
+    out["tpr"] = float(pred[pos].mean()) if pos.any() else None
+    out["fpr"] = float(pred[neg].mean()) if neg.any() else None
+    out["balanced_accuracy"] = 0.5 * (out["tpr"] + (1 - out["fpr"])) if both else None
+    out["tpr_at_fpr_1pct"] = tpr_at_fpr(y, p, 0.01) if both else None
+    out["tpr_at_fpr_5pct"] = tpr_at_fpr(y, p, 0.05) if both else None
+    out["brier"] = float(brier_score_loss(y, p)) if both else None
+    out["ece"] = expected_calibration_error(y, p)
+    high, low = p >= band_high, p <= band_low
+    out["share_likely_ai"] = float(high.mean())
+    out["share_no_indicators"] = float(low.mean())
+    out["share_inconclusive"] = float(1 - high.mean() - low.mean())
+    out["precision_likely_ai"] = float(y[high].mean()) if high.any() else None
+    out["precision_no_indicators"] = float(1 - y[low].mean()) if low.any() else None
     return out

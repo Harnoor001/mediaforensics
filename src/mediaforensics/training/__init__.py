@@ -1,1 +1,1 @@
-"""Feature extraction, training and evaluation for the image detector."""
+"""Feature extraction, probe training and evaluation."""

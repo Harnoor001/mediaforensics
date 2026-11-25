@@ -1,0 +1,10 @@
+services:
+  mediaforensics:
+    build: .
+    image: mediaforensics:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MF_MAX_UPLOAD_MB: "25"
+      MF_RESULT_CACHE_SIZE: "200"
+    restart: unless-stopped

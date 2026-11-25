@@ -7,27 +7,27 @@ dist/
 .venv/
 venv/
 
-# Tooling caches
+# Tooling
 .pytest_cache/
-.ruff_cache/
 .mypy_cache/
+.ruff_cache/
 .coverage
 coverage.xml
 htmlcov/
 
-# Secrets and local config
+# Local data (features are cached in ~/.cache/mediaforensics by default)
+/data/
+samples/
+*.npz
 .env
+# Intel graphics compiler diagnostics written by OpenVINO's GPU plugin
+kernel.errors.txt
 
-# Data, features, weights and reports are large or licence-restricted: never commit them.
-data/*
-!data/.gitkeep
-features/
-models/*
-!models/.gitkeep
-reports/
-
-# OS / editors
-.DS_Store
-Thumbs.db
+# Editors / OS
 .vscode/
 .idea/
+Thumbs.db
+.DS_Store
+
+# Logs written by scripts/compare
+/logs/

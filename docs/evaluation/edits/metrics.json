@@ -1,0 +1,346 @@
+{
+  "model": {
+    "version": "1.0.0",
+    "backbone": "openai/clip-vit-large-patch14",
+    "max_side": 1536,
+    "max_per_side": 3,
+    "threshold": 0.3606,
+    "band_low": 0.15,
+    "band_high": 0.85
+  },
+  "sets": {
+    "edits": {
+      "title": "Gemini edits of real photos (held-out pairs)",
+      "views": {
+        "clean": {
+          "n_ai": 891,
+          "n_real": 891,
+          "roc_auc": 0.9995855802066053,
+          "ai_flagged": 0.9955106621773289,
+          "ai_likely": 0.9865319865319865,
+          "real_flagged": 0.012345679012345678,
+          "real_likely": 0.003367003367003367,
+          "verdicts": {
+            "content_only_ai_likely": 0.25813692480359146,
+            "combined_ai_likely": 0.9865319865319865,
+            "content_only_real_likely": 0.03479236812570146,
+            "combined_real_likely": 0.038159371492704826,
+            "combined_real_inconclusive": 0.12906846240179573,
+            "combined_real_no_indicators": 0.8327721661054994
+          }
+        },
+        "screenshot": {
+          "n_ai": 266,
+          "n_real": 276,
+          "roc_auc": 0.9989375612945407,
+          "ai_flagged": 0.981203007518797,
+          "ai_likely": 0.9473684210526315,
+          "real_flagged": 0.007246376811594203,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 0.9924812030075187,
+          "same_images_clean_real_flagged": 0.007246376811594203
+        },
+        "social": {
+          "n_ai": 266,
+          "n_real": 276,
+          "roc_auc": 0.9948103955541027,
+          "ai_flagged": 0.9473684210526315,
+          "ai_likely": 0.8759398496240601,
+          "real_flagged": 0.014492753623188406,
+          "real_likely": 0.0036231884057971015,
+          "same_images_clean_ai_flagged": 0.9924812030075187,
+          "same_images_clean_real_flagged": 0.007246376811594203
+        }
+      }
+    },
+    "edits_people": {
+      "title": "  edits of people only",
+      "views": {
+        "clean": {
+          "n_ai": 203,
+          "n_real": 203,
+          "roc_auc": 0.9999272003688515,
+          "ai_flagged": 1.0,
+          "ai_likely": 0.9950738916256158,
+          "real_flagged": 0.014778325123152709,
+          "real_likely": 0.0049261083743842365,
+          "verdicts": {
+            "content_only_ai_likely": 0.3251231527093596,
+            "combined_ai_likely": 0.9950738916256158,
+            "content_only_real_likely": 0.054187192118226604,
+            "combined_real_likely": 0.059113300492610835,
+            "combined_real_inconclusive": 0.15763546798029557,
+            "combined_real_no_indicators": 0.7832512315270936
+          }
+        },
+        "screenshot": {
+          "n_ai": 60,
+          "n_real": 81,
+          "roc_auc": 1.0,
+          "ai_flagged": 1.0,
+          "ai_likely": 1.0,
+          "real_flagged": 0.0,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 1.0,
+          "same_images_clean_real_flagged": 0.0
+        },
+        "social": {
+          "n_ai": 60,
+          "n_real": 81,
+          "roc_auc": 1.0,
+          "ai_flagged": 1.0,
+          "ai_likely": 0.9833333333333333,
+          "real_flagged": 0.0,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 1.0,
+          "same_images_clean_real_flagged": 0.0
+        }
+      }
+    },
+    "openfake_val": {
+      "title": "OpenFake validation: LAION/Pexels photos vs fully generated images",
+      "views": {
+        "clean": {
+          "n_ai": 316,
+          "n_real": 272,
+          "roc_auc": 0.9445388123603872,
+          "ai_flagged": 0.38924050632911394,
+          "ai_likely": 0.25,
+          "real_flagged": 0.007352941176470588,
+          "real_likely": 0.0,
+          "verdicts": {
+            "content_only_ai_likely": 0.9145569620253164,
+            "combined_ai_likely": 0.930379746835443,
+            "content_only_real_likely": 0.007352941176470588,
+            "combined_real_likely": 0.007352941176470588,
+            "combined_real_inconclusive": 0.09926470588235294,
+            "combined_real_no_indicators": 0.8933823529411765
+          }
+        },
+        "screenshot": {
+          "n_ai": 93,
+          "n_real": 77,
+          "roc_auc": 0.8917748917748918,
+          "ai_flagged": 0.25806451612903225,
+          "ai_likely": 0.11827956989247312,
+          "real_flagged": 0.0,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 0.3870967741935484,
+          "same_images_clean_real_flagged": 0.0
+        },
+        "social": {
+          "n_ai": 93,
+          "n_real": 77,
+          "roc_auc": 0.804496578690127,
+          "ai_flagged": 0.21505376344086022,
+          "ai_likely": 0.10752688172043011,
+          "real_flagged": 0.0,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 0.3870967741935484,
+          "same_images_clean_real_flagged": 0.0
+        }
+      }
+    },
+    "outside": {
+      "title": "Outside: ImageNet/DOCCI photos vs 20 newer generators",
+      "views": {
+        "clean": {
+          "n_ai": 400,
+          "n_real": 400,
+          "roc_auc": 0.7964375,
+          "ai_flagged": 0.09,
+          "ai_likely": 0.04,
+          "real_flagged": 0.0075,
+          "real_likely": 0.0,
+          "verdicts": {
+            "content_only_ai_likely": 0.7175,
+            "combined_ai_likely": 0.7275,
+            "content_only_real_likely": 0.0175,
+            "combined_real_likely": 0.0175,
+            "combined_real_inconclusive": 0.0825,
+            "combined_real_no_indicators": 0.9
+          }
+        },
+        "screenshot": {
+          "n_ai": 133,
+          "n_real": 128,
+          "roc_auc": 0.6328124999999999,
+          "ai_flagged": 0.06015037593984962,
+          "ai_likely": 0.022556390977443608,
+          "real_flagged": 0.0078125,
+          "real_likely": 0.0,
+          "same_images_clean_ai_flagged": 0.07518796992481203,
+          "same_images_clean_real_flagged": 0.0078125
+        },
+        "social": {
+          "n_ai": 133,
+          "n_real": 128,
+          "roc_auc": 0.7623355263157894,
+          "ai_flagged": 0.08270676691729323,
+          "ai_likely": 0.022556390977443608,
+          "real_flagged": 0.015625,
+          "real_likely": 0.0078125,
+          "same_images_clean_ai_flagged": 0.07518796992481203,
+          "same_images_clean_real_flagged": 0.0078125
+        }
+      }
+    }
+  },
+  "edit_types": [
+    {
+      "edit_type": "Remove an existing object",
+      "n": 55,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Clothing edit (change color/outfit)",
+      "n": 52,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Apply seasonal transformation (summer \u2194 winter)",
+      "n": 50,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Add film grain or vintage filter",
+      "n": 49,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Change age / gender",
+      "n": 49,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Change weather conditions (sunny/rainy/snowy)",
+      "n": 46,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Replace one object category with another",
+      "n": 45,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Add a new object to the scene",
+      "n": 43,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Outpainting (extend canvas beyond boundaries)",
+      "n": 40,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Pose tweak (minor plausible change)",
+      "n": 40,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Change the size/shape/orientation of an object",
+      "n": 39,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Modern \u2194 historical style/look",
+      "n": 38,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Add/Remove/Replace Accessories (glasses, hats, jewelry, masks)",
+      "n": 37,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Zoom in",
+      "n": 35,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Adjust global lighting (golden hour/fluorescent)",
+      "n": 33,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Add new scene context/background",
+      "n": 32,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Relocate an object (change its position/spatial relation)",
+      "n": 28,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Modify expressions (smile, frown, neutral)",
+      "n": 25,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Replace text in signs/posters/billboards",
+      "n": 17,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Add new (handwritten/printed/etc) text",
+      "n": 10,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Translate written text into other languages",
+      "n": 6,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Change font style or color of visible text if there is text",
+      "n": 3,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Funko-Pop\u2013style toy figure of the person",
+      "n": 3,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Line-art ink sketch of the person",
+      "n": 3,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Caricature with mild feature exaggeration (keep identity)",
+      "n": 2,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Convert person to 2D anime/manga style (identity-preserving)",
+      "n": 2,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Convert person to Western comic cel-shaded style",
+      "n": 1,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "LEGO-minifigure rendition of the person",
+      "n": 1,
+      "flagged": 1.0
+    },
+    {
+      "edit_type": "Change an object's attribute (e.g., color/material)",
+      "n": 62,
+      "flagged": 0.9838709677419355
+    },
+    {
+      "edit_type": "Change overall color tone (warm \u2194 cool)",
+      "n": 43,
+      "flagged": 0.9534883720930233
+    },
+    {
+      "edit_type": "Sticker-ify the person with bold outline and white border",
+      "n": 2,
+      "flagged": 0.5
+    }
+  ]
+}

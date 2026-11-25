@@ -1,119 +1,236 @@
-"""Combine metadata, provenance and model outputs into one verdict.
+"""Combine the detector's score with file evidence into one verdict.
 
-Rules, in order:
-
-1. Strong AI evidence (the file declares itself AI-generated) gives
-   ``declared_ai_generated`` regardless of the model.
-2. Otherwise, if a model is available, its calibrated log-odds are nudged by the weaker
-   metadata evidence and compared with the decision thresholds.
-3. Without a model, the result is ``inconclusive``: metadata alone can show that a file
-   is AI-generated, but never that it is not.
-
-The nudges in ``_LOGIT_NUDGE`` are hand-set priors. Replace them with weights learned on
-a validation set once the audio and video layers exist and there is more than one model.
+The detector gives a calibrated log-odds. Each piece of file evidence shifts
+those log-odds by a fixed amount depending on its direction and strength, and
+the result is mapped back to a probability. Declarations that cannot happen by
+accident (signed C2PA, IPTC source type, embedded generation parameters)
+decide the verdict on their own. Every weight is listed here so the logic can
+be audited.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
-from scipy.special import expit, logit
+from mediaforensics.schemas import VERDICT_LABELS, Evidence, ModelScore, Verdict
 
-from mediaforensics.schemas import (
-    Evidence,
-    MetadataReport,
-    ModelResult,
-    Signal,
-    Strength,
-    Verdict,
-)
-
-_LOGIT_NUDGE: dict[tuple[Signal, str], float] = {
-    (Signal.AI, "moderate"): 1.0,
-    (Signal.AI, "weak"): 0.3,
-    # A capture claim inside a *validly signed* C2PA manifest (cameras such as Leica,
-    # Sony and Nikon can sign at capture). Unsigned capture claims get no weight.
-    (Signal.CAPTURE, "moderate"): -1.0,
+EVIDENCE_LOGIT: dict[tuple[str, str], float] = {
+    ("ai", "strong"): 5.0,
+    ("ai", "moderate"): 2.0,
+    ("ai", "weak"): 0.5,
+    ("authentic", "strong"): -4.0,
+    ("authentic", "moderate"): -1.5,
+    ("authentic", "weak"): -0.5,
 }
-DECLARED_SCORE_FLOOR = 0.99
+MAX_SHIFT_AI = 8.0
+MAX_SHIFT_AUTHENTIC = -5.0
+
+DECLARED_GENERATED = {
+    "c2pa.ai_generated",
+    "xmp.ai_generated",
+    "png.sd_parameters",
+    "exif.sd_parameters",
+    "jpeg.sd_parameters",
+    "png.comfyui_workflow",
+    "png.generator_metadata",
+    "meta.ai_tool",
+}
+DECLARED_EDITED = {"c2pa.ai_edited", "xmp.ai_edited"}
 
 
-@dataclass(frozen=True)
+@dataclass
 class FusionResult:
     verdict: Verdict
-    score: float | None
+    verdict_label: str
+    score: float
     summary: str
-    evidence: list[Evidence]
 
 
-def _model_evidence(result: ModelResult, ai_threshold: float) -> Evidence | None:
-    if not result.available or result.probability_ai is None:
-        return None
-    p = result.probability_ai
-    strength: Strength = "strong" if p >= ai_threshold else "moderate" if p >= 0.5 else "info"
+def _sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def model_evidence(model: ModelScore) -> Evidence:
+    p = model.probability_ai
+    if p >= model.band_high:
+        direction, strength = "ai", ("strong" if p >= 0.95 else "moderate")
+    elif p <= model.band_low:
+        direction, strength = "authentic", ("moderate" if p <= 0.05 else "weak")
+    else:
+        direction, strength = "neutral", "weak"
     return Evidence(
-        layer="model",
-        code=f"model.{result.detector}",
-        signal=Signal.AI if p >= 0.5 else Signal.INFO,
+        source="model",
+        code="model.score",
+        title=f"Content detector rates the image {p:.0%} likely AI-generated",
+        detail=(
+            f"{model.name} v{model.version} on {model.backbone} features of the whole image, "
+            f"averaged over {model.crops} crop(s). Above {model.band_high:.0%} counts as likely "
+            f"AI and below {model.band_low:.0%} as no indication; both thresholds come from "
+            "validation data."
+        ),
+        direction=direction,
         strength=strength,
-        message=f"Image model estimates a {p:.0%} probability that the image is AI-generated.",
-        details={"probability_ai": round(p, 4), "version": result.version},
     )
 
 
+def edit_evidence(model: ModelScore) -> Evidence:
+    p = model.probability_ai
+    if p >= model.band_high:
+        direction, strength = "ai", ("strong" if p >= 0.95 else "moderate")
+    elif p <= model.band_low:
+        # Clean pixels say little about content generated elsewhere, so this stays weak.
+        direction, strength = "authentic", "weak"
+    else:
+        direction, strength = "neutral", "weak"
+    return Evidence(
+        source="model",
+        code="model.edit_score",
+        title=f"Pixel-level detector rates the image {p:.0%} likely AI-rendered",
+        detail=(
+            f"{model.name} v{model.version}: {model.crops} patches of 224 px at the image's own "
+            "resolution. AI photo editors such as Gemini or ChatGPT re-render every pixel of a "
+            "real photo, leaving texture traces even where the content still looks real. Above "
+            f"{model.band_high:.0%} counts as likely AI-edited and below {model.band_low:.0%} as "
+            "no indication; both thresholds come from validation data."
+        ),
+        direction=direction,
+        strength=strength,
+    )
+
+
+# Signed or embedded declarations of AI use settle the verdict; the score then
+# reflects the declaration rather than the detectors (which stay visible in
+# the evidence and in ``model`` / ``edit_model``).
+DECLARED_SCORE_FLOOR = 0.99
+
+
+def _fused(model: ModelScore | None, shift: float) -> float | None:
+    if model is None:
+        return None
+    p = min(max(model.probability_ai, 1e-6), 1 - 1e-6)
+    return _sigmoid(math.log(p / (1 - p)) + shift)
+
+
+def _between(model: ModelScore) -> str:
+    return (
+        f"{model.probability_ai:.0%}, between its {model.band_low:.0%} 'no indication' and "
+        f"{model.band_high:.0%} 'likely AI' thresholds"
+    )
+
+
+def _inconclusive_summary(
+    model: ModelScore | None, edit_model: ModelScore | None, c_low: bool, e_low: bool
+) -> str:
+    """Say which detector is unsure, so a borderline score is not read as a finding."""
+    if model is not None and edit_model is not None and e_low:
+        return (
+            f"The pixel-level detector found no sign of AI editing "
+            f"({edit_model.probability_ai:.0%}), but the content detector is unsure "
+            f"({_between(model)}). It cannot tell whether the scene was generated, so the "
+            "evidence is not strong enough either way. Some real photos land here, and so do "
+            "some images from generators the detector has not seen."
+        )
+    if model is not None and edit_model is not None and c_low:
+        return (
+            f"The content detector sees a plausible real scene ({model.probability_ai:.0%}), "
+            f"but the pixel-level detector is unsure ({_between(edit_model)}). A light AI "
+            "edit can cause this, and so can strong filters, beauty modes or heavy "
+            "recompression; the evidence is not strong enough either way."
+        )
+    parts = [
+        f"{name} {_between(m)}"
+        for name, m in (("content detector", model), ("pixel-level detector", edit_model))
+        if m is not None
+    ]
+    return "The evidence is not strong enough either way: " + "; ".join(parts) + "."
+
+
 def fuse(
-    metadata: MetadataReport,
-    models: list[ModelResult],
-    ai_threshold: float,
-    real_threshold: float,
+    model: ModelScore | None,
+    evidence: list[Evidence],
+    edit_model: ModelScore | None = None,
 ) -> FusionResult:
-    evidence = list(metadata.evidence)
-    for result in models:
-        ev = _model_evidence(result, ai_threshold)
-        if ev is not None:
-            evidence.append(ev)
+    file_evidence = [e for e in evidence if e.source != "model"]
+    shift = sum(EVIDENCE_LOGIT.get((e.direction, e.strength), 0.0) for e in file_evidence)
+    shift = max(MAX_SHIFT_AUTHENTIC, min(MAX_SHIFT_AI, shift))
+    score_c = _fused(model, shift)
+    score_e = _fused(edit_model, shift)
+    scores = [s for s in (score_c, score_e) if s is not None]
+    score = max(scores) if scores else _sigmoid(shift)
 
-    available = [m for m in models if m.available and m.probability_ai is not None]
-    declared = [e for e in metadata.evidence if e.signal is Signal.AI and e.strength == "strong"]
+    declared_gen = [
+        e for e in file_evidence if e.code in DECLARED_GENERATED and e.strength == "strong"
+    ]
+    declared_edit = [
+        e for e in file_evidence if e.code in DECLARED_EDITED and e.strength == "strong"
+    ]
+    supports_ai = [e for e in file_evidence if e.direction == "ai"]
+    supports_real = [e for e in file_evidence if e.direction == "authentic"]
+    pc = f"{model.probability_ai:.0%}" if model else "not computed"
+    pe = f"{edit_model.probability_ai:.0%}" if edit_model else "not computed"
+    detectors = f"Content detector: {pc}; pixel-level edit detector: {pe}."
+    c_high = model is not None and score_c is not None and score_c >= model.band_high
+    e_high = edit_model is not None and score_e is not None and score_e >= edit_model.band_high
+    c_low = model is None or (score_c is not None and score_c <= model.band_low)
+    e_low = edit_model is None or (score_e is not None and score_e <= edit_model.band_low)
 
-    if declared:
-        model_p = max((m.probability_ai or 0.0 for m in available), default=0.0)
-        summary = f"The file declares itself AI-generated: {declared[0].message}"
-        if available and model_p < 0.5:
-            summary += " The image model alone did not flag it, which is common for declared files."
-        return FusionResult(
-            Verdict.DECLARED_AI_GENERATED, max(model_p, DECLARED_SCORE_FLOOR), summary, evidence
+    if declared_gen:
+        verdict = Verdict.AI_GENERATED
+        score = max(score, DECLARED_SCORE_FLOOR)
+        summary = (
+            f"The file itself declares that it was made with AI ({declared_gen[0].title}). "
+            f"{detectors} Declarations like this can be forged, but rarely are, because they "
+            "make an image look less authentic. Screenshots and re-uploads remove them, so "
+            "the detectors matter when they are missing."
         )
-
-    if not available:
-        hints = [e for e in metadata.evidence if e.signal is Signal.AI]
-        summary = "Inconclusive: no trained image model is loaded, so only metadata was checked"
-        summary += (
-            f", and it holds a weaker AI indicator: {hints[0].message}"
-            if hints
-            else ", and it holds no AI declaration."
+    elif declared_edit:
+        verdict = Verdict.AI_EDITED
+        score = max(score, DECLARED_SCORE_FLOOR)
+        summary = (
+            f"The file declares that AI was used to edit it ({declared_edit[0].title}). "
+            f"{detectors} Edited regions may be small, so low detector scores do not "
+            "contradict the declaration."
         )
-        return FusionResult(Verdict.INCONCLUSIVE, None, summary, evidence)
-
-    # One image model today; average log-odds once there are several.
-    base = sum(float(logit(min(max(m.probability_ai or 0.5, 1e-6), 1 - 1e-6))) for m in available)
-    log_odds = base / len(available)
-    log_odds += sum(_LOGIT_NUDGE.get((e.signal, e.strength), 0.0) for e in metadata.evidence)
-    score = float(expit(log_odds))
-
-    if score >= ai_threshold:
+    elif model is None and edit_model is None:
+        verdict = Verdict.INCONCLUSIVE
+        summary = (
+            "Only file forensics were run and they found no declaration of AI use. "
+            "Run the detectors for a content-based assessment."
+        )
+    elif c_high:
         verdict = Verdict.LIKELY_AI_GENERATED
-        summary = f"Likely AI-generated (score {score:.0%})."
-    elif score <= real_threshold:
+        summary = (
+            f"The content detector rates this image {pc} likely to be AI-generated"
+            + (" and the pixel-level detector agrees" if e_high else "")
+            + (" and file metadata points the same way" if supports_ai else "")
+            + ". No signed provenance confirms it, so treat this as a strong statistical "
+            "indication rather than proof."
+        )
+    elif e_high:
+        verdict = Verdict.LIKELY_AI_EDITED
+        summary = (
+            f"The pixel-level detector found traces of AI rendering ({pe}) although the "
+            f"content detector sees a plausible real scene ({pc}). This pattern is typical of "
+            "a real photo edited or re-rendered with an AI photo editor such as Gemini or "
+            "ChatGPT; a fully generated image can look like this too. No signed provenance "
+            "confirms it, so treat it as a strong indication rather than proof."
+        )
+    elif c_low and e_low:
         verdict = Verdict.NO_AI_INDICATORS
         summary = (
-            f"No indicators of AI generation found (score {score:.0%}). "
-            "This does not prove the image is authentic."
+            f"Neither detector found signs of AI generation or editing ({detectors[:-1]}) and "
+            "the file declares no AI use. This does not prove the image is authentic: new "
+            "generators, small local edits and heavy recompression can evade detection."
         )
     else:
         verdict = Verdict.INCONCLUSIVE
-        summary = (
-            f"Inconclusive (score {score:.0%}, between the {real_threshold:.0%} and "
-            f"{ai_threshold:.0%} decision thresholds)."
-        )
-    return FusionResult(verdict, score, summary, evidence)
+        summary = _inconclusive_summary(model, edit_model, c_low, e_low)
+    raw_high = (model is not None and model.probability_ai >= model.band_high) or (
+        edit_model is not None and edit_model.probability_ai >= edit_model.band_high
+    )
+    if supports_real and raw_high:
+        summary += " Note: camera or capture metadata conflicts with the detector score."
+    if supports_ai and verdict is Verdict.NO_AI_INDICATORS:
+        summary += " Note: some metadata hints at AI tools despite the low detector scores."
+    return FusionResult(verdict, VERDICT_LABELS[verdict], score, summary)

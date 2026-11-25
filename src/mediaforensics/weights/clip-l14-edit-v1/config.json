@@ -1,0 +1,90 @@
+{
+  "backbone": "openai/clip-vit-large-patch14",
+  "layers": [
+    12,
+    16,
+    20,
+    24
+  ],
+  "feature_dim": 4864,
+  "version": "1.0.0",
+  "created_utc": "2026-11-25T07:24:20+00:00",
+  "platt_a": 2.4112265088709437,
+  "platt_b": -1.328445991412323,
+  "threshold": 0.3606,
+  "band_low": 0.15,
+  "band_high": 0.85,
+  "training": {
+    "datasets": [
+      "Pico-Banana-400K (Apple, CC BY-NC-ND 4.0): Open Images photos + Nano-Banana edits",
+      "ComplexDataLab/OpenFake core/train (CC BY-NC 4.0): LAION/Pexels photos (real photos only)"
+    ],
+    "positive_class": "AI edits of real photos",
+    "n_train_images": 5946,
+    "n_train_patches": 17838,
+    "train_images_by_source": {
+      "edits:ai": 2109,
+      "edits:real": 2109,
+      "openfake-train:real": 1728
+    },
+    "n_val_images": 1432,
+    "top_edit_types": {
+      "Add film grain or vintage filter": 139,
+      "Remove an existing object": 121,
+      "Replace one object category with another": 121,
+      "Modern \u2194 historical style/look": 120,
+      "Add a new object to the scene": 118,
+      "Zoom in": 111,
+      "Add new scene context/background": 111,
+      "Change weather conditions (sunny/rainy/snowy)": 104,
+      "Pose tweak (minor plausible change)": 101,
+      "Add/Remove/Replace Accessories (glasses, hats, jewelry, masks)": 98,
+      "Change overall color tone (warm \u2194 cool)": 96,
+      "Change an object's attribute (e.g., color/material)": 95,
+      "Adjust global lighting (golden hour/fluorescent)": 95,
+      "Apply seasonal transformation (summer \u2194 winter)": 95,
+      "Clothing edit (change color/outfit)": 91,
+      "Modify expressions (smile, frown, neutral)": 86,
+      "Outpainting (extend canvas beyond boundaries)": 80,
+      "Change the size/shape/orientation of an object": 77,
+      "Change age / gender": 77,
+      "Relocate an object (change its position/spatial relation)": 56
+    },
+    "patches_per_train_image": 3,
+    "augmentation": "identical for both classes: long side capped at 1024-2048 px, rescale 0.5-1.0 (p=0.6, random filter), JPEG q60-100 (p=0.7), random patch positions",
+    "classifier": "logistic regression on patches, C=0.001, class_weight=balanced",
+    "image_score": "mean of patch logits, Platt-calibrated on validation images (original files plus screenshot and social-media versions of a 30% subset)",
+    "feature_runtime": "openvino-gpu-f16",
+    "val_auc_by_c": {
+      "0.0003": 0.99894,
+      "0.001": 0.99918,
+      "0.003": 0.9993,
+      "0.01": 0.9994,
+      "0.03": 0.99947,
+      "0.1": 0.99945
+    }
+  },
+  "validation_metrics": {
+    "n": 1432,
+    "n_real": 955,
+    "n_ai": 477,
+    "roc_auc": 0.999176792123547,
+    "average_precision": 0.9986052091377637,
+    "accuracy": 0.99231843575419,
+    "tpr": 0.9916142557651991,
+    "fpr": 0.007329842931937173,
+    "balanced_accuracy": 0.992142206416631,
+    "tpr_at_fpr_1pct": 0.9916142557651991,
+    "tpr_at_fpr_5pct": 0.9958071278825996,
+    "brier": 0.007114824023521733,
+    "ece": 0.0025802760567724425,
+    "share_likely_ai": 0.31843575418994413,
+    "share_no_indicators": 0.6529329608938548,
+    "share_inconclusive": 0.02863128491620115,
+    "precision_likely_ai": 0.9956140350877193,
+    "precision_no_indicators": 0.9978609625668449
+  },
+  "input": "native-patches",
+  "max_side": 1536,
+  "max_per_side": 3
+}

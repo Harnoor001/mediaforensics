@@ -138,8 +138,11 @@ def data_fetch(
     root = _video_root()
     if which == "main":
         recs = read_manifest(root / "manifest.jsonl")
+        from mediaforensics.video.data.sources import stable_unit
+
+        # Split by split, in a shuffled order, so a partial download is balanced.
         order = {"val": 0, "train": 1, "test": 2}
-        recs.sort(key=lambda r: order.get(r.split, 3))
+        recs.sort(key=lambda r: (order.get(r.split, 3), stable_unit(f"fetch:{r.clip_id}")))
         n = download(recs, root / "raw", root / "index", workers=workers)
     elif which == "external":
         recs = read_manifest(root / "manifest_external.jsonl")

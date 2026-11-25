@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediaForensics · Audio</title>
+  <meta name="description" content="Detect synthetic speech and voice clones with explainable evidence.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .timeline { width: 100%; height: 150px; display: block; margin-top: 10px; }
+    .timeline .bg { fill: var(--surface-2); stroke: var(--rule); }
+    .timeline .band { stroke: var(--ink-2); stroke-dasharray: 3 3; stroke-width: 1; }
+    .timeline text { fill: var(--muted); font-size: 11px; }
+    .timeline .w-real { fill: var(--real); }
+    .timeline .w-mid { fill: var(--mid); }
+    .timeline .w-ai { fill: var(--likely); }
+    .timeline .w-quiet { fill: var(--muted); opacity: 0.35; }
+    .ev { border-top: 1px solid var(--rule); padding: 10px 0; }
+    .ev-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+    .ev-tag { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+    .ev-detail { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+    audio { width: 100%; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="14" cy="14" r="7"/><path d="M19 19l6 6"/></svg>
+      <div>
+        <h1>MediaForensics · Audio</h1>
+        <p class="tagline">Detects synthetic speech and voice clones, with a timeline and explainable evidence · <a href="/">images</a></p>
+      </div>
+    </div>
+    <div id="status" class="status-pill" role="status" aria-live="polite"><span class="dot"></span><span class="text">Ready</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="card upload-card" aria-labelledby="upload-title">
+      <h2 id="upload-title" class="card-title">Audio</h2>
+      <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+        <input id="file-input" type="file" accept="audio/*,.wav,.flac,.ogg,.opus,.mp3,.m4a,.aac,.webm" hidden>
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span class="drop-title">Drop an audio file here or <u>browse</u></span>
+        <span class="drop-hint">WAV, FLAC, OGG/Opus, MP3, M4A/AAC, WebM · up to 50 MB and 10 minutes</span>
+      </label>
+      <audio id="player" controls hidden></audio>
+      <dl id="facts" class="facts" hidden></dl>
+    </section>
+
+    <section class="card result-card" aria-labelledby="result-title">
+      <h2 id="result-title" class="card-title">Result</h2>
+      <div id="empty" class="note">Upload a recording to analyse it. Leading and trailing silence is trimmed; speech is scored in 4-second windows.</div>
+      <div id="loading" class="loading" hidden><div class="spinner"></div><div>Analysing… the speech model loads on first use.</div></div>
+      <div id="error" class="alert" hidden></div>
+      <div id="result" hidden>
+        <div id="verdict" class="verdict">
+          <div id="verdict-label" class="verdict-label"></div>
+          <div class="verdict-score"><span id="score"></span><span class="note">synthetic-speech score</span></div>
+        </div>
+        <p id="summary" class="summary"></p>
+        <svg id="timeline" class="timeline" role="img" aria-label="Score per 4-second window"></svg>
+        <p class="note">One bar per window; dashed lines mark the decision bands. Grey bars are near-silent windows left out of the score.</p>
+        <p><a id="report" class="btn" href="#">Download PDF report</a></p>
+        <h3 class="card-title" style="margin-top:18px">Evidence</h3>
+        <div id="evidence"></div>
+        <h3 class="card-title" style="margin-top:18px">Limitations</h3>
+        <ul id="limitations" class="note"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const NS = "http://www.w3.org/2000/svg";
+    const VERDICT_COLOR = {
+      ai_generated: "var(--ai)", ai_edited: "var(--edited)", likely_ai_generated: "var(--likely)",
+      likely_ai_edited: "var(--edited)", inconclusive: "var(--mid)", no_ai_indicators: "var(--real)",
+    };
+    const show = (id, on) => { $(id).hidden = !on; };
+    const pct = (v) => `${Math.round(v * 100)}%`;
+
+    function svg(tag, attrs, text) {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function drawTimeline(result) {
+      const box = $("timeline");
+      box.replaceChildren();
+      const m = result.model;
+      if (!m || !result.timeline.length) { box.hidden = true; return; }
+      box.hidden = false;
+      const W = box.clientWidth || 600, H = 150, L = 34, B = 20, T = 6, pw = W - L - 6, ph = H - B - T;
+      box.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      box.append(svg("rect", { class: "bg", x: L, y: T, width: pw, height: ph }));
+      const end = Math.max(...result.timeline.map((w) => w.end_s), 1);
+      for (const w of result.timeline) {
+        const x0 = L + (pw * w.start_s) / end, x1 = L + (pw * w.end_s) / end, h = ph * w.probability_ai;
+        const cls = !w.used ? "w-quiet" : w.probability_ai >= m.band_high ? "w-ai" : w.probability_ai <= m.band_low ? "w-real" : "w-mid";
+        const bar = svg("rect", { class: cls, x: x0 + 0.5, y: T + ph - h, width: Math.max(1, x1 - x0 - 1), height: h, opacity: 0.6 });
+        bar.append(svg("title", {}, `${w.start_s.toFixed(1)}–${w.end_s.toFixed(1)} s: ${pct(w.probability_ai)}`));
+        box.append(bar);
+      }
+      for (const level of [m.band_low, m.band_high]) {
+        const y = T + ph * (1 - level);
+        box.append(svg("line", { class: "band", x1: L, x2: L + pw, y1: y, y2: y }));
+      }
+      for (const f of [0, 0.5, 1]) box.append(svg("text", { x: 2, y: T + ph * (1 - f) + 4 }, pct(f)));
+      for (const f of [0, 0.25, 0.5, 0.75, 1]) box.append(svg("text", { x: L + pw * f - 8, y: H - 4 }, `${(end * f).toFixed(0)} s`));
+    }
+
+    function render(result) {
+      $("verdict-label").textContent = result.verdict_label;
+      $("verdict").style.setProperty("--v", VERDICT_COLOR[result.verdict] || "var(--muted)");
+      $("score").textContent = pct(result.score);
+      $("summary").textContent = result.summary;
+      $("report").href = `/api/v1/audio/analyses/${encodeURIComponent(result.id)}/report.pdf`;
+      const f = result.file, facts = $("facts");
+      facts.replaceChildren();
+      const rows = [["Format", `${f.format}, ${f.codec}`], ["Sample rate", `${f.sample_rate} Hz, ${f.channels} ch`],
+        ["Duration", `${f.duration_s.toFixed(2)} s`], ["SHA-256", f.sha256]];
+      for (const [k, v] of rows) {
+        const dt = document.createElement("dt"); dt.textContent = k;
+        const dd = document.createElement("dd"); dd.textContent = v;
+        facts.append(dt, dd);
+      }
+      show("facts", true);
+      const ev = $("evidence");
+      ev.replaceChildren();
+      for (const e of result.evidence) {
+        const item = document.createElement("div"); item.className = "ev";
+        const head = document.createElement("div"); head.className = "ev-head";
+        const title = document.createElement("span"); title.textContent = e.title;
+        const tag = document.createElement("span"); tag.className = "ev-tag";
+        tag.textContent = `${e.source} · ${e.direction} (${e.strength})`;
+        head.append(title, tag);
+        const detail = document.createElement("div"); detail.className = "ev-detail"; detail.textContent = e.detail;
+        item.append(head, detail);
+        ev.append(item);
+      }
+      const lim = $("limitations");
+      lim.replaceChildren(...result.limitations.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+      show("result", true);
+      drawTimeline(result);
+    }
+
+    async function analyse(file) {
+      show("empty", false); show("error", false); show("result", false); show("loading", true);
+      const player = $("player");
+      player.src = URL.createObjectURL(file); player.hidden = false;
+      const body = new FormData();
+      body.append("file", file, file.name);
+      try {
+        const res = await fetch("/api/v1/audio/analyze", { method: "POST", body });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        render(data);
+      } catch (err) {
+        $("error").textContent = `Could not analyse the file: ${err.message}`;
+        show("error", true);
+      } finally {
+        show("loading", false);
+      }
+    }
+
+    const input = $("file-input"), zone = $("dropzone");
+    input.addEventListener("change", () => input.files[0] && analyse(input.files[0]));
+    zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault(); zone.classList.remove("drag");
+      if (e.dataTransfer.files[0]) analyse(e.dataTransfer.files[0]);
+    });
+    zone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") input.click(); });
+    fetch("/api/health").then((r) => r.json()).then((h) => {
+      const a = (h.media || {}).audio || {};
+      $("status").querySelector(".text").textContent = a.model_error ? "Audio model unavailable" : a.loaded ? "Audio model ready" : "Model loads on first use";
+    }).catch(() => {});
+  })();
+  </script>
+</body>
+</html>

@@ -13,11 +13,12 @@ import os
 import threading
 from collections.abc import Callable
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from mediaforensics.audio.config import AudioSettings
 from mediaforensics.audio.schemas import AudioAnalysisResult
@@ -28,6 +29,7 @@ if TYPE_CHECKING:
     from mediaforensics.audio.analyzer import AudioAnalyzer
 
 logger = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 def default_factory(settings: AudioSettings) -> AudioAnalyzer:
@@ -117,6 +119,11 @@ def create_router(ctx: ApiContext) -> APIRouter:
             media_type="application/pdf",
             headers={"Content-Disposition": f'attachment; filename="{safe}-audio-report.pdf"'},
         )
+
+    @router.get("/app", include_in_schema=False)
+    def web_page() -> FileResponse:
+        """Small audio page (uses the main app's stylesheet)."""
+        return FileResponse(str(STATIC_DIR / "audio.html"), media_type="text/html")
 
     @router.get("/model")
     def model_info() -> dict[str, Any]:

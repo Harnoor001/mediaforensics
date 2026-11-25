@@ -161,24 +161,29 @@ class SpeechBackbone:
         if not self.layers or min(self.layers) < 0 or max(self.layers) > self.num_layers:
             raise ValueError(f"layers {self.layers} outside 0..{self.num_layers}")
         _truncate(model, max(self.layers))
-        self.net = _PooledNet(model, self.layers).eval().to(self.device)
+        net = _PooledNet(model, self.layers).eval().to(self.device)
+        del model
+        self.net: _PooledNet | None = net
         self._lock = threading.Lock()
         self._ov: Any = None
         self.runtime = "torch"
         if runtime in ("auto", "openvino") and self.device.type == "cpu":
             try:
                 self._ov = _OpenVinoRunner(
-                    self.net,
+                    net,
                     f"{model_id}:{list(self.layers)}:pooled-v1",
                     cache_dir or Path.home() / ".cache" / "mediaforensics" / "openvino",
                     openvino_device,
                     openvino_precision,
                 )
                 self.runtime = f"openvino-{openvino_device.lower()}-{openvino_precision}"
+                # The compiled graph is self-contained; free the PyTorch weights.
+                self.net = None
             except (ImportError, RuntimeError) as exc:
                 if runtime == "openvino":
                     raise
                 logger.info("OpenVINO unavailable (%s); using PyTorch", exc)
+        del net
         logger.info("Loaded %s (runtime=%s, layers=%s)", model_id, self.runtime, self.layers)
 
     @property
@@ -193,6 +198,8 @@ class SpeechBackbone:
                 pad = np.zeros((batch_size - rows, batch.shape[1]), dtype=np.float32)
                 batch = np.concatenate([batch, pad])
             return cast("np.ndarray", self._ov(batch)[:rows])
+        if self.net is None:  # pragma: no cover - only OpenVINO drops the net
+            raise RuntimeError("PyTorch model was released")
         with torch.inference_mode():
             out = self.net(torch.from_numpy(batch).to(self.device))
         return cast("np.ndarray", out.float().cpu().numpy())

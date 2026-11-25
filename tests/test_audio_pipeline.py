@@ -185,6 +185,12 @@ def test_api_rejects_bad_uploads(client: TestClient) -> None:
     assert client.post("/api/v1/audio/analyze", files={"file": ("b.wav", big)}).status_code == 413
 
 
+def test_api_serves_audio_page(client: TestClient) -> None:
+    page = client.get("/api/v1/audio/app")
+    assert page.status_code == 200
+    assert "/api/v1/audio/analyze" in page.text
+
+
 def test_api_model_info_without_weights(client: TestClient) -> None:
     assert client.get("/api/v1/audio/model").json() == {"available": False, "weights": "none"}
 

@@ -51,6 +51,9 @@ from mediaforensics.audio.preprocess import (
 logger = logging.getLogger(__name__)
 
 VIEWS = ("train", "clean", "codec")
+# Windows of several parts are batched together, so short clips of many
+# different lengths still fill the encoder's fixed-size batches.
+PARTS_PER_BATCH = 4
 
 # Share of clips kept per (source, split, subset); 1.0 when not listed. Spoofed
 # clips outnumber bona fide ones up to 9:1 in the ASVspoof mirrors, so they are
@@ -208,41 +211,49 @@ def extract(cfg: ExtractConfig, backbone: Any) -> dict[str, int]:
     todo = [t for t in todo if not t[2].is_file()]
     start = time.monotonic()
     pool = ThreadPoolExecutor(cfg.workers)
+    groups = [todo[i : i + PARTS_PER_BATCH] for i in range(0, len(todo), PARTS_PER_BATCH)]
 
-    def submit(i: int) -> list[Future[ClipJob | None]]:
-        source, raw, _ = todo[i]
-        return [pool.submit(_prepare, row, a, cfg) for row, a in _select(cfg, source, raw)]
+    def submit(gi: int) -> list[list[Future[ClipJob | None]]]:
+        return [
+            [pool.submit(_prepare, row, a, cfg) for row, a in _select(cfg, source, raw)]
+            for source, raw, _ in groups[gi]
+        ]
 
     try:
-        pending = submit(0) if todo else []
-        for i, (source, raw, target) in enumerate(todo):
+        pending = submit(0) if groups else []
+        for gi, group in enumerate(groups):
             current = pending
             out_of_time = time.monotonic() - start > cfg.max_minutes * 60
-            pending = submit(i + 1) if i + 1 < len(todo) and not out_of_time else []
-            jobs = [j for j in (f.result() for f in current) if j is not None and j.windows]
-            windows = [w for j in jobs for w in j.windows]
+            pending = submit(gi + 1) if gi + 1 < len(groups) and not out_of_time else []
+            part_jobs = [
+                [j for j in (f.result() for f in futures) if j is not None and j.windows]
+                for futures in current
+            ]
+            windows = [w for jobs in part_jobs for j in jobs for w in j.windows]
             feats = (
                 backbone.features(windows, batch_size=cfg.batch_size)
                 if windows
                 else np.zeros((0, *backbone.feature_shape), np.float32)
             )
-            for j in jobs:
-                j.meta["source"] = source
-            _save_part(target, jobs, feats)
-            stats["parts"] += 1
-            stats["clips"] += len(jobs)
-            stats["windows"] += len(windows)
+            offset = 0
+            for (source, _raw, target), jobs in zip(group, part_jobs, strict=True):
+                count = sum(len(j.windows) for j in jobs)
+                for j in jobs:
+                    j.meta["source"] = source
+                _save_part(target, jobs, feats[offset : offset + count])
+                offset += count
+                stats["parts"] += 1
+                stats["clips"] += len(jobs)
+                stats["windows"] += count
             elapsed = time.monotonic() - start
             logger.info(
-                "%s %s/%s: %s -> %d clips, %d windows (%d/%d parts, %.1f windows/s)",
-                source,
+                "%s/%s: %d/%d parts (%s), %d windows so far, %.1f windows/s",
                 cfg.split,
                 cfg.view,
-                raw.stem,
-                len(jobs),
-                len(windows),
-                i + 1,
+                stats["parts"],
                 len(todo),
+                group[-1][1].stem,
+                stats["windows"],
                 stats["windows"] / max(elapsed, 1e-6),
             )
             if out_of_time:

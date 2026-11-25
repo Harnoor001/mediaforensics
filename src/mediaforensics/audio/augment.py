@@ -7,6 +7,7 @@ same probabilities for both classes:
 * lossy re-encoding: MP3 (32-192 kbit/s), AAC (48-160 kbit/s) or Opus
   (12-64 kbit/s), as on messaging apps and social video;
 * band limiting by resampling through 8, 11.025, 22.05 or 44.1 kHz;
+* synthetic room reverberation (exponentially decaying noise, RT60 0.2-0.9 s);
 * additive white or pink noise at 15-40 dB SNR;
 * gain changes of -20 to +6 dB with clipping (the encoder standardises each
   window, so gain matters only where it clips).
@@ -109,6 +110,23 @@ def add_noise(samples: np.ndarray, snr_db: float, rng: np.random.Generator) -> n
     return np.asarray(samples + scale * noise.astype(np.float32), dtype=np.float32)
 
 
+def reverb(samples: np.ndarray, rt60: float, wet: float, rng: np.random.Generator) -> np.ndarray:
+    """Convolve with a synthetic room impulse response and mix with the dry signal."""
+    from scipy.signal import fftconvolve
+
+    n = int(rt60 * SAMPLE_RATE)
+    t = np.arange(n) / SAMPLE_RATE
+    rir = rng.standard_normal(n) * np.exp(-6.9 * t / rt60)
+    rir[: int(0.002 * SAMPLE_RATE)] = 0.0  # 2 ms gap after the direct path
+    rir = rir / (np.sqrt(np.sum(rir**2)) + 1e-12)
+    tail = fftconvolve(samples, rir)[: len(samples)].astype(np.float32)
+    mixed = (1 - wet) * samples + wet * tail
+    peak = float(np.abs(mixed).max())
+    if peak > 0.99:
+        mixed = mixed * (0.99 / peak)
+    return np.asarray(mixed, dtype=np.float32)
+
+
 def band_limit(samples: np.ndarray, rate: int) -> np.ndarray:
     return resample(resample(samples, SAMPLE_RATE, rate), rate, SAMPLE_RATE)[: len(samples)]
 
@@ -121,6 +139,10 @@ def random_degrade(samples: np.ndarray, rng: np.random.Generator) -> tuple[np.nd
         rate = int(rng.choice([8_000, 11_025, 22_050, 44_100]))
         x = band_limit(x, rate)
         steps.append(f"sr{rate}")
+    if rng.random() < 0.15:
+        rt60 = float(rng.uniform(0.2, 0.9))
+        x = reverb(x, rt60, float(rng.uniform(0.2, 0.6)), rng)
+        steps.append(f"rev{rt60:.1f}s")
     if rng.random() < 0.25:
         snr = float(rng.uniform(15, 40))
         x = add_noise(x, snr, rng)

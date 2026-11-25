@@ -17,6 +17,9 @@ Source          Content                                      Licence
                 systems (2019-2025), 100 clips each;         bona fide: M-AILABS licence
                 M-AILABS audiobook speech as bona fide       (BSD-style, attribution)
 ``librispeech`` LibriSpeech read speech (bona fide only)     CC BY 4.0
+``peoples``     People's Speech: lectures, meetings, radio   CC BY 2.0-4.0 / CC BY-SA 3.0-4.0
+                and interviews from archive.org (bona fide   (per recording)
+                only)
 ``itw``         In-the-Wild (Müller et al. 2022): real and   Apache-2.0 per the parquet
                 deepfaked speech of 58 public figures        mirror; CC BY-SA 4.0 per the
                 (evaluation only)                            authors' repository
@@ -89,6 +92,17 @@ SOURCES: dict[str, Source] = {
             ("all/test.other/*.parquet", 4),
         ),
     ),
+    "peoples": Source(
+        "peoples",
+        "MLCommons/peoples_speech",
+        "CC BY 2.0-4.0 / CC BY-SA 3.0-4.0 (per recording)",
+        "People's Speech: varied real-world English speech from archive.org (bona fide only)",
+        (
+            ("clean/train-*.parquet", 15),
+            ("validation/*.parquet", 4),
+            ("test/*.parquet", 5),
+        ),
+    ),
     "mlaad": Source(
         "mlaad",
         "mueller91/MLAAD-tiny",
@@ -159,7 +173,7 @@ def assign(
     """
     if source == "itw":
         return Assignment("test", "wild")
-    if source == "librispeech":
+    if source in ("librispeech", "peoples"):
         split = {"train": "train", "validation": "val", "test": "test"}[extra["hf_split"]]
         return Assignment(split, "bonafide")
     if source == "mlaad":
@@ -268,6 +282,12 @@ def _convert(source: str, table: Any, ctx: dict[str, Any], hf_split: str) -> Any
             speaker = group = f"ls-{row['speaker_id']}"
             extra: dict[str, Any] = {"hf_split": hf_split, "chapter": row["chapter_id"]}
             language = "en"
+        elif source == "peoples":
+            clip_id = str(row["id"])
+            label, system = 0, "bonafide"
+            speaker = group = clip_id.split("/", 1)[0]  # the source recording
+            extra = {"hf_split": hf_split}
+            language = "en"
         else:
             notes = json.loads(row.get("notes") or "{}")
             clip_id = str(notes.get("utterance_id") or row["path"])
@@ -316,11 +336,11 @@ def _write_atomic(table: Any, path: Path) -> None:
 
 
 def _hf_split(path: str) -> str:
-    folder = path.rsplit("/", 2)[-2]
-    if folder.startswith("train"):
-        return "train"
-    if folder.startswith("validation"):
-        return "validation"
+    """Split named by the shard's folder (LibriSpeech) or file name (People's Speech)."""
+    folder, name = path.rsplit("/", 2)[-2:]
+    for split in ("train", "validation", "test"):
+        if folder.startswith(split) or name.startswith(split):
+            return split
     return "test"
 
 

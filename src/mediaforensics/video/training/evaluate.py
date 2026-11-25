@@ -1,0 +1,264 @@
+"""Evaluate the video probe on held-out generator families and external sets.
+
+Reports, all with decision bands taken from validation:
+
+* **held-out test**: AIGVDBench clips from families never used in training
+  (Sora, Kling, Wan, HunyuanVideo, Vidu, Luma) against AIGVDBench's real test
+  split;
+* **external**: newer generators (Sora 2, Veo 3) and synthetic portraits (NFI)
+  against the same real test clips;
+* **social**: the held-out test after a social-media style re-encode;
+* **baseline**: the bundled still-image probe averaged over the same frames;
+* **ablation**: each feature-block variant, refitted on the training data;
+* **shortcuts**: how well file properties alone (resolution, fps, duration,
+  bitrate, audio) separate the classes, and the probe's AUC inside
+  resolution buckets.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from mediaforensics.detectors.probe import LinearProbe
+from mediaforensics.training.metrics import binary_metrics
+from mediaforensics.video.aggregate import aggregate_many
+from mediaforensics.video.detector import probe_blocks
+from mediaforensics.video.training.extract import ClipFeatures, load_clip_features
+from mediaforensics.video.training.train import BLOCK_VARIANTS, fit_blocks, training_sets
+
+logger = logging.getLogger(__name__)
+
+
+def video_probs(probe: LinearProbe, clips: ClipFeatures) -> np.ndarray:
+    return np.asarray(probe.predict_proba(aggregate_many(clips.feats, probe_blocks(probe))))
+
+
+def baseline_probs(image_probe: LinearProbe, clips: ClipFeatures) -> np.ndarray:
+    n, t, d = clips.feats.shape
+    logits = image_probe.decision(clips.feats.reshape(n * t, d)).reshape(n, t).mean(axis=1)
+    return np.asarray(image_probe.calibrate(logits))
+
+
+def _auc(y: np.ndarray, p: np.ndarray) -> float | None:
+    from sklearn.metrics import roc_auc_score
+
+    if len(set(y.tolist())) < 2:
+        return None
+    return float(roc_auc_score(y, p))
+
+
+def _round(obj: Any) -> Any:
+    if isinstance(obj, float):
+        return round(obj, 4)
+    if isinstance(obj, dict):
+        return {k: _round(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_round(v) for v in obj]
+    return obj
+
+
+def _metrics(y: np.ndarray, p: np.ndarray, probe: LinearProbe) -> dict[str, Any]:
+    c = probe.config
+    return binary_metrics(y, p, c.threshold, c.band_low, c.band_high)
+
+
+def per_group(
+    clips: ClipFeatures, p: np.ndarray, real_p: np.ndarray, probe: LinearProbe, key: str
+) -> dict[str, Any]:
+    """For each generator (or family): share flagged, AUC against the real clips."""
+    out: dict[str, Any] = {}
+    groups = getattr(clips, key)
+    for g in sorted(set(groups[clips.labels == 1].tolist())):
+        mask = (groups == g) & (clips.labels == 1)
+        pg = p[mask]
+        y = np.r_[np.ones(len(pg)), np.zeros(len(real_p))]
+        out[g] = {
+            "n": int(mask.sum()),
+            "auc_vs_real": _auc(y, np.r_[pg, real_p]),
+            "share_likely_ai": float((pg >= probe.config.band_high).mean()),
+            "share_no_indicators": float((pg <= probe.config.band_low).mean()),
+            "tpr_at_threshold": float((pg >= probe.config.threshold).mean()),
+            "median_score": float(np.median(pg)),
+        }
+    return out
+
+
+def shortcut_table(clips: ClipFeatures) -> dict[str, float | None]:
+    """AUC of single file properties (max of AUC and 1 - AUC: direction-free)."""
+    pixels = clips.widths * clips.heights
+    frames = np.maximum(clips.fps * clips.durations, 1.0)
+    bpp = clips.bit_rates / np.maximum(pixels * np.maximum(clips.fps, 1.0), 1.0)
+    props = {
+        "width": clips.widths,
+        "height": clips.heights,
+        "pixels": pixels,
+        "fps": clips.fps,
+        "duration_s": clips.durations,
+        "frames": frames,
+        "bits_per_pixel": bpp,
+        "file_size": clips.sizes,
+        "has_audio": clips.has_audio.astype(float),
+    }
+    out: dict[str, float | None] = {}
+    for name, values in props.items():
+        auc = _auc(clips.labels, np.asarray(values, dtype=np.float64))
+        out[name] = None if auc is None else max(auc, 1 - auc)
+    return out
+
+
+def resolution_strata(clips: ClipFeatures, p: np.ndarray) -> dict[str, Any]:
+    """Probe AUC within short-side buckets, where resolution cannot be the cue."""
+    short = np.minimum(clips.widths, clips.heights)
+    out: dict[str, Any] = {}
+    for lo, hi in ((0, 400), (400, 600), (600, 800), (800, 5000)):
+        mask = (short >= lo) & (short < hi)
+        y = clips.labels[mask]
+        out[f"{lo}-{hi}px"] = {
+            "n_ai": int(y.sum()),
+            "n_real": int((y == 0).sum()),
+            "auc": _auc(y, p[mask]) if mask.sum() > 10 else None,
+        }
+    return out
+
+
+def evaluate_video(
+    features_dir: Path, weights_dir: Path, image_weights_dir: Path | None, out_dir: Path
+) -> dict[str, Any]:
+    probe = LinearProbe.load(weights_dir)
+    image_probe = None
+    if image_weights_dir is not None and (image_weights_dir / "config.json").is_file():
+        image_probe = LinearProbe.load(image_weights_dir)
+    clean = load_clip_features(features_dir, "clean")
+    test = clean.subset(clean.splits == "test")
+    real_test = test.subset(test.labels == 0)
+    summary: dict[str, Any] = {
+        "probe": {"version": probe.config.version, "blocks": list(probe_blocks(probe))},
+        "bands": {
+            "threshold": probe.config.threshold,
+            "band_low": probe.config.band_low,
+            "band_high": probe.config.band_high,
+        },
+        "validation": probe.config.validation_metrics,
+    }
+    p_test = video_probs(probe, test)
+    p_real = p_test[test.labels == 0]
+    summary["held_out_test"] = _metrics(test.labels, p_test, probe)
+    summary["held_out_by_generator"] = per_group(test, p_test, p_real, probe, "generators")
+    summary["held_out_by_family"] = per_group(test, p_test, p_real, probe, "families")
+    summary["shortcuts_test"] = shortcut_table(test)
+    summary["resolution_strata_test"] = resolution_strata(test, p_test)
+    if image_probe is not None:
+        b_test = baseline_probs(image_probe, test)
+        summary["baseline_held_out_test"] = _metrics(test.labels, b_test, image_probe)
+        summary["baseline_held_out_by_family"] = per_group(
+            test, b_test, b_test[test.labels == 0], image_probe, "families"
+        )
+
+    ext = clean.subset((clean.splits == "external") & (clean.labels == 1))
+    if len(ext):
+        p_ext = video_probs(probe, ext)
+        y = np.r_[np.ones(len(ext)), np.zeros(len(real_test))]
+        summary["external"] = _metrics(y.astype(int), np.r_[p_ext, p_real], probe)
+        summary["external_by_generator"] = per_group(ext, p_ext, p_real, probe, "generators")
+        if image_probe is not None:
+            b_ext = baseline_probs(image_probe, ext)
+            b_real = baseline_probs(image_probe, real_test)
+            summary["baseline_external_by_generator"] = per_group(
+                ext, b_ext, b_real, image_probe, "generators"
+            )
+
+    try:
+        social = load_clip_features(features_dir, "social")
+        s_test = social.subset(social.splits == "test")
+        if len(s_test) and len(set(s_test.labels.tolist())) == 2:
+            p_soc = video_probs(probe, s_test)
+            summary["social_test"] = _metrics(s_test.labels, p_soc, probe)
+            summary["social_by_family"] = per_group(
+                s_test, p_soc, p_soc[s_test.labels == 0], probe, "families"
+            )
+            if image_probe is not None:
+                summary["baseline_social_test"] = _metrics(
+                    s_test.labels, baseline_probs(image_probe, s_test), image_probe
+                )
+    except FileNotFoundError:
+        logger.info("no social view cached; skipping robustness test")
+
+    # Ablation: refit every block variant on the same data; report val and test AUC.
+    train, val = training_sets(features_dir)
+    summary["shortcuts_train"] = shortcut_table(train)
+    ablation: dict[str, Any] = {}
+    for blocks in BLOCK_VARIANTS:
+        fit = fit_blocks(train, val, blocks)
+        z = ((aggregate_many(test.feats, blocks) - fit.mean) / fit.scale) @ fit.coef
+        row: dict[str, Any] = {"val_auc": fit.val_auc, "test_auc": _auc(test.labels, z)}
+        if len(ext):
+            ze = ((aggregate_many(ext.feats, blocks) - fit.mean) / fit.scale) @ fit.coef
+            zr = z[test.labels == 0]
+            row["external_auc"] = _auc(np.r_[np.ones(len(ze)), np.zeros(len(zr))], np.r_[ze, zr])
+        ablation["+".join(blocks)] = row
+    if image_probe is not None:
+        b_val = baseline_probs(image_probe, val)
+        row = {"val_auc": _auc(val.labels, b_val), "test_auc": _auc(test.labels, b_test)}
+        if len(ext):
+            row["external_auc"] = _auc(
+                np.r_[np.ones(len(ext)), np.zeros(len(real_test))], np.r_[b_ext, b_real]
+            )
+        ablation["image probe, frame average (baseline)"] = row
+    summary["ablation"] = ablation
+
+    summary = _round(summary)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "summary.md").write_text(markdown_summary(summary), encoding="utf-8")
+    return summary
+
+
+def _fmt(x: Any, pct: bool = False) -> str:
+    if x is None:
+        return "-"
+    return f"{x:.1%}" if pct else f"{x:.3f}"
+
+
+def markdown_summary(s: dict[str, Any]) -> str:
+    lines = [
+        "| Set | n (AI / real) | ROC-AUC | TPR @ 5% FPR | Likely AI (AI) | FPR (real) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for key, label in (
+        ("validation", "Validation (seen families)"),
+        ("held_out_test", "Held-out families (test)"),
+        ("social_test", "Held-out, social re-encode"),
+        ("external", "External (Sora 2, Veo 3, NFI portraits)"),
+        ("baseline_held_out_test", "Baseline: image probe on held-out"),
+    ):
+        m = s.get(key)
+        if not m:
+            continue
+        lines.append(
+            f"| {label} | {m['n_ai']} / {m['n_real']} | {_fmt(m['roc_auc'])} | "
+            f"{_fmt(m['tpr_at_fpr_5pct'], True)} | {_fmt(m['tpr'], True)} | "
+            f"{_fmt(m['fpr'], True)} |"
+        )
+    lines += [
+        "",
+        "| Generator (held-out / external) | n | AUC vs real | Likely AI | No indicators |",
+        "|---|---|---|---|---|",
+    ]
+    for key in ("held_out_by_generator", "external_by_generator"):
+        for g, m in (s.get(key) or {}).items():
+            lines.append(
+                f"| {g} | {m['n']} | {_fmt(m['auc_vs_real'])} | "
+                f"{_fmt(m['share_likely_ai'], True)} | {_fmt(m['share_no_indicators'], True)} |"
+            )
+    lines += ["", "| Features | Val AUC | Held-out AUC | External AUC |", "|---|---|---|---|"]
+    for name, row in (s.get("ablation") or {}).items():
+        lines.append(
+            f"| {name} | {_fmt(row.get('val_auc'))} | {_fmt(row.get('test_auc'))} | "
+            f"{_fmt(row.get('external_auc'))} |"
+        )
+    return "\n".join(lines) + "\n"

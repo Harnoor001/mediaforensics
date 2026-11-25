@@ -21,12 +21,12 @@
           "real_flagged": 0.012345679012345678,
           "real_likely": 0.003367003367003367,
           "verdicts": {
-            "content_only_ai_likely": 0.25813692480359146,
+            "content_only_ai_likely": 0.22783389450056116,
             "combined_ai_likely": 0.9865319865319865,
-            "content_only_real_likely": 0.03479236812570146,
-            "combined_real_likely": 0.038159371492704826,
-            "combined_real_inconclusive": 0.12906846240179573,
-            "combined_real_no_indicators": 0.8327721661054994
+            "content_only_real_likely": 0.024691358024691357,
+            "combined_real_likely": 0.028058361391694726,
+            "combined_real_inconclusive": 0.13131313131313133,
+            "combined_real_no_indicators": 0.8406285072951739
           }
         },
         "screenshot": {
@@ -65,12 +65,12 @@
           "real_flagged": 0.014778325123152709,
           "real_likely": 0.0049261083743842365,
           "verdicts": {
-            "content_only_ai_likely": 0.3251231527093596,
+            "content_only_ai_likely": 0.30049261083743845,
             "combined_ai_likely": 0.9950738916256158,
-            "content_only_real_likely": 0.054187192118226604,
-            "combined_real_likely": 0.059113300492610835,
-            "combined_real_inconclusive": 0.15763546798029557,
-            "combined_real_no_indicators": 0.7832512315270936
+            "content_only_real_likely": 0.034482758620689655,
+            "combined_real_likely": 0.03940886699507389,
+            "combined_real_inconclusive": 0.1477832512315271,
+            "combined_real_no_indicators": 0.812807881773399
           }
         },
         "screenshot": {
@@ -109,12 +109,12 @@
           "real_flagged": 0.007352941176470588,
           "real_likely": 0.0,
           "verdicts": {
-            "content_only_ai_likely": 0.9145569620253164,
-            "combined_ai_likely": 0.930379746835443,
-            "content_only_real_likely": 0.007352941176470588,
-            "combined_real_likely": 0.007352941176470588,
-            "combined_real_inconclusive": 0.09926470588235294,
-            "combined_real_no_indicators": 0.8933823529411765
+            "content_only_ai_likely": 0.8924050632911392,
+            "combined_ai_likely": 0.9145569620253164,
+            "content_only_real_likely": 0.003676470588235294,
+            "combined_real_likely": 0.003676470588235294,
+            "combined_real_inconclusive": 0.06985294117647059,
+            "combined_real_no_indicators": 0.9264705882352942
           }
         },
         "screenshot": {
@@ -153,12 +153,12 @@
           "real_flagged": 0.0075,
           "real_likely": 0.0,
           "verdicts": {
-            "content_only_ai_likely": 0.7175,
-            "combined_ai_likely": 0.7275,
-            "content_only_real_likely": 0.0175,
-            "combined_real_likely": 0.0175,
-            "combined_real_inconclusive": 0.0825,
-            "combined_real_no_indicators": 0.9
+            "content_only_ai_likely": 0.7425,
+            "combined_ai_likely": 0.7525,
+            "content_only_real_likely": 0.0125,
+            "combined_real_likely": 0.0125,
+            "combined_real_inconclusive": 0.0775,
+            "combined_real_no_indicators": 0.91
           }
         },
         "screenshot": {

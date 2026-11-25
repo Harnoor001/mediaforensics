@@ -226,10 +226,10 @@ verdict, without any help from file metadata:
 
 | Evaluation set | 'Likely AI', content detector only | 'Likely AI', both detectors | Real photos wrongly 'likely AI' (content only / both) | Real photos 'inconclusive' |
 |---|---|---|---|---|
-| Gemini edits of real photos (held-out pairs) | 25.8% | 98.7% | 3.5% / 3.8% | 12.9% |
-| edits of people only | 32.5% | 99.5% | 5.4% / 5.9% | 15.8% |
-| OpenFake validation: LAION/Pexels photos vs fully generated images | 91.5% | 93.0% | 0.7% / 0.7% | 9.9% |
-| Outside: ImageNet/DOCCI photos vs 20 newer generators | 71.8% | 72.8% | 1.8% / 1.8% | 8.2% |
+| Gemini edits of real photos (held-out pairs) | 22.8% | 98.7% | 2.5% / 2.8% | 13.1% |
+| edits of people only | 30.0% | 99.5% | 3.4% / 3.9% | 14.8% |
+| OpenFake validation: LAION/Pexels photos vs fully generated images | 89.2% | 91.5% | 0.4% / 0.4% | 7.0% |
+| Outside: ImageNet/DOCCI photos vs 20 newer generators | 74.2% | 75.2% | 1.2% / 1.2% | 7.8% |
 
 For the edit rows, the real photos are the unedited originals of the same pictures.
 

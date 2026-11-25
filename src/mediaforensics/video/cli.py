@@ -191,8 +191,14 @@ def _backbone(runtime: str) -> object:
 
 @app.command()
 def extract(
-    view: Annotated[str, typer.Option(help="clean, train or social.")] = "clean",
+    view: Annotated[str, typer.Option(help="clean, train, social or matched.")] = "clean",
     splits: Annotated[str, typer.Option(help="Comma-separated splits.")] = "val,test,external",
+    clips: Annotated[
+        str, typer.Option(help="main (AIGVDBench + external) or faces (face sets, own folder).")
+    ] = "main",
+    real_only: Annotated[
+        bool, typer.Option(help="Only real clips (for the matched view).")
+    ] = False,
     minutes: Annotated[float, typer.Option(help="Time budget per locked chunk.")] = 40.0,
     until_done: Annotated[bool, typer.Option(help="Repeat chunks until nothing is left.")] = False,
     runtime: str = "auto",
@@ -204,13 +210,17 @@ def extract(
 
     _setup_logging()
     root = _video_root()
-    manifests = [
-        p for p in (root / "manifest.jsonl", root / "manifest_external.jsonl") if p.is_file()
-    ]
+    if clips == "faces":
+        manifests, out_dir = [root / "manifest_faces.jsonl"], root / "features_facesets"
+    else:
+        names = ("manifest.jsonl", "manifest_external.jsonl")
+        manifests = [root / n for n in names if (root / n).is_file()]
+        out_dir = root / "features"
     cfg = ExtractConfig(
         manifests=manifests,
         raw_dir=root / "raw",
-        out_dir=root / "features",
+        out_dir=out_dir,
+        labels=(0,) if real_only else (0, 1),
         view=view,  # type: ignore[arg-type]
         splits=tuple(s.strip() for s in splits.split(",")),
         max_minutes=minutes,

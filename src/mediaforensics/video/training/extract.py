@@ -5,7 +5,14 @@ Three views of each clip can be cached:
 * ``clean``: the inference pipeline unchanged (validation and test);
 * ``train``: the image detector's augmentation, one random draw per clip;
 * ``social``: the clip re-encoded like a social-media upload (480p H.264,
-  CRF 30, no metadata), then the inference pipeline (robustness test).
+  CRF 30, no metadata), then the inference pipeline (robustness test);
+* ``matched``: the clip re-encoded at a generator-like resolution (320-720 px
+  short side), for checking that low resolution alone does not look "AI".
+
+The ``train`` view first re-encodes the clip at a random 240-720 px short side
+and CRF 18-32 (p=0.8, both classes; see
+:func:`mediaforensics.video.transforms.random_video_augment`), then applies the
+image augmentation per frame.
 
 Output is append-only: each run writes new ``.npz`` parts for clips not yet
 cached, so a run can stop at any time (for example when its time budget in
@@ -30,12 +37,16 @@ from mediaforensics.video.data.fetch import ClipRecord, read_manifest
 from mediaforensics.video.data.sources import stable_unit
 from mediaforensics.video.frames import N_MODEL_FRAMES, augmented_crops, model_crops, to_batch
 from mediaforensics.video.ingest import VideoLimits, decode_frames, load_video, sample_times
-from mediaforensics.video.transforms import social_reencode
+from mediaforensics.video.transforms import (
+    matched_reencode,
+    random_video_augment,
+    social_reencode,
+)
 
 logger = logging.getLogger(__name__)
 
-View = Literal["clean", "train", "social"]
-VIEWS: tuple[View, ...] = ("clean", "train", "social")
+View = Literal["clean", "train", "social", "matched"]
+VIEWS: tuple[View, ...] = ("clean", "train", "social", "matched")
 TRAINING_LIMITS = VideoLimits(max_bytes=400 * 1024 * 1024, max_duration_s=1200.0)
 
 
@@ -54,6 +65,7 @@ class ExtractConfig:
     seed: int = 0
     max_minutes: float = 40.0
     limit: int | None = None
+    labels: tuple[int, ...] = (0, 1)
 
 
 @dataclass
@@ -83,18 +95,19 @@ def prepare(rec: ClipRecord, cfg: ExtractConfig) -> Prepared | None:
     """Decode one clip and build its crops for the configured view (thread-safe)."""
     try:
         data = (cfg.raw_dir / rec.path).read_bytes()
+        seed = int(stable_unit(f"{cfg.seed}:{rec.clip_id}") * 2**31)
         if cfg.view == "social":
             data = social_reencode(data)
+        elif cfg.view == "matched":
+            data = matched_reencode(data, rec.clip_id)
+        elif cfg.view == "train":
+            data = random_video_augment(data, np.random.default_rng(seed + 1))
         loaded = load_video(data, rec.path, TRAINING_LIMITS)
         probe = loaded.probe
         times = sample_times(probe.duration_s, cfg.n_frames)
         frames = decode_frames(loaded, times, max_side=cfg.max_side, limits=TRAINING_LIMITS)
         images = [f.image for f in frames]
-        if cfg.view == "train":
-            seed = int(stable_unit(f"{cfg.seed}:{rec.clip_id}") * 2**31)
-            crops = augmented_crops(images, seed)
-        else:
-            crops = model_crops(images)
+        crops = augmented_crops(images, seed) if cfg.view == "train" else model_crops(images)
     except Exception as exc:
         logger.warning("skipping %s: %s", rec.clip_id, exc)
         return None
@@ -115,7 +128,11 @@ def _records(cfg: ExtractConfig) -> list[ClipRecord]:
     recs: list[ClipRecord] = []
     for manifest in cfg.manifests:
         recs.extend(read_manifest(manifest))
-    recs = [r for r in recs if r.split in cfg.splits and (cfg.raw_dir / r.path).is_file()]
+    recs = [
+        r
+        for r in recs
+        if r.split in cfg.splits and r.label in cfg.labels and (cfg.raw_dir / r.path).is_file()
+    ]
     recs.sort(key=lambda r: stable_unit(f"order:{r.clip_id}"))
     return recs
 

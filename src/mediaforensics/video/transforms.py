@@ -8,6 +8,7 @@ rate factor around 30, and drop all metadata.
 from __future__ import annotations
 
 import io
+from fractions import Fraction
 from typing import Any
 
 import av
@@ -27,8 +28,14 @@ def reencode(
     fps: float | None = None,
     max_seconds: float = 30.0,
     codec: str = "libx264",
+    short_side: int | None = None,
 ) -> bytes:
-    """Re-encode the first video stream as H.264 MP4 without audio or metadata."""
+    """Re-encode the first video stream as H.264 MP4 without audio or metadata.
+
+    The frame is capped at ``max_side`` on its long side, or, when
+    ``short_side`` is given, at that many pixels on its short side. Frames are
+    never upscaled.
+    """
     fmt = sniff_container(data[:64])
     if fmt is None:
         raise ValueError("unsupported container")
@@ -40,27 +47,33 @@ def reencode(
         out = av.open(out_buf, "w", format="mp4")
         dst: Any = None
         start: float | None = None
-        for frame in src.decode(stream):
+        for index, frame in enumerate(src.decode(stream)):
             t = float(frame.time or 0.0)
             if start is None:
                 start = t
             if t - start > max_seconds:
                 break
-            img = frame.to_image()
             rotation = round(float(frame.rotation or 0))
-            if rotation:
-                img = img.rotate(rotation, expand=True)
-            w, h = img.size
-            scale = min(1.0, max_side / max(w, h))
+            w, h = (frame.height, frame.width) if rotation % 180 else (frame.width, frame.height)
+            if short_side is not None:
+                scale = min(1.0, short_side / min(w, h))
+            else:
+                scale = min(1.0, max_side / max(w, h))
             size = (_even(w * scale), _even(h * scale))
             if dst is None:
                 dst = out.add_stream(codec, rate=round(rate))
                 dst.width, dst.height = size
                 dst.pix_fmt = "yuv420p"
                 dst.options = {"crf": str(crf), "preset": "veryfast"}
-            if img.size != size:
-                img = img.resize(size)
-            vf = av.VideoFrame.from_ndarray(np.asarray(img.convert("RGB")), format="rgb24")
+            if rotation:  # rare: go through PIL to apply the display rotation
+                img = frame.to_image().rotate(rotation, expand=True).resize(size)
+                vf = av.VideoFrame.from_ndarray(np.asarray(img.convert("RGB")), format="rgb24")
+            else:  # resize in swscale, much faster than PIL for 1080p input
+                vf = frame.reformat(
+                    width=size[0], height=size[1], format="yuv420p", interpolation="AREA"
+                )
+            vf.pts = index
+            vf.time_base = Fraction(1, round(rate))
             for packet in dst.encode(vf):
                 out.mux(packet)
         if dst is not None:
@@ -72,6 +85,38 @@ def reencode(
 
 def social_reencode(data: bytes) -> bytes:
     return reencode(data, max_side=854, crf=30)
+
+
+# Short sides typical of generator output (AIGVDBench: 192-768 px).
+MATCHED_SHORT_SIDES = (320, 384, 480, 512, 576, 720)
+
+
+def matched_reencode(data: bytes, key: str) -> bytes:
+    """Re-encode at a generator-like resolution chosen from ``key`` (deterministic).
+
+    Used on real test clips: every real clip in AIGVDBench is 1080p, so this
+    checks whether the detector treats "low resolution" as "AI".
+    """
+    import hashlib
+
+    digest = hashlib.sha1(key.encode("utf-8"), usedforsecurity=False).digest()
+    short = MATCHED_SHORT_SIDES[digest[0] % len(MATCHED_SHORT_SIDES)]
+    return reencode(data, crf=23, short_side=short, max_seconds=8.0)
+
+
+def random_video_augment(data: bytes, rng: np.random.Generator, p: float = 0.8) -> bytes:
+    """Training augmentation applied to both classes before frames are sampled.
+
+    With probability ``p`` the clip is re-encoded with H.264 at a random short
+    side of 240-720 px (never upscaled) and CRF 18-32. Real AIGVDBench clips
+    are all 1080p while generated clips are mostly 320-720p, so without this
+    a detector could learn resolution and bitrate instead of content.
+    """
+    if rng.random() >= p:
+        return data
+    short = int(rng.integers(240, 721))
+    crf = int(rng.integers(18, 33))
+    return reencode(data, crf=crf, short_side=short, max_seconds=8.0)
 
 
 def synthetic_clip(

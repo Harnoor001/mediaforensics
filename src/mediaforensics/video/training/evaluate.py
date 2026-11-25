@@ -155,6 +155,69 @@ def leave_one_family_out(
     return out
 
 
+def _rates(p: np.ndarray, probe: LinearProbe) -> dict[str, Any]:
+    c = probe.config
+    return {
+        "n": len(p),
+        "share_above_threshold": float((p >= c.threshold).mean()) if len(p) else None,
+        "share_likely_ai": float((p >= c.band_high).mean()) if len(p) else None,
+        "share_no_indicators": float((p <= c.band_low).mean()) if len(p) else None,
+        "median": float(np.median(p)) if len(p) else None,
+    }
+
+
+def resolution_controls(
+    features_dir: Path,
+    probe: LinearProbe,
+    image_probe: LinearProbe | None,
+    p_test: np.ndarray,
+    test: ClipFeatures,
+) -> dict[str, Any]:
+    """Checks that low resolution alone does not look "AI" to the probe.
+
+    * ``matched``: the same real test clips re-encoded at generator-like
+      resolutions (320-720 px short side). Their false-positive rate should
+      stay close to the 1080p originals'.
+    * ``facesets``: real CelebV-HQ clips (512 px face crops, a different
+      source) and TalkingHeadBench talking-head fakes, through the video probe.
+    """
+    out: dict[str, Any] = {}
+    real_clean = p_test[test.labels == 0]
+    out["real_test_clean_1080p"] = _rates(real_clean, probe)
+    try:
+        matched = load_clip_features(features_dir, "matched")
+    except FileNotFoundError:
+        matched = None
+    if matched is not None:
+        m = matched.subset((matched.splits == "test") & (matched.labels == 0))
+        p_m = video_probs(probe, m)
+        row = _rates(p_m, probe)
+        ai = p_test[test.labels == 1]
+        row["auc_held_out_ai_vs_matched_real"] = _auc(
+            np.r_[np.ones(len(ai)), np.zeros(len(p_m))], np.r_[ai, p_m]
+        )
+        short = np.minimum(m.widths, m.heights)
+        row["by_short_side"] = {
+            str(int(s)): _rates(p_m[short == s], probe) for s in sorted(set(short.tolist()))
+        }
+        if image_probe is not None:
+            row["baseline"] = _rates(baseline_probs(image_probe, m), image_probe)
+        out["real_test_matched_resolution"] = row
+    facesets = features_dir.parent / "features_facesets"
+    try:
+        faces = load_clip_features(facesets, "clean")
+    except FileNotFoundError:
+        faces = None
+    if faces is not None:
+        p_f = video_probs(probe, faces)
+        real = (faces.labels == 0) & (faces.splits == "test")
+        fake = (faces.labels == 1) & (faces.splits == "test")
+        out["celebv_real_test"] = _rates(p_f[real], probe)
+        out["talkinghead_fakes_test"] = _rates(p_f[fake], probe)
+        out["talkinghead_auc"] = _auc(faces.labels[real | fake], p_f[real | fake])
+    return out
+
+
 def evaluate_video(
     features_dir: Path, weights_dir: Path, image_weights_dir: Path | None, out_dir: Path
 ) -> dict[str, Any]:
@@ -200,6 +263,8 @@ def evaluate_video(
             summary["baseline_external_by_generator"] = per_group(
                 ext, b_ext, b_real, image_probe, "generators"
             )
+
+    summary.update(resolution_controls(features_dir, probe, image_probe, p_test, test))
 
     try:
         social = load_clip_features(features_dir, "social")

@@ -576,3 +576,16 @@ def test_c2pa_is_read_from_mp4() -> None:
     gen = [e for e in found.evidence if e.code == "c2pa.ai_generated"]
     assert gen and gen[0].strength == "strong"
     assert fuse_video(score(0.1), found.evidence).verdict is Verdict.AI_GENERATED
+
+
+def test_debiasing_reencodes() -> None:
+    from mediaforensics.video.transforms import matched_reencode, random_video_augment
+
+    data = synthetic_clip(seconds=1.0, fps=10, size=(640, 360))
+    out = random_video_augment(data, np.random.default_rng(0), p=1.0)
+    probe = load_video(out, "a.mp4").probe
+    assert 240 <= min(probe.width, probe.height) <= 360
+    assert probe.duration_s == pytest.approx(1.0, abs=0.15)
+    assert random_video_augment(data, np.random.default_rng(0), p=0.0) is data
+    matched = load_video(matched_reencode(data, "clip-1"), "m.mp4").probe
+    assert min(matched.width, matched.height) <= 360

@@ -591,3 +591,60 @@ def test_debiasing_reencodes() -> None:
     assert random_video_augment(data, np.random.default_rng(0), p=0.0) is data
     matched = load_video(matched_reencode(data, "clip-1"), "m.mp4").probe
     assert min(matched.width, matched.height) <= 360
+
+
+def _write_part(
+    root: Path, view: str, split: str, n: int, ai_family: str, rng: np.random.Generator
+) -> None:
+    labels = np.tile([0, 1], n // 2)
+    feats = rng.standard_normal((n, 16, D)).astype(np.float32)
+    feats[labels == 1] += 0.8
+    fam = np.where(labels == 1, ai_family, "real")
+    part = root / view / "parts"
+    part.mkdir(parents=True, exist_ok=True)
+    index = len(list(part.glob("*.npz")))
+    np.savez(
+        part / f"part-{index:04d}.npz",
+        feats=feats.astype(np.float16),
+        times=np.zeros((n, 16), np.float32),
+        clip_id=np.array([f"{view}-{split}-{ai_family}-{i}" for i in range(n)]),
+        label=labels.astype(np.int8),
+        generator=fam,
+        family=fam,
+        split=np.full(n, split),
+        source=np.full(n, "s"),
+        codec=np.full(n, "h264"),
+        width=np.where(labels == 1, 720, 1920),
+        height=np.where(labels == 1, 480, 1080),
+        bit_rate=np.full(n, 10**6),
+        size=np.full(n, 10**6),
+        fps=np.full(n, 24.0, np.float32),
+        duration=np.full(n, 4.0, np.float32),
+        has_audio=np.zeros(n, bool),
+    )
+
+
+def test_evaluate_video_end_to_end(tmp_path: Path) -> None:
+    from mediaforensics.video.training.evaluate import evaluate_video
+    from mediaforensics.video.training.train import train_video_probe
+
+    rng = np.random.default_rng(3)
+    root = tmp_path / "features"
+    for fam in ("LTX", "Pika", "SVD"):
+        _write_part(root, "train", "train", 60, fam, rng)
+        _write_part(root, "clean", "val", 30, fam, rng)
+    _write_part(root, "clean", "test", 60, "Sora", rng)
+    _write_part(root, "clean", "external", 20, "Veo", rng)
+    _write_part(root, "matched", "test", 20, "Sora", rng)
+    weights = tmp_path / "w"
+    train_video_probe(root, weights)
+    image_dir = tmp_path / "img"
+    stub_probe(D).save(image_dir)
+    out = tmp_path / "eval"
+    summary = evaluate_video(root, weights, image_dir, out)
+    assert summary["held_out_test"]["roc_auc"] > 0.8
+    assert set(summary["leave_one_family_out"]) >= {"LTX", "Pika", "SVD", "_mean"}
+    assert "real_test_matched_resolution" in summary
+    assert summary["shortcuts_test"]["width"] == 1.0  # the synthetic data is fully confounded
+    assert (out / "summary.md").is_file() and (out / "scores.csv").is_file()
+    assert (out / "roc.png").is_file() and (out / "generators.png").is_file()

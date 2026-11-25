@@ -312,7 +312,97 @@ def evaluate_video(
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     (out_dir / "summary.md").write_text(markdown_summary(summary), encoding="utf-8")
+    scored = [test] + ([ext] if len(ext) else [])
+    p_all = np.concatenate([video_probs(probe, c) for c in scored])
+    b_all = (
+        np.concatenate([baseline_probs(image_probe, c) for c in scored])
+        if image_probe is not None
+        else np.full(len(p_all), np.nan)
+    )
+    write_scores(out_dir / "scores.csv", scored, p_all, b_all)
+    try:
+        plot_figures(out_dir, scored, p_all, b_all, probe, image_probe)
+    except ImportError:
+        logger.info("matplotlib not installed; skipping figures")
     return summary
+
+
+def write_scores(path: Path, sets: list[ClipFeatures], p: np.ndarray, b: np.ndarray) -> None:
+    """Per-clip scores, so every number in the report can be recomputed."""
+    rows = ["clip_id,split,label,family,generator,width,height,fps,duration_s,video_p,image_p"]
+    i = 0
+    for c in sets:
+        for j in range(len(c)):
+            rows.append(
+                f"{c.clip_ids[j]},{c.splits[j]},{c.labels[j]},{c.families[j]},"
+                f'"{c.generators[j]}",{c.widths[j]},{c.heights[j]},{c.fps[j]:.3f},'
+                f"{c.durations[j]:.3f},{p[i]:.5f},{b[i]:.5f}"
+            )
+            i += 1
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+def plot_figures(
+    out_dir: Path,
+    sets: list[ClipFeatures],
+    p: np.ndarray,
+    b: np.ndarray,
+    probe: LinearProbe,
+    image_probe: LinearProbe | None,
+) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import roc_curve
+
+    labels = np.concatenate([c.labels for c in sets])
+    splits = np.concatenate([c.splits for c in sets])
+    gens = np.concatenate([c.generators for c in sets])
+    real = (labels == 0) & (splits == "test")
+    fig, ax = plt.subplots(figsize=(5.2, 4.6))
+    curves = (
+        ("Held-out families", splits == "test", "-"),
+        ("External (Sora 2, Veo 3, NFI)", real | (splits == "external"), "--"),
+    )
+    for name, mask, style in curves:
+        y = labels[mask]
+        if len(set(y.tolist())) < 2:
+            continue
+        for scores, label, color in (
+            (p, "video probe", "#c9532c"),
+            (b, "image probe avg", "#898781"),
+        ):
+            if np.isnan(scores).all():
+                continue
+            fpr, tpr, _ = roc_curve(y, scores[mask])
+            ax.plot(fpr, tpr, style, color=color, label=f"{name}: {label}")
+    ax.plot([0, 1], [0, 1], ":", color="#cccccc")
+    ax.set_xlabel("False-positive rate (real clips)")
+    ax.set_ylabel("True-positive rate (AI clips)")
+    ax.legend(fontsize=7, loc="lower right")
+    ax.set_title("Video detector ROC")
+    fig.tight_layout()
+    fig.savefig(out_dir / "roc.png", dpi=140)
+    plt.close(fig)
+
+    ai_gens = sorted(set(gens[labels == 1].tolist()))
+    high = probe.config.band_high
+    rate_v = [float((p[(gens == g) & (labels == 1)] >= high).mean()) for g in ai_gens]
+    fig, ax = plt.subplots(figsize=(6.4, 0.32 * len(ai_gens) + 1.2))
+    yy = np.arange(len(ai_gens))
+    ax.barh(yy + 0.2, rate_v, height=0.4, color="#c9532c", label="video probe")
+    if image_probe is not None:
+        hb = image_probe.config.band_high
+        rate_b = [float((b[(gens == g) & (labels == 1)] >= hb).mean()) for g in ai_gens]
+        ax.barh(yy - 0.2, rate_b, height=0.4, color="#898781", label="image probe, frame average")
+    ax.set_yticks(yy, ai_gens, fontsize=8)
+    ax.set_xlim(0, 1)
+    ax.set_xlabel('Share of clips rated "likely AI" (validation bands)')
+    ax.legend(fontsize=7, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(out_dir / "generators.png", dpi=140)
+    plt.close(fig)
 
 
 def _fmt(x: Any, pct: bool = False) -> str:

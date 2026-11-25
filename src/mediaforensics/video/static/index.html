@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediaForensics · Video</title>
+  <meta name="description" content="Detect AI-generated video and face manipulation, with explainable evidence.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .v-poster { width: 100%; border-radius: 10px; display: block; background: var(--surface-2); }
+    .v-timeline { width: 100%; height: 170px; display: block; }
+    .v-timeline .band-ai { fill: var(--ai); opacity: 0.10; }
+    .v-timeline .band-real { fill: var(--real); opacity: 0.10; }
+    .v-timeline .grid { stroke: var(--rule); stroke-width: 1; }
+    .v-timeline .axis { fill: var(--muted); font-size: 11px; }
+    .v-timeline .video { fill: none; stroke: var(--likely); stroke-width: 2.5; }
+    .v-timeline .image { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .v-timeline .dot { fill: var(--likely); }
+    .v-strip { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .v-strip figure { margin: 0; }
+    .v-strip img { width: 100%; border-radius: 8px; display: block; }
+    .v-strip figcaption, .v-faces figcaption { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+    .v-faces { display: flex; flex-wrap: wrap; gap: 12px; }
+    .v-faces figure { margin: 0; width: 112px; }
+    .v-faces img { width: 112px; height: 112px; object-fit: cover; border-radius: 8px; display: block; }
+    .v-legend { font-size: 12px; color: var(--ink-2); margin: 6px 0 0; }
+    .v-scores { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin: 12px 0 0; }
+    .v-scores dt { color: var(--ink-2); }
+    .v-scores dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .v-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="14" cy="14" r="7"/><path d="M19 19l6 6"/></svg>
+      <div>
+        <h1>MediaForensics</h1>
+        <p class="tagline">Video: AI-generated clips and face manipulation · <a href="/">images</a></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+      <section class="card" aria-labelledby="upload-title">
+        <h2 id="upload-title" class="card-title">Video</h2>
+        <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+          <input id="file-input" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-msvideo,.mp4,.mov,.webm,.mkv,.avi" hidden>
+          <span class="drop-title">Drop a video here or <u>browse</u></span>
+          <span class="drop-hint">MP4, MOV, WebM, MKV or AVI · up to <span id="max-mb">200</span> MB and <span id="max-s">180</span> s</span>
+        </label>
+        <div id="busy" class="note v-hidden" role="status">Analysing… decoding frames and running the detectors.</div>
+        <div id="error" class="alert v-hidden" role="alert"></div>
+        <img id="poster" class="v-poster v-hidden" alt="Middle frame of the video">
+        <dl id="facts" class="facts"></dl>
+      </section>
+
+      <section class="card" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="card-title">Result</h2>
+        <p id="empty" class="empty">Upload a video to see the verdict, a per-frame timeline, the most suspicious frames, faces and the evidence.</p>
+        <div id="result" class="v-hidden">
+          <div id="verdict" class="verdict">
+            <div id="verdict-label" class="verdict-label"></div>
+            <div id="verdict-score" class="verdict-score"></div>
+          </div>
+          <p id="summary" class="summary"></p>
+          <dl id="scores" class="v-scores"></dl>
+
+          <div id="model-blocks">
+          <h3 class="section-title">Timeline</h3>
+          <svg id="timeline" class="v-timeline" viewBox="0 0 640 170" preserveAspectRatio="none" role="img" aria-label="Per-frame scores over time"></svg>
+          <p class="v-legend">Solid: video detector per frame (log-odds average to the clip score). Dashed: still-image detector, for comparison. Shaded: likely-AI (top) and no-indication (bottom) bands.</p>
+
+          <h3 class="section-title">Most suspicious frames</h3>
+          <div id="frames" class="v-strip"></div>
+          </div>
+
+          <div id="faces-block" class="v-hidden">
+            <h3 class="section-title">Faces</h3>
+            <div id="faces" class="v-faces"></div>
+          </div>
+
+          <h3 class="section-title">Evidence</h3>
+          <ul id="evidence" class="evidence"></ul>
+          <div class="actions"><a id="pdf" class="btn" href="#">Download PDF report</a></div>
+        </div>
+      </section>
+  </main>
+
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const pct = (p) => `${(100 * p).toFixed(p < 0.1 || p > 0.9 ? 1 : 0)}%`;
+    const safeImg = (el, uri) => { if (typeof uri === "string" && uri.startsWith("data:image/")) { el.src = uri; return true; } return false; };
+    const VERDICT_VAR = { ai_generated: "--ai", ai_edited: "--edited", likely_ai_generated: "--likely",
+      likely_ai_edited: "--edited", inconclusive: "--mid", no_ai_indicators: "--real" };
+
+    fetch("/api/health").then((r) => r.json()).then((h) => {
+      const v = (h.media || {}).video || {};
+      if (v.max_upload_mb) $("max-mb").textContent = v.max_upload_mb;
+      if (v.max_duration_s) $("max-s").textContent = Math.round(v.max_duration_s);
+    }).catch(() => {});
+
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+    function drawTimeline(r) {
+      const svg = $("timeline"); svg.replaceChildren();
+      const NS = "http://www.w3.org/2000/svg", W = 640, H = 170, L = 34, R = 8, T = 8, B = 22;
+      const add = (name, attrs, text) => { const n = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; svg.appendChild(n); return n; };
+      const dur = Math.max(r.file.duration_s || 0, 1e-3);
+      const x = (t) => L + (W - L - R) * t / dur, y = (p) => T + (H - T - B) * (1 - p);
+      if (r.model) {
+        add("rect", { class: "band-ai", x: L, y: y(1), width: W - L - R, height: y(r.model.band_high) - y(1) });
+        add("rect", { class: "band-real", x: L, y: y(r.model.band_low), width: W - L - R, height: y(0) - y(r.model.band_low) });
+      }
+      for (const p of [0, 0.5, 1]) { add("line", { class: "grid", x1: L, x2: W - R, y1: y(p), y2: y(p) }); add("text", { class: "axis", x: 2, y: y(p) + 4 }, `${p * 100}%`); }
+      for (let i = 0; i <= 4; i++) { const t = dur * i / 4; add("text", { class: "axis", x: x(t) - 8, y: H - 6 }, `${t.toFixed(t < 10 ? 1 : 0)}s`); }
+      const pts = r.timeline.map((p) => `${x(p.time_s).toFixed(1)},${y(p.probability_ai).toFixed(1)}`).join(" ");
+      const img = r.timeline.filter((p) => p.image_probability_ai !== null).map((p) => `${x(p.time_s).toFixed(1)},${y(p.image_probability_ai).toFixed(1)}`).join(" ");
+      if (img) add("polyline", { class: "image", points: img });
+      if (pts) add("polyline", { class: "video", points: pts });
+      for (const p of r.timeline) add("circle", { class: "dot", cx: x(p.time_s), cy: y(p.probability_ai), r: 2.5 });
+    }
+
+    function show(r) {
+      $("empty").classList.add("v-hidden"); $("result").classList.remove("v-hidden");
+      $("verdict").style.background = `var(${VERDICT_VAR[r.verdict] || "--mid"})`;
+      $("verdict-label").textContent = r.verdict_label;
+      $("verdict-score").textContent = `Score ${pct(r.score)}`;
+      $("summary").textContent = r.summary;
+      const scores = $("scores"); scores.replaceChildren();
+      const row = (k, v) => { scores.append(el("dt", "", k), el("dd", "", v)); };
+      if (r.model) row("Video detector", `${pct(r.model.probability_ai)} (likely AI ≥ ${pct(r.model.band_high)})`);
+      if (r.face_model) row("Face detector", `${pct(r.face_model.probability_ai)} (likely manipulated ≥ ${pct(r.face_model.band_high)})`);
+      if (r.frame_baseline) row("Still-image detector", `${pct(r.frame_baseline.probability_ai)} (frame average, comparison only)`);
+      row("Frames analysed", String(r.frames_analyzed));
+      if (r.timings_ms && r.timings_ms.total) row("Time", `${(r.timings_ms.total / 1000).toFixed(1)} s`);
+      $("model-blocks").classList.toggle("v-hidden", !r.timeline.length);
+      drawTimeline(r);
+      const frames = $("frames"); frames.replaceChildren();
+      for (const f of r.suspicious_frames) { const fig = el("figure"); const im = el("img"); im.alt = `Frame at ${f.time_s.toFixed(1)} s`; if (safeImg(im, f.thumbnail_jpeg)) fig.append(im); fig.append(el("figcaption", "", `${f.time_s.toFixed(1)} s · ${pct(f.probability_ai)}`)); frames.append(fig); }
+      const faces = $("faces"); faces.replaceChildren();
+      $("faces-block").classList.toggle("v-hidden", !r.faces.length);
+      for (const t of r.faces) { const fig = el("figure"); const im = el("img"); im.alt = `Face ${t.track_id + 1}`; if (safeImg(im, t.thumbnail_jpeg)) fig.append(im); fig.append(el("figcaption", "", `${t.first_s.toFixed(1)}–${t.last_s.toFixed(1)} s · ` + (t.probability_manipulated === null ? "not scored" : pct(t.probability_manipulated)))); faces.append(fig); }
+      const ev = $("evidence"); ev.replaceChildren();
+      for (const e of r.evidence) { const li = el("li", `ev ${e.direction}`); li.append(el("div", "ev-title", `${e.title}`), el("div", "ev-detail", `${e.source.toUpperCase()} · ${e.strength} · ${e.detail}`)); ev.append(li); }
+      $("pdf").href = `/api/v1/video/analyses/${encodeURIComponent(r.id)}/report.pdf`;
+      const facts = $("facts"); facts.replaceChildren();
+      const f = r.file; const fact = (k, v) => facts.append(el("dt", "", k), el("dd", "", v));
+      fact("File", f.filename); fact("Video", `${f.width}×${f.height}, ${f.fps} fps, ${f.duration_s.toFixed(1)} s, ${f.codec}`);
+      fact("SHA-256", f.sha256.slice(0, 16) + "…");
+      if (safeImg($("poster"), r.poster_jpeg)) $("poster").classList.remove("v-hidden");
+    }
+
+    async function upload(file) {
+      $("error").classList.add("v-hidden"); $("busy").classList.remove("v-hidden");
+      const body = new FormData(); body.append("file", file);
+      try {
+        const res = await fetch("/api/v1/video/analyze", { method: "POST", body });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        show(data);
+      } catch (err) {
+        $("error").textContent = String(err.message || err); $("error").classList.remove("v-hidden");
+      } finally { $("busy").classList.add("v-hidden"); }
+    }
+
+    $("file-input").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) upload(f); });
+    const dz = $("dropzone");
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+    dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) upload(f); });
+    dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file-input").click(); } });
+  })();
+  </script>
+</body>
+</html>

@@ -522,6 +522,8 @@ def test_video_api_roundtrip(api_client: TestClient, clip: bytes) -> None:
     )
     assert big.status_code == 413
     assert api_client.get("/api/v1/video/model").json()["loaded"] is False
+    page = api_client.get("/api/v1/video/ui")
+    assert page.status_code == 200 and "/api/v1/video/analyze" in page.text
 
 
 def test_video_router_is_mounted_by_the_app(monkeypatch: pytest.MonkeyPatch) -> None:

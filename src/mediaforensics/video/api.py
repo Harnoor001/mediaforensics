@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from mediaforensics.errors import FileTooLargeError
 from mediaforensics.video.analyzer import VideoAnalyzer
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 READ_CHUNK = 1024 * 1024
+UI_PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 def create_router(ctx: ApiContext, analyzer: VideoAnalyzer | None = None) -> APIRouter:
@@ -57,6 +59,11 @@ def create_router(ctx: ApiContext, analyzer: VideoAnalyzer | None = None) -> API
                 }
             )
             return current
+
+    @router.get("/ui", include_in_schema=False)
+    def ui() -> FileResponse:
+        """A small web page for video analysis (uses the image app's stylesheet)."""
+        return FileResponse(str(UI_PAGE), media_type="text/html")
 
     @router.get("/model")
     def model_info() -> dict[str, Any]:

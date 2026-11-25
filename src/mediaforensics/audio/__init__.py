@@ -12,10 +12,7 @@ imported lazily, so importing this package never fails on a base install.
 from __future__ import annotations
 
 SAMPLE_RATE = 16_000
-# Window lengths are multiples of this many samples (0.25 s). Windows are only
-# batched with others of the same length, never padded: padding would change
-# the features of encoders with group normalisation (WavLM, wav2vec 2.0 Base).
-LENGTH_QUANTUM = 4_000
-MIN_WINDOW = 2 * LENGTH_QUANTUM
+# Clips with less than 0.5 s of audio after trimming silence are not scored.
+MIN_WINDOW = 8_000
 
-__all__ = ["LENGTH_QUANTUM", "MIN_WINDOW", "SAMPLE_RATE"]
+__all__ = ["MIN_WINDOW", "SAMPLE_RATE"]

@@ -62,21 +62,21 @@ SOURCES: dict[str, Source] = {
         "SpeechAntiSpoofingBenchmarks/ASVspoof2019_LA",
         "ODC-By 1.0",
         "ASVspoof 2019 LA evaluation partition (VCTK speakers, systems A07-A19)",
-        (("data/test-*.parquet", 200),),
+        (("data/test-*.parquet", 120),),
     ),
     "asv5": Source(
         "asv5",
         "SpeechAntiSpoofingBenchmarks/ASVspoof5",
         "ODC-By 1.0",
         "ASVspoof 5 evaluation partition (MLS speakers, attacks A17-A32, codec conditions)",
-        (("data/test-*.parquet", 90),),
+        (("data/test-*.parquet", 60),),
     ),
     "itw": Source(
         "itw",
         "SpeechAntiSpoofingBenchmarks/InTheWild",
         "Apache-2.0 (parquet mirror); CC BY-SA 4.0 (authors' repository)",
         "In-the-Wild: real and deepfaked speech of 58 public figures (evaluation only)",
-        (("data/test-*.parquet", 100),),
+        (("data/test-*.parquet", 60),),
     ),
     "librispeech": Source(
         "librispeech",
@@ -84,12 +84,12 @@ SOURCES: dict[str, Source] = {
         "CC BY 4.0",
         "LibriSpeech read English speech (bona fide only)",
         (
-            ("all/train.clean.100/*.parquet", 12),
-            ("all/train.other.500/*.parquet", 8),
-            ("all/validation.clean/*.parquet", 3),
-            ("all/validation.other/*.parquet", 3),
-            ("all/test.clean/*.parquet", 4),
-            ("all/test.other/*.parquet", 4),
+            ("all/train.clean.100/*.parquet", 8),
+            ("all/train.other.500/*.parquet", 4),
+            ("all/validation.clean/*.parquet", 2),
+            ("all/validation.other/*.parquet", 2),
+            ("all/test.clean/*.parquet", 3),
+            ("all/test.other/*.parquet", 3),
         ),
     ),
     "peoples": Source(
@@ -98,9 +98,9 @@ SOURCES: dict[str, Source] = {
         "CC BY 2.0-4.0 / CC BY-SA 3.0-4.0 (per recording)",
         "People's Speech: varied real-world English speech from archive.org (bona fide only)",
         (
-            ("clean/train-*.parquet", 15),
-            ("validation/*.parquet", 4),
-            ("test/*.parquet", 5),
+            ("clean/train-*.parquet", 10),
+            ("validation/*.parquet", 3),
+            ("test/*.parquet", 4),
         ),
     ),
     "mlaad": Source(
@@ -320,7 +320,11 @@ def _convert(source: str, table: Any, ctx: dict[str, Any], hf_split: str) -> Any
         cols["audio"].append(audio)
     return pa.table(
         {
-            **{c: pa.array(cols[c], type=pa.string()) for c in RAW_COLUMNS if c != "audio"},
+            **{
+                c: pa.array(cols[c], type=pa.string())
+                for c in RAW_COLUMNS
+                if c not in ("audio", "label")
+            },
             "label": pa.array(cols["label"], type=pa.int8()),
             "audio": pa.array(cols["audio"], type=pa.binary()),
         }

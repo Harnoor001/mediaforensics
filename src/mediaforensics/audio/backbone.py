@@ -26,6 +26,7 @@ import numpy as np
 import torch
 
 logger = logging.getLogger(__name__)
+MAX_COMPILED = 2
 
 DEFAULT_SPEECH_BACKBONE = "facebook/wav2vec2-xls-r-300m"
 RUNTIMES = ("auto", "torch", "openvino")
@@ -76,8 +77,9 @@ class _OpenVinoRunner:
     """Converts the pooled graph once, then compiles one static shape per (batch, length).
 
     The Intel GPU plug-in is several times slower on a dynamic time axis than on
-    a static one, so every window length gets its own compiled graph (cached on
-    disk by OpenVINO). Window lengths come in 0.25 s steps, so there are few.
+    a static one. Each compiled graph embeds a copy of the weights (about 640 MB
+    for XLS-R in FP16), so only the two most recent shapes are kept; the
+    detector feeds one shape only (batch x 4 s).
     """
 
     def __init__(
@@ -107,14 +109,16 @@ class _OpenVinoRunner:
 
     def __call__(self, batch: np.ndarray) -> np.ndarray:
         shape = (int(batch.shape[0]), int(batch.shape[1]))
-        compiled = self._compiled.get(shape)
+        compiled = self._compiled.pop(shape, None)
         if compiled is None:
+            while len(self._compiled) >= MAX_COMPILED:
+                self._compiled.pop(next(iter(self._compiled)))
             model = self.core.read_model(str(self.xml))
             model.reshape(list(shape))
             compiled = self.core.compile_model(
                 model, self.device, {"INFERENCE_PRECISION_HINT": self.precision}
             )
-            self._compiled[shape] = compiled
+        self._compiled[shape] = compiled
         return np.asarray(compiled(batch)[0], dtype=np.float32).copy()
 
 
@@ -207,9 +211,9 @@ class SpeechBackbone:
     def features(self, windows: Sequence[np.ndarray], batch_size: int = 8) -> np.ndarray:
         """Pooled features for 16 kHz windows, as an ``(N, L, 2, D)`` float32 array.
 
-        Each window is standardised. Windows of equal length are batched
-        together; lengths should be multiples of :data:`LENGTH_QUANTUM` (see
-        :func:`mediaforensics.audio.preprocess.windows`) to keep batches full.
+        Each window is standardised. Windows of equal length are batched together
+        and never zero-padded (padding changes the features of encoders with
+        group normalisation). The detector always passes 4 s windows.
         """
         n = len(windows)
         out = np.zeros((n, *self.feature_shape), dtype=np.float32)

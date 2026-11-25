@@ -45,6 +45,7 @@ from mediaforensics.audio.preprocess import (
     find_trim,
     make_windows,
     speech_ratio,
+    tile,
     window_length,
 )
 
@@ -127,9 +128,10 @@ def _prepare(row: dict[str, Any], a: Assignment, cfg: ExtractConfig) -> ClipJob 
         length = window_length(len(y))
         count = 2 if len(y) >= 2 * WINDOW_SAMPLES else 1
         starts_i = sorted(int(rng.integers(0, len(y) - length + 1)) for _ in range(count))
-        windows = [y[s : s + length] for s in starts_i]
+        crops = [y[s : s + length] for s in starts_i]
+        windows = [tile(c) for c in crops]
         starts = [trim.lead_s + s / SAMPLE_RATE for s in starts_i]
-        speech = [speech_ratio(w, trim.threshold_db) for w in windows]
+        speech = [speech_ratio(c, trim.threshold_db) for c in crops]
     else:
         wins = make_windows(y, trim.threshold_db, trim.lead_s, max_windows=cfg.eval_windows)
         windows = [w.samples for w in wins]

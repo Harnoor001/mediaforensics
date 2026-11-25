@@ -109,13 +109,22 @@ def test_trim_and_windows() -> None:
 def test_window_starts_edge_cases() -> None:
     assert pp.window_starts(4_000) == []  # under 0.5 s
     assert pp.window_starts(8_000) == [0]
-    one = pp.window_starts(41_920)
-    assert len(one) == 1
-    assert pp.window_length(41_920) == 40_000
+    assert pp.window_starts(41_920) == [0]
+    assert pp.window_length(41_920) == 41_920
     assert pp.window_starts(64_000) == [0]
     many = pp.window_starts(16_000 * 60, max_windows=5)
     assert len(many) == 5
     assert many[-1] == 16_000 * 60 - pp.WINDOW_SAMPLES
+
+
+def test_short_clips_are_tiled_to_one_window_shape() -> None:
+    x = speechlike(1.3)
+    wins = pp.make_windows(x, pp.find_trim(x).threshold_db)
+    assert len(wins) == 1
+    assert len(wins[0].samples) == pp.WINDOW_SAMPLES
+    assert np.allclose(wins[0].samples[: len(x)], x)
+    assert np.allclose(wins[0].samples[len(x) : 2 * len(x)], x)
+    assert wins[0].end_s == pytest.approx(1.3, abs=1e-3)
 
 
 def test_silent_clip_and_quiet_windows() -> None:

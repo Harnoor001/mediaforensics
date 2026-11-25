@@ -4,9 +4,10 @@
   scoring. In ASVspoof 2019 LA the length of that silence alone separates
   bona fide from spoofed speech (Müller et al., "Speech is Silver, Silence is
   Golden", 2021), so a detector that sees it learns a shortcut.
-* **Windows.** Audio is scored in 4 s windows. Clips shorter than a window are
-  scored once, cut to a multiple of 0.25 s so equal-length windows can share a
-  batch without padding (see :mod:`mediaforensics.audio.backbone`).
+* **Windows.** Audio is scored in 4 s windows with a 2 s hop. A clip shorter
+  than one window is repeated (tiled) to 4 s, as anti-spoofing baselines do,
+  so the encoder always sees one input shape: OpenVINO then compiles a single
+  graph, and no window is zero-padded.
 * **Speech activity.** Each window records the share of 25 ms frames above an
   energy threshold, so near-silent windows (music beds, pauses) can be left out
   of the clip score.
@@ -18,7 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from mediaforensics.audio import LENGTH_QUANTUM, MIN_WINDOW, SAMPLE_RATE
+from mediaforensics.audio import MIN_WINDOW, SAMPLE_RATE
 
 FRAME = 400  # 25 ms
 HOP = 160  # 10 ms
@@ -81,25 +82,31 @@ def speech_ratio(samples: np.ndarray, threshold_db: float) -> float:
 
 
 def window_length(n: int) -> int:
-    """Length of a window for a clip of ``n`` samples (0 if too short)."""
-    if n >= WINDOW_SAMPLES:
-        return WINDOW_SAMPLES
-    length = (n // LENGTH_QUANTUM) * LENGTH_QUANTUM
-    return length if length >= MIN_WINDOW else 0
+    """Samples of the clip that one window covers (0 if the clip is too short)."""
+    if n < MIN_WINDOW:
+        return 0
+    return min(n, WINDOW_SAMPLES)
+
+
+def tile(samples: np.ndarray, n: int = WINDOW_SAMPLES) -> np.ndarray:
+    """Repeat a short clip until it is ``n`` samples long (no-op if long enough)."""
+    if len(samples) >= n:
+        return samples[:n]
+    return np.resize(samples, n).astype(np.float32)
 
 
 def window_starts(n: int, hop: int = HOP_SAMPLES, max_windows: int = 0) -> list[int]:
     """Start offsets of evenly spaced windows covering ``n`` samples.
 
     The last window ends at the end of the clip. A clip shorter than one window
-    gets a single centred window. ``max_windows`` > 0 spreads at most that many
-    windows over the whole clip.
+    gets a single window (tiled to 4 s later). ``max_windows`` > 0 spreads at most
+    that many windows over the whole clip.
     """
     length = window_length(n)
     if length == 0:
         return []
-    if n < WINDOW_SAMPLES:
-        return [(n - length) // 2]
+    if n <= WINDOW_SAMPLES:
+        return [0]
     last = n - length
     count = int(np.ceil(last / hop)) + 1
     if max_windows > 0:
@@ -133,7 +140,7 @@ def make_windows(
             Window(
                 start_s=offset_s + start / SAMPLE_RATE,
                 end_s=offset_s + (start + length) / SAMPLE_RATE,
-                samples=chunk,
+                samples=tile(chunk),
                 speech_ratio=speech_ratio(chunk, threshold_db),
             )
         )

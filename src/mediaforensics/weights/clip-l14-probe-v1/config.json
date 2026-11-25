@@ -8,12 +8,12 @@
   ],
   "feature_dim": 4864,
   "version": "1.1.0",
-  "created_utc": "2026-11-25T18:25:27+00:00",
+  "created_utc": "2026-11-25T18:31:54+00:00",
   "platt_a": 1.1272600564088362,
   "platt_b": -0.0013937047778774508,
   "threshold": 0.6395,
   "band_low": 0.25402594725761607,
-  "band_high": 0.6395,
+  "band_high": 0.8302055746933751,
   "training": {
     "dataset": "ComplexDataLab/OpenFake (CC BY-NC 4.0)",
     "train_split": "core/train (random row groups) + core/validation (cross-fitted)",
@@ -61,6 +61,10 @@
     "balanced_sources": true,
     "pooled_validation": true,
     "cv_folds": 5,
+    "band_rule": {
+      "likely_ai_edge_real_tail": 0.01,
+      "no_indicators_edge_ai_tail": 0.02
+    },
     "feature_runtime": "openvino-gpu-f16",
     "val_auc_by_c": {
       "0.0003": 0.98797,
@@ -86,10 +90,10 @@
     "tpr_at_fpr_5pct": 0.9662921348314607,
     "brier": 0.029648144170628117,
     "ece": 0.011280585199221534,
-    "share_likely_ai": 0.49551856594110116,
+    "share_likely_ai": 0.47183098591549294,
     "share_no_indicators": 0.46030729833546735,
-    "share_inconclusive": 0.04417413572343143,
-    "precision_likely_ai": 0.9806201550387597,
+    "share_inconclusive": 0.06786171574903965,
+    "precision_likely_ai": 0.989145183175034,
     "precision_no_indicators": 0.9763560500695411
   },
   "input": "global",

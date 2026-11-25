@@ -5,8 +5,9 @@
   image's score is the mean of its patch logits, exactly as at inference.
   Validation includes screenshot and social-media versions of 30% of the
   images, and among near-equal C values the strongest regularisation wins.
-* Platt scaling, threshold and decision bands follow the content detector
-  (:mod:`mediaforensics.training.train`): bands at 2% validation tails.
+* Platt scaling and the threshold follow the content detector
+  (:mod:`mediaforensics.training.train`); both bands sit at 2% validation tails
+  (the content detector's "likely AI" edge uses a stricter 1% tail).
 * The positive class is AI edits of real photos. Fully generated images are
   left out of training and calibration by default: they differ from real
   photos in content as well as pixels, and with them in the mix the probe

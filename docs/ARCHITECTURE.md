@@ -88,17 +88,19 @@ on these out-of-fold scores, and the reported validation metrics use them too.
 turns logits into probabilities. Two thresholds, also set on validation data
 only, split the score into three bands:
 
-* *likely AI* - above the score that only 2% of validation real images exceed;
+* *likely AI* - above the score that only 1% of validation real images exceed;
 * *no AI indicators* - below the score that only 2% of validation AI images fall under;
 * *inconclusive* - in between.
 
-Tails of 5% were tried first. With a strong probe (validation AUC 0.99) the two
-edges crossed, leaving no inconclusive band, and the tool would then sound
-equally sure about generators it has never seen. On the unseen-generator test
-split the 2% rule gives "likely AI" verdicts that are right about 96.5% of the
-time, and sends about 7% of images to "inconclusive". For v1.1 the upper edge
-lands at the decision threshold; the model card shows what a stricter 1% edge
-would change.
+The edges are asymmetric on purpose: wrongly calling a real photo of a person
+AI-made does more harm than missing an AI image. Tails of 5% were tried first.
+With a strong probe (validation AUC 0.99) the two edges crossed, leaving no
+inconclusive band, and the tool would then sound equally sure about generators
+it has never seen. v1.0 used 2% for both edges; in v1.1 the 2% "likely AI" edge
+landed on the decision threshold, so it was tightened to 1% (the model card
+lists both options on held-out data). On the unseen-generator test split
+"likely AI" verdicts are right 97.8% of the time, and about 13% of images go to
+"inconclusive".
 
 **Runtimes.** On machines with an Intel GPU the forward pass can run through
 OpenVINO in FP16. The forward pass is about 5x faster than PyTorch on a laptop

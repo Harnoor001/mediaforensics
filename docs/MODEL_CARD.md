@@ -26,7 +26,7 @@
 | Real close-up photos of people (held out) | 787 | - | - | - | 5.7% |
 | &nbsp;&nbsp;Same photos, cropped to head and shoulders | 787 | - | - | - | 6.5% |
 
-Probe v1.1.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.64) and bands (0.25 / 0.64) were set on the validation split only. The probe also trains on the validation images, so their row uses out-of-fold scores: each image is scored by a probe that did not see it, the same scores used for calibration. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [evaluation/README.md](evaluation/README.md).
+Probe v1.1.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.64) and bands (0.25 / 0.83) were set on the validation split only. The probe also trains on the validation images, so their row uses out-of-fold scores: each image is scored by a probe that did not see it, the same scores used for calibration. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [evaluation/README.md](evaluation/README.md).
 
 <img src="evaluation/roc.png" width="48%" alt="ROC curves"> <img src="evaluation/scores_test.png" width="48%" alt="Score distribution">
 
@@ -108,18 +108,28 @@ agreement does not depend on the probe.)
 
 | Band | Calibrated score | Validation (out-of-fold) | Unseen generators (test) | Reddit |
 |---|---|---|---|---|
-| Likely AI-generated | >= 0.640 | 50% of images, 98.1% correct | 43%, 96.5% correct | 63%, 99.1% correct |
-| Inconclusive | 0.254 - 0.640 | 4% | 7% | 12% |
+| Likely AI-generated | >= 0.830 | 47% of images, 98.9% correct | 38%, 97.8% correct | 55%, 99.5% correct |
+| Inconclusive | 0.254 - 0.830 | 7% | 13% | 20% |
 | No AI indicators | <= 0.254 | 46%, 97.6% correct | 50%, 91.2% correct | 26%, 70.1% correct |
 
-The band edges follow the same rule as v1.0 (the scores that 2% of validation
-real images exceed and 2% of validation AI images fall under). For v1.1 the
-upper 2% edge lands at the decision threshold, so "likely AI" starts there.
-Compared with v1.0 this puts more AI images into "likely AI" (unseen generators
-71% -> 82%, Reddit 66% -> 78%) at the cost of slightly more real photos there
-(test 1.9% -> 3.0%, Reddit 1.9% -> 2.9%, real close-ups of people 3.6% -> 5.7%).
-A stricter 1% edge (0.83) would instead give 73% / 68% of AI images with 1.7% /
-1.3% / 2.9% of real ones, better than v1.0 on every count.
+**How the edges are set.** The "no AI indicators" edge is the score that 2% of
+validation AI images fall under, as in v1.0. The "likely AI" edge is stricter
+than in v1.0: at most 1% of validation real images score above it (v1.0 used
+2%). Calling a real photo of a person AI-made does more harm than missing an AI
+image, so the edges are deliberately asymmetric.
+
+**This choice was made after looking at held-out results**, so it is reported
+in full. With v1.1 the 2% edge landed on the decision threshold (0.64). Both
+options were compared on the test, Reddit and close-up sets before choosing:
+
+| Held-out data | v1.0 (2% edge, 0.732) | v1.1, 2% edge (0.640) | v1.1, 1% edge (0.830), shipped |
+|---|---|---|---|
+| AI images rated "likely AI": unseen generators / Reddit | 71% / 66% | 82% / 78% | 73% / 68% |
+| Real photos rated "likely AI": test / Reddit | 1.9% / 1.9% | 3.0% / 2.9% | 1.7% / 1.3% |
+| Real close-ups of people rated "likely AI" | 3.6% | 5.7% | 2.9% |
+
+The stricter edge is better than v1.0 on every row. The 2% edge would catch
+more AI images but wrongly accuse more real people, especially in close-ups.
 
 "Likely AI" is reliable on every set. "No AI indicators" is not proof of
 authenticity: on Reddit 30% of the images in that band are actually

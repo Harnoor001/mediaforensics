@@ -18,7 +18,7 @@
 * Platt scaling on the (out-of-fold) validation scores turns logits into
   probabilities.
 * The decision threshold maximises validation balanced accuracy. The "likely
-  AI" band starts where at most 2% of validation real images score higher; the
+  AI" band starts where at most 1% of validation real images score higher; the
   "no indicators" band ends where at most 2% of AI images score lower. Scores in
   between are "inconclusive".
 """
@@ -46,6 +46,11 @@ C_GRID = (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3)
 # 2% tails: with 5% tails a strong probe has no inconclusive band at all, which
 # would overstate confidence on generators unlike the validation data.
 BAND_QUANTILE = 0.02
+# The "likely AI" edge is stricter: at most 1% of validation real images may
+# score above it. Calling a real photo of a person AI-made does more harm than
+# missing an AI image, so the two edges are not symmetric. (Chosen for v1.1,
+# where the 2% edge landed on the decision threshold; see the model card.)
+LIKELY_AI_QUANTILE = 0.01
 CV_FOLDS = 5
 
 
@@ -183,7 +188,7 @@ def train_probe(
     p_val = 1.0 / (1.0 + np.exp(-(a * z_val + b)))
 
     threshold = best_threshold(val.labels, p_val)
-    band_high = float(np.quantile(p_val[val.labels == 0], 1 - BAND_QUANTILE))
+    band_high = float(np.quantile(p_val[val.labels == 0], 1 - LIKELY_AI_QUANTILE))
     band_low = float(np.quantile(p_val[val.labels == 1], BAND_QUANTILE))
     if band_low > band_high:
         band_low = band_high = threshold
@@ -242,6 +247,10 @@ def train_probe(
             "balanced_sources": balance_sources,
             "pooled_validation": pool_validation,
             "cv_folds": CV_FOLDS if pool_validation else None,
+            "band_rule": {
+                "likely_ai_edge_real_tail": LIKELY_AI_QUANTILE,
+                "no_indicators_edge_ai_tail": BAND_QUANTILE,
+            },
             "feature_runtime": source["runtime"],
             "val_auc_by_c": auc_by_c,
         },

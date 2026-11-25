@@ -30,7 +30,7 @@ web app, a REST API and a CLI.
 | Real close-up photos of people (held out) | 787 | - | - | - | 5.7% |
 | &nbsp;&nbsp;Same photos, cropped to head and shoulders | 787 | - | - | - | 6.5% |
 
-Probe v1.1.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.64) and bands (0.25 / 0.64) were set on the validation split only. The probe also trains on the validation images, so their row uses out-of-fold scores: each image is scored by a probe that did not see it, the same scores used for calibration. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [docs/evaluation/README.md](docs/evaluation/README.md).
+Probe v1.1.0 on `openai/clip-vit-large-patch14`. The decision threshold (0.64) and bands (0.25 / 0.83) were set on the validation split only. The probe also trains on the validation images, so their row uses out-of-fold scores: each image is scored by a probe that did not see it, the same scores used for calibration. "Unseen generators": none of the test split's 20 generators occurs in training. Some are newer versions of trained families (GPT-image 1 -> 1.5/2, Midjourney 6 -> 7, Wan 2.2 -> 2.5); others are entirely new (Z-Image, Illustrious, Flux.2 Klein, Veo 3, Sora 2, Recraft). Real photos also come from different sources (ImageNet and DOCCI instead of LAION and Pexels). The numbers measure the pixel detector alone: file forensics are switched off, since a C2PA or IPTC declaration settles a case outright whenever it is present. "Real images flagged" is the false-positive rate at the decision threshold. The two close-up rows hold only real photos (held-out Open Images photos whose largest face covers at least 5% of the frame, then the same photos cropped to head and shoulders), so they show how often real close-ups of people are flagged. Full tables: [docs/evaluation/README.md](docs/evaluation/README.md).
 
 <img src="docs/evaluation/roc.png" width="48%" alt="ROC curves"> <img src="docs/evaluation/scores_test.png" width="48%" alt="Score distribution">
 
@@ -140,7 +140,7 @@ curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
   "verdict_label": "Likely AI-generated",
   "score": 0.97,
   "summary": "The detector rates this image 97% likely to be AI-generated. No signed provenance confirms it, ...",
-  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.254, "band_high": 0.64, "crops": 1},
+  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.254, "band_high": 0.83, "crops": 1},
   "evidence": [
     {"source": "model", "code": "model.score", "direction": "ai", "strength": "strong", "...": "..."},
     {"source": "file", "code": "file.no_metadata", "direction": "neutral", "strength": "info", "...": "..."}

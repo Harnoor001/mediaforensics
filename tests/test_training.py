@@ -135,6 +135,11 @@ def test_train_and_evaluate_end_to_end(tmp_path: Path) -> None:
     # The default recipe also trains on validation, so its row must be out-of-fold:
     # the same calibrated scores the training step used, not in-sample ones.
     assert probe.config.training["pooled_validation"] is True
+    # Asymmetric bands: stricter (1%) real-image tail for the "likely AI" edge.
+    assert probe.config.training["band_rule"] == {
+        "likely_ai_edge_real_tail": 0.01,
+        "no_indicators_edge_ai_tail": 0.02,
+    }
     assert metrics["sets"]["validation"]["title"].endswith(", out-of-fold")
     assert metrics["sets"]["validation"]["metrics"]["roc_auc"] == pytest.approx(
         probe.config.validation_metrics["roc_auc"]

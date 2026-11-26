@@ -143,13 +143,15 @@ def bootstrap_ci(y: np.ndarray, p: np.ndarray, rounds: int = BOOTSTRAP) -> dict[
     if y.min() == y.max():
         return {}
     rng = np.random.default_rng(0)
-    aucs, eers = [], []
+    aucs: list[float] = []
+    eers: list[float] = []
     for _ in range(rounds):
         idx = rng.integers(0, len(y), len(y))
-        if y[idx].min() == y[idx].max():
+        e = eer(y[idx], p[idx])
+        if e is None:
             continue
-        aucs.append(roc_auc_score(y[idx], p[idx]))
-        eers.append(eer(y[idx], p[idx]))
+        aucs.append(float(roc_auc_score(y[idx], p[idx])))
+        eers.append(e)
     return {
         "roc_auc_ci": [float(np.percentile(aucs, 2.5)), float(np.percentile(aucs, 97.5))],
         "eer_ci": [float(np.percentile(eers, 2.5)), float(np.percentile(eers, 97.5))],

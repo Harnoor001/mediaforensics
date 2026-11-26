@@ -276,6 +276,15 @@ class ClipFeatures:
     def subset(self, mask: np.ndarray) -> ClipFeatures:
         return ClipFeatures(**{k: getattr(self, k)[mask] for k in self.__dataclass_fields__})
 
+    def concat(self, other: ClipFeatures) -> ClipFeatures:
+        """Rows of both sets (clip ids may repeat across views)."""
+        return ClipFeatures(
+            **{
+                k: np.concatenate([getattr(self, k), getattr(other, k)])
+                for k in self.__dataclass_fields__
+            }
+        )
+
 
 _KEYS = {
     "feats": "feats",

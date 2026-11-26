@@ -242,6 +242,10 @@ def extract(
 def train(
     out_dir: Annotated[Path | None, typer.Option(help="Weights folder.")] = None,
     version: str = "1.0.0",
+    extra_real_view: Annotated[
+        list[str] | None,
+        typer.Option(help="Add this view's real train/val clips (e.g. matched). Repeatable."),
+    ] = None,
 ) -> None:
     """Train the video probe on cached features (seen families only)."""
     from mediaforensics.video.config import DEFAULT_VIDEO_WEIGHTS
@@ -254,6 +258,7 @@ def train(
         out_dir or DEFAULT_VIDEO_WEIGHTS,
         version=version,
         ablation_path=root / "features" / "block_ablation.json",
+        extra_real_views=tuple(extra_real_view or ()),
     )
     console.print_json(json.dumps(probe.config.validation_metrics))
 

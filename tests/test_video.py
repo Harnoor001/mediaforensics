@@ -636,8 +636,14 @@ def test_evaluate_video_end_to_end(tmp_path: Path) -> None:
     _write_part(root, "clean", "test", 60, "Sora", rng)
     _write_part(root, "clean", "external", 20, "Veo", rng)
     _write_part(root, "matched", "test", 20, "Sora", rng)
+    _write_part(root, "matched", "train", 20, "LTX", rng)
+    _write_part(root, "matched", "val", 10, "LTX", rng)
     weights = tmp_path / "w"
-    train_video_probe(root, weights)
+    probe = train_video_probe(root, weights, extra_real_views=("matched",))
+    # Only the matched view's real clips are added: 3 x 30 + 10 real in training, 3 x 15 + 5 in val.
+    assert probe.config.training["n_train_real"] == 100
+    assert probe.config.training["n_val_real"] == 50
+    assert probe.config.training["n_train_ai"] == 90
     image_dir = tmp_path / "img"
     stub_probe(D).save(image_dir)
     out = tmp_path / "eval"

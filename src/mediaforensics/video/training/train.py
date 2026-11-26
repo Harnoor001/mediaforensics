@@ -73,13 +73,27 @@ def family_weights(labels: np.ndarray, families: np.ndarray) -> np.ndarray:
     return w
 
 
-def training_sets(features_dir: Path) -> tuple[ClipFeatures, ClipFeatures]:
+def training_sets(
+    features_dir: Path, extra_real_views: Sequence[str] = ()
+) -> tuple[ClipFeatures, ClipFeatures]:
+    """Training and validation clips; optionally extra real clips from other views.
+
+    ``extra_real_views`` (e.g. ``("matched",)``) adds those views' real clips of
+    the train split to training and of the val split to validation, so that
+    model selection and the decision bands also see real footage at
+    generator-like resolutions, not only 1080p originals.
+    """
     train = load_clip_features(features_dir, "train")
     train = train.subset(
         (train.splits == "train") & ~np.isin(train.families, list(HELD_OUT_FAMILIES))
     )
     clean = load_clip_features(features_dir, "clean")
     val = clean.subset((clean.splits == "val") & ~np.isin(clean.families, list(HELD_OUT_FAMILIES)))
+    for view in extra_real_views:
+        extra = load_clip_features(features_dir, view)
+        real = extra.labels == 0
+        train = train.concat(extra.subset(real & (extra.splits == "train")))
+        val = val.concat(extra.subset(real & (extra.splits == "val")))
     return train, val
 
 
@@ -165,8 +179,9 @@ def train_video_probe(
     version: str = "1.0.0",
     variants: Sequence[tuple[str, ...]] = BLOCK_VARIANTS,
     ablation_path: Path | None = None,
+    extra_real_views: Sequence[str] = (),
 ) -> LinearProbe:
-    train, val = training_sets(features_dir)
+    train, val = training_sets(features_dir, extra_real_views)
     logger.info(
         "train %d clips (AI %d), val %d (AI %d)",
         len(train),
@@ -211,9 +226,13 @@ def train_video_probe(
             "train_families": sorted(set(train.families[train.labels == 1].tolist())),
             "held_out_families": sorted(HELD_OUT_FAMILIES),
             "n_val": len(val),
+            "n_val_real": int((val.labels == 0).sum()),
+            "extra_real_views": list(extra_real_views),
             "augmentation": (
-                "per clip, the same for every frame: random downscale (short side 256-1024, "
-                "p=0.7), Gaussian blur (p=0.1), JPEG q65-100 (p=0.9), random crop position"
+                "per clip, both classes: H.264 re-encode at a random 240-720 px short side, "
+                "CRF 18-32 (p=0.8); then, the same for every frame: random downscale (short "
+                "side 256-1024, p=0.7), Gaussian blur (p=0.1), JPEG q65-100 (p=0.9), random "
+                "crop position"
             ),
             "frame_preprocessing": "letterbox trim, short side 224, centred 224 px crop",
             "classifier": f"logistic regression, C={chosen.c}, family-balanced sample weights",

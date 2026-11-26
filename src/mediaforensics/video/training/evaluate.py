@@ -283,7 +283,8 @@ def evaluate_video(
         logger.info("no social view cached; skipping robustness test")
 
     # Ablation: refit every block variant on the same data; report val and test AUC.
-    train, val = training_sets(features_dir)
+    extra_views = [str(v) for v in probe.config.training.get("extra_real_views", [])]
+    train, val = training_sets(features_dir, extra_views)
     summary["shortcuts_train"] = shortcut_table(train)
     ablation: dict[str, Any] = {}
     for blocks in BLOCK_VARIANTS:

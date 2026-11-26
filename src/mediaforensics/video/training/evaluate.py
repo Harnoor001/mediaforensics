@@ -413,7 +413,7 @@ def _fmt(x: Any, pct: bool = False) -> str:
 
 def markdown_summary(s: dict[str, Any]) -> str:
     lines = [
-        "| Set | n (AI / real) | ROC-AUC | TPR @ 5% FPR | Likely AI (AI) | FPR (real) |",
+        "| Set | n (AI / real) | ROC-AUC | TPR @ 5% FPR | TPR @ threshold | FPR @ threshold |",
         "|---|---|---|---|---|---|",
     ]
     for key, label in (
@@ -442,10 +442,36 @@ def markdown_summary(s: dict[str, Any]) -> str:
                 f"| {g} | {m['n']} | {_fmt(m['auc_vs_real'])} | "
                 f"{_fmt(m['share_likely_ai'], True)} | {_fmt(m['share_no_indicators'], True)} |"
             )
+    lines += [
+        "",
+        "| Real clips (resolution controls) | n | Above threshold | Likely AI | No indicators |",
+        "|---|---|---|---|---|",
+    ]
+    controls = (
+        ("real_test_clean_1080p", "AIGVDBench real test, original 1080p"),
+        ("real_test_matched_resolution", "Same clips re-encoded at 320-720 px"),
+        ("celebv_real_test", "CelebV-HQ real (independent source)"),
+    )
+    for key, label in controls:
+        r = s.get(key)
+        if r:
+            lines.append(
+                f"| {label} | {r['n']} | {_fmt(r['share_above_threshold'], True)} | "
+                f"{_fmt(r['share_likely_ai'], True)} | {_fmt(r['share_no_indicators'], True)} |"
+            )
     lines += ["", "| Features | Val AUC | Held-out AUC | External AUC |", "|---|---|---|---|"]
     for name, row in (s.get("ablation") or {}).items():
         lines.append(
             f"| {name} | {_fmt(row.get('val_auc'))} | {_fmt(row.get('test_auc'))} | "
             f"{_fmt(row.get('external_auc'))} |"
         )
+    logo = s.get("leave_one_family_out") or {}
+    if logo:
+        lines += [
+            "",
+            "| Seen family, left out of training | n AI (val) | AUC vs real |",
+            "|---|---|---|",
+        ]
+        for fam, row in logo.items():
+            lines.append(f"| {fam} | {row['n_ai']} | {_fmt(row['auc_vs_real'])} |")
     return "\n".join(lines) + "\n"

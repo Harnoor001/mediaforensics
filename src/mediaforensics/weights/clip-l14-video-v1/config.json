@@ -1,0 +1,133 @@
+{
+  "backbone": "openai/clip-vit-large-patch14",
+  "layers": [
+    12,
+    16,
+    20,
+    24
+  ],
+  "feature_dim": 4864,
+  "version": "1.0.0",
+  "created_utc": "2026-11-26T03:10:15+00:00",
+  "platt_a": 0.7425413131713867,
+  "platt_b": 1.883008360862732,
+  "threshold": 0.6861000061035156,
+  "band_low": 0.4479498267173767,
+  "band_high": 0.8357394933700562,
+  "training": {
+    "blocks": [
+      "mean"
+    ],
+    "n_frames": 16,
+    "frame_feature_dim": 4864,
+    "dataset": "CC BY 4.0 (AIGVDBench, Hugging Face AIGVDBench/AIGVDBench)",
+    "n_train": 2239,
+    "n_train_ai": 1539,
+    "n_train_real": 700,
+    "train_generators": {
+      "AnimateDiff": 70,
+      "CogVideoX 1.5 T2V": 70,
+      "CogVideoX 1.5 V2V": 70,
+      "EasyAnimate I2V": 70,
+      "EasyAnimate T2V": 70,
+      "IPOC": 70,
+      "Jimeng (Dreamina)": 70,
+      "LTX-Video I2V": 70,
+      "LTX-Video T2V": 70,
+      "LTX-Video V2V": 70,
+      "Open-Sora": 70,
+      "Open-Sora (hosted)": 70,
+      "Pika": 70,
+      "Pyramid Flow I2V": 70,
+      "Pyramid Flow T2V": 70,
+      "RepVideo": 70,
+      "Runway Gen-2": 70,
+      "Runway Gen-3": 69,
+      "SEINE": 70,
+      "Stable Video Diffusion": 70,
+      "VideoCrafter I2V": 70,
+      "VideoCrafter T2V": 70
+    },
+    "train_families": [
+      "AnimateDiff",
+      "CogVideoX",
+      "EasyAnimate",
+      "Jimeng",
+      "LTX",
+      "Open-Sora",
+      "Pika",
+      "Pyramid-Flow",
+      "Runway",
+      "SEINE",
+      "SVD",
+      "VideoCrafter"
+    ],
+    "held_out_families": [
+      "HunyuanVideo",
+      "Kling",
+      "Luma",
+      "Sora",
+      "Vidu",
+      "Wan"
+    ],
+    "n_val": 640,
+    "augmentation": "per clip, the same for every frame: random downscale (short side 256-1024, p=0.7), Gaussian blur (p=0.1), JPEG q65-100 (p=0.9), random crop position",
+    "frame_preprocessing": "letterbox trim, short side 224, centred 224 px crop",
+    "classifier": "logistic regression, C=0.1, family-balanced sample weights",
+    "C": 0.1,
+    "feature_runtime": "openvino-gpu-f16",
+    "val_auc_by_c": {
+      "0.0003": 0.98217,
+      "0.001": 0.9893,
+      "0.003": 0.99217,
+      "0.01": 0.9932,
+      "0.03": 0.99347,
+      "0.1": 0.9936
+    },
+    "block_ablation_val_auc": {
+      "mean": {
+        "val_auc": 0.9936,
+        "C": 0.1
+      },
+      "mean+std": {
+        "val_auc": 0.9949,
+        "C": 0.1
+      },
+      "mean+std+max": {
+        "val_auc": 0.99461,
+        "C": 0.1
+      },
+      "mean+std+temporal": {
+        "val_auc": 0.99383,
+        "C": 0.1
+      },
+      "mean+std+max+temporal": {
+        "val_auc": 0.99367,
+        "C": 0.1
+      }
+    }
+  },
+  "validation_metrics": {
+    "n": 640,
+    "n_real": 200,
+    "n_ai": 440,
+    "roc_auc": 0.9936022727272726,
+    "average_precision": 0.9969860983240676,
+    "accuracy": 0.9625,
+    "tpr": 0.9613636363636363,
+    "fpr": 0.035,
+    "balanced_accuracy": 0.9631818181818181,
+    "tpr_at_fpr_1pct": 0.8818181818181818,
+    "tpr_at_fpr_5pct": 0.9704545454545455,
+    "brier": 0.026266393833473928,
+    "ece": 0.009613882443752423,
+    "share_likely_ai": 0.6546875,
+    "share_no_indicators": 0.3078125,
+    "share_inconclusive": 0.03750000000000003,
+    "precision_likely_ai": 0.9904534606205251,
+    "precision_no_indicators": 0.9543147208121827
+  },
+  "input": "video-aggregate",
+  "max_side": 0,
+  "max_per_side": 0
+}

@@ -125,8 +125,8 @@ def load_features(
     offset = 0
     for part in parts:
         with np.load(part) as z:
-            if len(z["label"]) == 0:
-                continue
+            if "label" not in z.files or len(z["label"]) == 0:
+                continue  # a raw part with no clips in this split
             xs.append(flatten(z["feats"][:, pos], pooling))
             win_clip.append(z["win_clip"].astype(np.int64) + offset)
             win_speech.append(z["win_speech"].astype(np.float32))

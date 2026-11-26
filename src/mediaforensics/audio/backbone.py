@@ -54,7 +54,13 @@ class _PooledNet(torch.nn.Module):
         for i in self.layers:
             h = out.hidden_states[i]
             mean = h.mean(dim=1)
-            std = torch.sqrt(((h - mean[:, None, :]) ** 2).mean(dim=1) + 1e-8)
+            # XLS-R has a few "massive activation" dimensions whose squared
+            # deviations exceed the FP16 range (65,504) on the GPU. Scaling each
+            # dimension by its largest deviation keeps every square <= 1:
+            # std = s * sqrt(mean((d / s)^2)), which is exact in real arithmetic.
+            dev = h - mean[:, None, :]
+            scale = torch.clamp(dev.abs().amax(dim=1), min=1e-3)
+            std = scale * torch.sqrt((dev / scale[:, None, :]).pow(2).mean(dim=1))
             stats.append(torch.stack([mean, std], dim=1))
         return torch.stack(stats, dim=1)
 
@@ -175,7 +181,7 @@ class SpeechBackbone:
             try:
                 self._ov = _OpenVinoRunner(
                     net,
-                    f"{model_id}:{list(self.layers)}:pooled-v1",
+                    f"{model_id}:{list(self.layers)}:pooled-v2",
                     cache_dir or Path.home() / ".cache" / "mediaforensics" / "openvino",
                     openvino_device,
                     openvino_precision,

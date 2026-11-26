@@ -123,6 +123,9 @@ class SpeechDetector:
         if not windows:
             return np.zeros(0)
         pooled = self.backbone.features(windows)
+        if not np.isfinite(pooled).all():
+            logger.warning("non-finite encoder features; replacing them with zeros")
+            pooled = np.nan_to_num(pooled, nan=0.0, posinf=0.0, neginf=0.0)
         return self.probe.decision(flatten(pooled, self.spec.pooling))
 
     def score(self, samples: np.ndarray, max_windows: int = 150) -> ClipScore:

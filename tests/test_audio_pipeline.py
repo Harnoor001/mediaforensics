@@ -335,3 +335,23 @@ def test_extract_writes_resumable_parts(tmp_path: Path) -> None:
     assert set(fs.clips["subset"].tolist()) == {"wild"}
     train_cfg = ExtractConfig("test", "train", tmp_path / "f2", tmp_path, ("itw",), workers=2)
     assert extract(train_cfg, backbone)["windows"] == 1 + 1 + 2
+
+
+def test_pooled_std_is_exact_and_fp16_safe() -> None:
+    import torch
+
+    from mediaforensics.audio.backbone import _PooledNet
+
+    class Fake(torch.nn.Module):
+        def forward(self, input_values: torch.Tensor, output_hidden_states: bool) -> object:
+            h = input_values.reshape(1, -1, 4)
+            return type("Out", (), {"hidden_states": (h, h * 3)})()
+
+    x = torch.randn(1, 400)
+    x[0, 0::4] *= 2000.0  # one "massive activation" dimension
+    out = _PooledNet(Fake(), (0, 1))(x)
+    h = x.reshape(1, -1, 4)
+    assert torch.allclose(out[0, 0, 0], h.mean(dim=1)[0])
+    assert torch.allclose(out[0, 0, 1], h.std(dim=1, unbiased=False)[0], rtol=1e-4)
+    half = _PooledNet(Fake(), (0,))(x.half())
+    assert torch.isfinite(half).all()

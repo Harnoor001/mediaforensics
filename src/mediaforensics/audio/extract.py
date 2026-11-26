@@ -237,6 +237,10 @@ def extract(cfg: ExtractConfig, backbone: Any) -> dict[str, int]:
                 if windows
                 else np.zeros((0, *backbone.feature_shape), np.float32)
             )
+            bad = int((~np.isfinite(feats)).any(axis=(1, 2, 3)).sum()) if len(feats) else 0
+            if bad:
+                logger.error("%d of %d windows have non-finite features", bad, len(feats))
+                stats["nonfinite"] = stats.get("nonfinite", 0) + bad
             offset = 0
             for (source, _raw, target), jobs in zip(group, part_jobs, strict=True):
                 count = sum(len(j.windows) for j in jobs)

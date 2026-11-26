@@ -78,11 +78,12 @@ level or sample rate.
 Throughput is for 4 s windows, batch 8, on the Iris Xe iGPU / i7-12700H.
 XLS-R is the front end behind most of the strongest published In-the-Wild
 results and was pretrained on 128 languages, so it was chosen despite being
-slower; see the model card for the measured comparison. OpenVINO runs one
-static-shape graph per window length: the GPU plug-in is about 8× slower on a
-dynamic time axis. Window lengths come in 0.25 s steps and windows are batched
-only with equal-length windows, never padded, because zero padding changes the
-features of encoders with group normalisation.
+slower. OpenVINO runs a static-shape graph (batch × 4 s): the GPU plug-in is
+about 8× slower on a dynamic time axis, and each compiled shape embeds its own
+~640 MB copy of the weights, so the detector feeds exactly one shape. Clips
+shorter than 4 s are therefore repeated (tiled) to 4 s, as anti-spoofing
+baselines do; nothing is zero-padded (padding changes the features of encoders
+with group normalisation).
 
 ### Features and probe
 
@@ -105,11 +106,12 @@ seeded, resumable and recorded in `plan.json`.
 
 | Source | Mirror | Content used | Licence |
 |---|---|---|---|
-| ASVspoof 2019 LA | `SpeechAntiSpoofingBenchmarks/ASVspoof2019_LA` | 240 of 720 row groups of the evaluation partition: VCTK speakers, systems A07-A19 | ODC-By 1.0 |
-| ASVspoof 5 | `SpeechAntiSpoofingBenchmarks/ASVspoof5` | 120 of ~6,800 row groups of the evaluation partition: MLS speakers, attacks A17-A32, codec conditions C01-C11 | ODC-By 1.0 |
+| ASVspoof 2019 LA | `SpeechAntiSpoofingBenchmarks/ASVspoof2019_LA` | 120 of 720 row groups of the evaluation partition: VCTK speakers, systems A07-A19 | ODC-By 1.0 |
+| ASVspoof 5 | `SpeechAntiSpoofingBenchmarks/ASVspoof5` | 60 of ~6,800 row groups of the evaluation partition: MLS speakers, attacks A17-A32, codec conditions C01-C11 | ODC-By 1.0 |
 | MLAAD-tiny | `mueller91/MLAAD-tiny` | All 64 English and 15 German TTS systems (100 clips each); 3,000 English and 1,320 German M-AILABS bona fide clips | Spoof CC BY-NC 4.0 (MLAAD v8); bona fide M-AILABS licence (BSD-style, attribution) |
-| LibriSpeech | `openslr/librispeech_asr` | 34 row groups across train-clean-100, train-other-500, dev and test | CC BY 4.0 |
-| In-the-Wild | `SpeechAntiSpoofingBenchmarks/InTheWild` | 120 of 318 row groups (evaluation only) | Apache-2.0 per the mirror; CC BY-SA 4.0 per the authors' repository (`mueller91/In-The-Wild`) |
+| LibriSpeech | `openslr/librispeech_asr` | 22 row groups across train-clean-100, train-other-500, dev and test | CC BY 4.0 |
+| People's Speech | `MLCommons/peoples_speech` | 17 row groups of its train ("clean"), validation and test splits: lectures, meetings, radio and interviews from archive.org | CC BY 2.0-4.0 / CC BY-SA 3.0-4.0 (per recording) |
+| In-the-Wild | `SpeechAntiSpoofingBenchmarks/InTheWild` | 60 of 318 row groups, ~6,000 clips (evaluation only) | Apache-2.0 per the mirror; CC BY-SA 4.0 per the authors' repository (`mueller91/In-The-Wild`) |
 
 MLAAD's CC BY-NC licence makes the probe weights **non-commercial**, like the
 image probe (OpenFake, CC BY-NC 4.0). That is acceptable for this portfolio
@@ -135,7 +137,8 @@ which requires an account). To add them, request access yourself:
 
 * Speakers (books for MLAAD/M-AILABS) are split 55/15/30 into train/val/test by
   a hash of their id, so no speaker appears in two splits. LibriSpeech uses its
-  own train/dev/test speaker split. MLAAD German and In-the-Wild are test-only.
+  own train/dev/test speaker split and People's Speech its own split (grouped
+  by source recording). MLAAD German and In-the-Wild are test-only.
 * Validation therefore mixes unseen speakers of training systems with whole
   systems never seen in training, so `C`, the layer choice, Platt scaling and
   the bands all reward generalisation, without touching any test set.
@@ -146,7 +149,8 @@ which requires an account). To add them, request access yourself:
 
 Applied to the training view only, with the same probabilities for both
 classes, after trimming: band limiting through 8/11.025/22.05/44.1 kHz
-(p=0.15), white or pink noise at 15-40 dB SNR (p=0.25), gain -20..+6 dB with
+(p=0.15), synthetic room reverberation with RT60 0.2-0.9 s (p=0.15), white or
+pink noise at 15-40 dB SNR (p=0.25), gain -20..+6 dB with
 clipping (p=0.2), and MP3 (32-192 kbit/s), AAC (48-160 kbit/s) or Opus (12-64
 kbit/s) re-encoding (p=0.5). A `codec` evaluation view re-encodes test clips
 once to measure robustness.
@@ -189,11 +193,11 @@ Each heavy step takes the shared `heavy_job_lock` in chunks of at most about
 40 minutes and resumes where it stopped.
 
 ```powershell
-mediaforensics audio data download            # ~6.7 GB, all sources
+mediaforensics audio data download            # ~4.7 GB, all sources
 mediaforensics audio data extract --split train --view train
 mediaforensics audio data extract --split val --view clean
 mediaforensics audio data extract --split test --view clean
-mediaforensics audio data extract --split test --view codec --source asv19 --source mlaad
+mediaforensics audio data extract --split test --view codec --source asv19 --source mlaad --source peoples
 mediaforensics audio ablate                    # layer/pooling ablation, docs/evaluation/audio
 mediaforensics audio train --layers <chosen> --pooling <chosen>
 mediaforensics audio evaluate                  # metrics.json, README.md and charts

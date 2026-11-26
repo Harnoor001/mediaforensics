@@ -47,6 +47,7 @@ logger = logging.getLogger(__name__)
 
 C_GRID = (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1)
 BAND_QUANTILE = 0.02
+PLATT_C = 1.0
 MAX_CROPS = 8
 
 
@@ -286,6 +287,21 @@ def _thb_mask(f: FaceFeatures, methods: tuple[str, ...]) -> np.ndarray:
     return np.asarray(real | np.isin(f.generators, list(methods)), dtype=bool)
 
 
+def separable_bands(p: np.ndarray, labels: np.ndarray, threshold: float) -> tuple[float, float]:
+    """Decision bands at the 2% validation tails, also when the classes separate.
+
+    Overlapping classes: "likely manipulated" starts where at most 2% of real
+    faces score higher, "no indicators" ends where at most 2% of fakes score
+    lower (as for the other probes). Separated classes (those two points cross):
+    the gap between the top of the real scores and the bottom of the fake
+    scores is the inconclusive band, instead of collapsing to one point.
+    """
+    real_top = float(np.quantile(p[labels == 0], 1 - BAND_QUANTILE))
+    fake_bottom = float(np.quantile(p[labels == 1], BAND_QUANTILE))
+    low, high = (fake_bottom, real_top) if fake_bottom <= real_top else (real_top, fake_bottom)
+    return min(low, threshold), max(high, threshold)
+
+
 def _wild_real(f: FaceFeatures) -> np.ndarray:
     return np.asarray((f.sources == "aigvd-real") & (f.labels == 0), dtype=bool)
 
@@ -327,14 +343,13 @@ def train_face_probe(
     assert best is not None
     val_auc, c_best, clf = best
     z = clf.decision_function(zva)
-    platt = LogisticRegression(C=1e6, max_iter=1000).fit(z.reshape(-1, 1), val.labels)
+    # Mild regularisation: on separable validation data an unregularised Platt
+    # fit has an unbounded slope and every score becomes 0.0000 or 1.0000.
+    platt = LogisticRegression(C=PLATT_C, max_iter=1000).fit(z.reshape(-1, 1), val.labels)
     a, b = float(platt.coef_[0, 0]), float(platt.intercept_[0])
     p = 1.0 / (1.0 + np.exp(-(a * z + b)))
     threshold = best_threshold(val.labels, p)
-    band_high = max(float(np.quantile(p[val.labels == 0], 1 - BAND_QUANTILE)), threshold)
-    band_low = min(float(np.quantile(p[val.labels == 1], BAND_QUANTILE)), threshold)
-    if band_low > band_high:
-        band_low = band_high = threshold
+    band_low, band_high = separable_bands(p, val.labels, threshold)
     meta = json.loads((features_dir / "runtime.json").read_text(encoding="utf-8"))
     config = ProbeConfig(
         backbone=str(meta["backbone"]),

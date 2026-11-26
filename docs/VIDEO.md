@@ -41,7 +41,7 @@ upload ──► sniff container (MP4/MOV, WebM/MKV, AVI only) ──► size / 
            encoded vendor markers (e.g. Kling's security.kling.meta_encrypt), re-encode traces
        ──► decode 16 evenly spaced frames (+ about 1/s for the timeline on long clips)
        ──► trim letterbox bars ──► centred 224 px crop per frame ──► CLIP ViT-L/14 (OpenVINO on the iGPU)
-       ──► video probe: logistic regression on [mean | std | temporal] of the frame features
+       ──► video probe: logistic regression on [mean | std] of the frame features
        ──► YuNet faces ──► IoU tracking ──► 5-point alignment ──► CLIP ──► face probe (mean+std per track)
        ──► fusion with container evidence ──► verdict, score, timeline, suspicious frames, faces
 ```
@@ -60,12 +60,17 @@ upload ──► sniff container (MP4/MOV, WebM/MKV, AVI only) ──► size / 
   list, which leaves the claim intact); Runway clips carry one too. A signed
   declaration settles the verdict (`ai_generated`), exactly as for images.
   Re-encoding (any upload to a social platform) removes it.
-* **Frame-level timeline.** The video probe is linear and its first block is
-  the average frame, so the clip logit is exactly the average of per-frame
-  logits (`aggregate.frame_logits`). The timeline shows those per-frame scores
-  (calibrated), plus the still-image detector's score per frame for comparison.
-* **Speed.** About 16-50 CLIP forward passes per clip; 13 frames/s on an Intel
-  Iris Xe with OpenVINO. Measured timings are in the model card.
+* **Frame-level timeline.** The video probe is linear. Its `mean` block (the
+  average frame) splits exactly across frames, and the `std` block (how much
+  the frames vary) adds the same clip-wide amount to every frame, so the clip
+  logit is exactly the average of the per-frame logits (`aggregate.frame_logits`).
+  The timeline shows those per-frame scores (calibrated), plus the still-image
+  detector's score per frame for comparison.
+* **Speed.** 16 to 64 CLIP forward passes per clip (frames plus face crops). A
+  30 s 720p clip takes 5.2 s end to end on an i7-12700H with Intel Iris Xe
+  (OpenVINO GPU, f16): decode 0.9 s, faces 0.2 s, CLIP 4.0 s, probes and
+  fusion 0.1 s (`scripts/benchmark_video.py`; model loading, about 16-46 s,
+  happens once).
 
 ## Result model
 
@@ -99,14 +104,22 @@ mediaforensics video data status
 mediaforensics video extract --view clean --splits val,test,external --until-done
 mediaforensics video extract --view train --splits train --until-done
 mediaforensics video extract --view social --splits test --until-done
-mediaforensics video train                     # writes weights/clip-l14-video-v1
-mediaforensics video evaluate                  # docs/evaluation/video/{metrics.json,summary.md}
+mediaforensics video extract --view matched --splits train,val,test --real-only --until-done
+mediaforensics video extract --clips faces --view clean --splits test --until-done   # CelebV check
+mediaforensics video train --version 1.1.0 --extra-real-view matched   # weights/clip-l14-video-v1
+mediaforensics video evaluate                  # docs/evaluation/video/{metrics.json,summary.md,...}
 mediaforensics video frames-for-image          # $MF_DATA_DIR/video/frames_for_image (see below)
-mediaforensics video faces extract --view train --splits train
-mediaforensics video faces extract --view clean --splits val,test --wild
-mediaforensics video faces train               # writes weights/clip-l14-face-v1
+mediaforensics video faces extract --view train --splits train --aigvd-real train
+mediaforensics video faces extract --view clean --splits val --aigvd-real val
+mediaforensics video faces extract --view clean --splits test --wild
+mediaforensics video faces train --version 1.1.0 --wild-real   # weights/clip-l14-face-v1
 mediaforensics video faces evaluate
 ```
+
+The `matched` view re-encodes real clips at 320-720 px (H.264, CRF 23). Its
+train and val clips go into training and validation (`--extra-real-view`), so
+the probe and its decision bands see real footage at generator-like
+resolutions; its test clips are the resolution control in the evaluation.
 
 AIGVDBench publishes each generator as one multi-gigabyte ZIP. The sampler
 reads each archive's central directory once and then fetches single clips with

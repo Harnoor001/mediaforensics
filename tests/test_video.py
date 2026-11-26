@@ -654,3 +654,15 @@ def test_evaluate_video_end_to_end(tmp_path: Path) -> None:
     assert summary["shortcuts_test"]["width"] == 1.0  # the synthetic data is fully confounded
     assert (out / "summary.md").is_file() and (out / "scores.csv").is_file()
     assert (out / "roc.png").is_file() and (out / "generators.png").is_file()
+
+
+def test_face_bands_open_a_gap_when_validation_separates() -> None:
+    from mediaforensics.video.training.faces import separable_bands
+
+    labels = np.r_[np.zeros(50), np.ones(50)].astype(int)
+    separated = np.r_[np.linspace(0.0, 0.3, 50), np.linspace(0.7, 1.0, 50)]
+    low, high = separable_bands(separated, labels, 0.5)
+    assert 0.29 < low < 0.5 < high < 0.71  # the gap between the classes is inconclusive
+    overlapping = np.r_[np.linspace(0.0, 0.8, 50), np.linspace(0.2, 1.0, 50)]
+    low, high = separable_bands(overlapping, labels, 0.5)
+    assert low < 0.25 and high > 0.75  # 2% tails, as for the other probes

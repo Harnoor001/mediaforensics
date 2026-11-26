@@ -1,0 +1,1526 @@
+{
+  "sets": {
+    "val": {
+      "n": 3435,
+      "n_real": 1625,
+      "n_ai": 1810,
+      "roc_auc": 0.994148746281343,
+      "average_precision": 0.9953816323328678,
+      "accuracy": 0.9723435225618632,
+      "tpr": 0.9795580110497237,
+      "fpr": 0.03569230769230769,
+      "balanced_accuracy": 0.971932851678708,
+      "tpr_at_fpr_1pct": 0.9314917127071823,
+      "tpr_at_fpr_5pct": 0.9834254143646409,
+      "brier": 0.022644745825436786,
+      "ece": 0.004794502242330279,
+      "share_likely_ai": 0.5170305676855895,
+      "share_no_indicators": 0.46550218340611355,
+      "share_inconclusive": 0.01746724890829693,
+      "precision_likely_ai": 0.981418918918919,
+      "precision_no_indicators": 0.9768605378361476,
+      "eer": 0.02971780705482361,
+      "roc_auc_ci": [
+        0.9919276255379772,
+        0.9958890838208213
+      ],
+      "eer_ci": [
+        0.02386769858141245,
+        0.03381062343486245
+      ],
+      "title": "Validation (all sources)"
+    },
+    "val_valsys": {
+      "n": 2035,
+      "n_real": 1225,
+      "n_ai": 810,
+      "roc_auc": 0.9879415469891659,
+      "average_precision": 0.9864742630965612,
+      "accuracy": 0.9601965601965602,
+      "tpr": 0.9666666666666667,
+      "fpr": 0.044081632653061226,
+      "balanced_accuracy": 0.9612925170068027,
+      "tpr_at_fpr_1pct": 0.8827160493827161,
+      "tpr_at_fpr_5pct": 0.9666666666666667,
+      "brier": 0.03155030834234598,
+      "ece": 0.01228035186602618,
+      "share_likely_ai": 0.39017199017199017,
+      "share_no_indicators": 0.5862407862407862,
+      "share_inconclusive": 0.023587223587223538,
+      "precision_likely_ai": 0.9596977329974811,
+      "precision_no_indicators": 0.9773679798826488,
+      "eer": 0.040161249685059214,
+      "roc_auc_ci": [
+        0.9830783334666136,
+        0.991677736691762
+      ],
+      "eer_ci": [
+        0.0318616403354253,
+        0.049904688275662745
+      ],
+      "title": "Validation: systems not used for training"
+    },
+    "asv19_heldout": {
+      "n": 810,
+      "n_real": 374,
+      "n_ai": 436,
+      "roc_auc": 0.7895795515871069,
+      "average_precision": 0.8449498117195972,
+      "accuracy": 0.6753086419753086,
+      "tpr": 0.44036697247706424,
+      "fpr": 0.05080213903743316,
+      "balanced_accuracy": 0.6947824167198156,
+      "tpr_at_fpr_1pct": 0.31422018348623854,
+      "tpr_at_fpr_5pct": 0.44036697247706424,
+      "brier": 0.2944739157282298,
+      "ece": 0.30710821172561587,
+      "share_likely_ai": 0.20493827160493827,
+      "share_no_indicators": 0.7234567901234568,
+      "share_inconclusive": 0.07160493827160497,
+      "precision_likely_ai": 0.9578313253012049,
+      "precision_no_indicators": 0.6023890784982935,
+      "eer": 0.29251091595937795,
+      "roc_auc_ci": [
+        0.76274255001272,
+        0.8159501330618735
+      ],
+      "eer_ci": [
+        0.2653965560427096,
+        0.32714014684866705
+      ],
+      "title": "ASVspoof 2019 LA: held-out systems A10, A17-A19"
+    },
+    "asv19_seen": {
+      "n": 576,
+      "n_real": 374,
+      "n_ai": 202,
+      "roc_auc": 0.9954995499549956,
+      "average_precision": 0.9934800966981222,
+      "accuracy": 0.9583333333333334,
+      "tpr": 0.9752475247524752,
+      "fpr": 0.05080213903743316,
+      "balanced_accuracy": 0.962222692857521,
+      "tpr_at_fpr_1pct": 0.9603960396039604,
+      "tpr_at_fpr_5pct": 0.9702970297029703,
+      "brier": 0.022517943399356297,
+      "ece": 0.01805701398910701,
+      "share_likely_ai": 0.3489583333333333,
+      "share_no_indicators": 0.6215277777777778,
+      "share_inconclusive": 0.02951388888888895,
+      "precision_likely_ai": 0.9651741293532339,
+      "precision_no_indicators": 0.9860335195530726,
+      "eer": 0.03470641181765237,
+      "roc_auc_ci": [
+        0.9907225100309374,
+        0.9988836998067177
+      ],
+      "eer_ci": [
+        0.015444444086232573,
+        0.053666906610837034
+      ],
+      "title": "ASVspoof 2019 LA: training systems, unseen speakers"
+    },
+    "asv5_heldout": {
+      "n": 640,
+      "n_real": 298,
+      "n_ai": 342,
+      "roc_auc": 0.9806997919855567,
+      "average_precision": 0.9824867286630702,
+      "accuracy": 0.915625,
+      "tpr": 0.9707602339181286,
+      "fpr": 0.1476510067114094,
+      "balanced_accuracy": 0.9115546136033597,
+      "tpr_at_fpr_1pct": 0.6988304093567251,
+      "tpr_at_fpr_5pct": 0.8742690058479532,
+      "brier": 0.055761908648708516,
+      "ece": 0.037608184388146344,
+      "share_likely_ai": 0.55625,
+      "share_no_indicators": 0.403125,
+      "share_inconclusive": 0.04062499999999997,
+      "precision_likely_ai": 0.9185393258426966,
+      "precision_no_indicators": 0.9651162790697675,
+      "eer": 0.06718277797401784,
+      "roc_auc_ci": [
+        0.9710090727374083,
+        0.9885066534935224
+      ],
+      "eer_ci": [
+        0.04838665506269119,
+        0.09058924291619848
+      ],
+      "title": "ASVspoof 5: held-out attacks A25-A32"
+    },
+    "mlaad_heldout": {
+      "n": 2174,
+      "n_real": 675,
+      "n_ai": 1499,
+      "roc_auc": 0.999083833666889,
+      "average_precision": 0.9996002900706564,
+      "accuracy": 0.984820607175713,
+      "tpr": 0.9833222148098733,
+      "fpr": 0.011851851851851851,
+      "balanced_accuracy": 0.9857351814790107,
+      "tpr_at_fpr_1pct": 0.9766511007338226,
+      "tpr_at_fpr_5pct": 0.9953302201467645,
+      "brier": 0.013683053007226132,
+      "ece": 0.023733183608098354,
+      "share_likely_ai": 0.672033118675253,
+      "share_no_indicators": 0.31646734130634774,
+      "share_inconclusive": 0.011499540018399312,
+      "precision_likely_ai": 0.997946611909651,
+      "precision_no_indicators": 0.9680232558139534,
+      "eer": 0.013337780742717367,
+      "roc_auc_ci": [
+        0.9985496095577028,
+        0.9995806049804644
+      ],
+      "eer_ci": [
+        0.009830416541681673,
+        0.019534513526192548
+      ],
+      "title": "MLAAD English: 15 held-out TTS systems"
+    },
+    "mlaad_de": {
+      "n": 1566,
+      "n_real": 738,
+      "n_ai": 828,
+      "roc_auc": 0.9777944699736851,
+      "average_precision": 0.9819816074410203,
+      "accuracy": 0.9495530012771393,
+      "tpr": 0.9396135265700483,
+      "fpr": 0.03929539295392954,
+      "balanced_accuracy": 0.9501590668080593,
+      "tpr_at_fpr_1pct": 0.8768115942028986,
+      "tpr_at_fpr_5pct": 0.9420289855072463,
+      "brier": 0.0433619623593721,
+      "ece": 0.027824525305198706,
+      "share_likely_ai": 0.4948914431673052,
+      "share_no_indicators": 0.48020434227330777,
+      "share_inconclusive": 0.02490421455938696,
+      "precision_likely_ai": 0.9806451612903225,
+      "precision_no_indicators": 0.9348404255319149,
+      "eer": 0.05487804878048782,
+      "roc_auc_ci": [
+        0.9682543732906709,
+        0.9853858576568122
+      ],
+      "eer_ci": [
+        0.043332449628844104,
+        0.07091428825803828
+      ],
+      "title": "MLAAD German: 15 systems (cross-language)"
+    },
+    "itw": {
+      "n": 5994,
+      "n_real": 3743,
+      "n_ai": 2251,
+      "roc_auc": 0.9813221612076587,
+      "average_precision": 0.9736371442338754,
+      "accuracy": 0.9429429429429429,
+      "tpr": 0.9204797867614394,
+      "fpr": 0.04354795618487844,
+      "balanced_accuracy": 0.9384659152882805,
+      "tpr_at_fpr_1pct": 0.8107507774322523,
+      "tpr_at_fpr_5pct": 0.9271434917814305,
+      "brier": 0.044294390186270426,
+      "ece": 0.018002220041051793,
+      "share_likely_ai": 0.34134134134134136,
+      "share_no_indicators": 0.6236236236236237,
+      "share_inconclusive": 0.03503503503503502,
+      "precision_likely_ai": 0.9628543499511242,
+      "precision_no_indicators": 0.9550561797752809,
+      "eer": 0.064312794515407,
+      "roc_auc_ci": [
+        0.9776225940666382,
+        0.9846913342175937
+      ],
+      "eer_ci": [
+        0.057557133595912316,
+        0.0703774549268856
+      ],
+      "title": "In-the-Wild (real-world deepfakes)"
+    },
+    "librispeech": {
+      "n": 600,
+      "n_real": 600,
+      "n_ai": 0,
+      "roc_auc": null,
+      "average_precision": null,
+      "accuracy": 0.9983333333333333,
+      "tpr": null,
+      "fpr": 0.0016666666666666668,
+      "balanced_accuracy": null,
+      "tpr_at_fpr_1pct": null,
+      "tpr_at_fpr_5pct": null,
+      "brier": null,
+      "ece": 0.009778101841242703,
+      "share_likely_ai": 0.0,
+      "share_no_indicators": 0.9966666666666667,
+      "share_inconclusive": 0.0033333333333332993,
+      "precision_likely_ai": null,
+      "precision_no_indicators": 1.0,
+      "eer": null,
+      "title": "LibriSpeech test-clean/other (real only)"
+    },
+    "peoples": {
+      "n": 400,
+      "n_real": 400,
+      "n_ai": 0,
+      "roc_auc": null,
+      "average_precision": null,
+      "accuracy": 0.9625,
+      "tpr": null,
+      "fpr": 0.0375,
+      "balanced_accuracy": null,
+      "tpr_at_fpr_1pct": null,
+      "tpr_at_fpr_5pct": null,
+      "brier": null,
+      "ece": 0.04858669999971588,
+      "share_likely_ai": 0.0225,
+      "share_no_indicators": 0.96,
+      "share_inconclusive": 0.01750000000000007,
+      "precision_likely_ai": 0.0,
+      "precision_no_indicators": 1.0,
+      "eer": null,
+      "title": "People's Speech test (real only: lectures, meetings, radio)"
+    }
+  },
+  "systems": {
+    "val": {
+      "A07": {
+        "n": 16,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999669274984713,
+        "native_sr": 16000
+      },
+      "A08": {
+        "n": 12,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999955155723361,
+        "native_sr": 16000
+      },
+      "A09": {
+        "n": 10,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999998289624321,
+        "native_sr": 16000
+      },
+      "A11": {
+        "n": 8,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999977378481354,
+        "native_sr": 16000
+      },
+      "A12": {
+        "n": 13,
+        "detected": 0.9230769230769231,
+        "likely_band": 0.8461538461538461,
+        "no_indicator_band": 0.07692307692307693,
+        "median_p": 0.9934472671682304,
+        "native_sr": 16000
+      },
+      "A13": {
+        "n": 67,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9998654711268506,
+        "native_sr": 16000
+      },
+      "A14": {
+        "n": 15,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999591049842188,
+        "native_sr": 16000
+      },
+      "A15": {
+        "n": 13,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999859365345336,
+        "native_sr": 16000
+      },
+      "A16": {
+        "n": 11,
+        "detected": 0.8181818181818182,
+        "likely_band": 0.8181818181818182,
+        "no_indicator_band": 0.18181818181818182,
+        "median_p": 0.9835082315855442,
+        "native_sr": 16000
+      },
+      "A17": {
+        "n": 21,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9993414272428908,
+        "native_sr": 16000
+      },
+      "A18": {
+        "n": 29,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9963498700544255,
+        "native_sr": 16000
+      },
+      "A19": {
+        "n": 16,
+        "detected": 0.9375,
+        "likely_band": 0.9375,
+        "no_indicator_band": 0.0625,
+        "median_p": 0.9994120309844505,
+        "native_sr": 16000
+      },
+      "A20": {
+        "n": 19,
+        "detected": 0.9473684210526315,
+        "likely_band": 0.9473684210526315,
+        "no_indicator_band": 0.05263157894736842,
+        "median_p": 0.9996283181440337,
+        "native_sr": 16000
+      },
+      "A21": {
+        "n": 24,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999989105622886,
+        "native_sr": 16000
+      },
+      "A22": {
+        "n": 28,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999986657307156,
+        "native_sr": 16000
+      },
+      "A23": {
+        "n": 53,
+        "detected": 1.0,
+        "likely_band": 0.9811320754716981,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9998819611387301,
+        "native_sr": 16000
+      },
+      "A24": {
+        "n": 43,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999117875589954,
+        "native_sr": 16000
+      },
+      "Cartesia.ai (Sonic-3)": {
+        "n": 25,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9989626456186821,
+        "native_sr": 16000
+      },
+      "Chatterbox": {
+        "n": 20,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9966788945478405,
+        "native_sr": 16000
+      },
+      "DeepGram": {
+        "n": 22,
+        "detected": 0.9545454545454546,
+        "likely_band": 0.9090909090909091,
+        "no_indicator_band": 0.045454545454545456,
+        "median_p": 0.9949587452091331,
+        "native_sr": 16000
+      },
+      "Edge-TTS": {
+        "n": 23,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9995111999023828,
+        "native_sr": 16000
+      },
+      "FishTTS": {
+        "n": 48,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9990322351108798,
+        "native_sr": 16000
+      },
+      "Higgs-Audio-V2": {
+        "n": 41,
+        "detected": 0.975609756097561,
+        "likely_band": 0.9512195121951219,
+        "no_indicator_band": 0.024390243902439025,
+        "median_p": 0.9779147191781177,
+        "native_sr": 16000
+      },
+      "Index-TTS-1.5": {
+        "n": 18,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9896594504523861,
+        "native_sr": 16000
+      },
+      "Index-TTS-2.0": {
+        "n": 24,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9934821976569642,
+        "native_sr": 16000
+      },
+      "Kani-TTS-370M": {
+        "n": 23,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9804779975098116,
+        "native_sr": 16000
+      },
+      "Kitten-TTS-Nano-0.2": {
+        "n": 30,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999995479522673,
+        "native_sr": 16000
+      },
+      "Kyutai-TTS": {
+        "n": 16,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9933484937070322,
+        "native_sr": 16000
+      },
+      "Llasa-1B-Multilingual": {
+        "n": 30,
+        "detected": 1.0,
+        "likely_band": 0.9666666666666667,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9970962589873873,
+        "native_sr": 16000
+      },
+      "Llasa-8B": {
+        "n": 16,
+        "detected": 0.9375,
+        "likely_band": 0.875,
+        "no_indicator_band": 0.0625,
+        "median_p": 0.9535946519875216,
+        "native_sr": 16000
+      },
+      "Mars5": {
+        "n": 25,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999419805205445,
+        "native_sr": 16000
+      },
+      "Marvis-TTS": {
+        "n": 25,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999772601302683,
+        "native_sr": 16000
+      },
+      "MatchaTTS": {
+        "n": 49,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9997297819648608,
+        "native_sr": 16000
+      },
+      "Maya1 TTS": {
+        "n": 26,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999925876466464,
+        "native_sr": 16000
+      },
+      "MegaTTS3": {
+        "n": 24,
+        "detected": 0.9166666666666666,
+        "likely_band": 0.9166666666666666,
+        "no_indicator_band": 0.08333333333333333,
+        "median_p": 0.9923018475371483,
+        "native_sr": 16000
+      },
+      "MeloTTS": {
+        "n": 10,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999678705677489,
+        "native_sr": 16000
+      },
+      "Metavoice-1B": {
+        "n": 19,
+        "detected": 1.0,
+        "likely_band": 0.9473684210526315,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9496606097451172,
+        "native_sr": 16000
+      },
+      "Microsoft VibeVoice Large": {
+        "n": 17,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9966099286368894,
+        "native_sr": 16000
+      },
+      "MiniCPM-o-2.6": {
+        "n": 47,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999984080801711,
+        "native_sr": 16000
+      },
+      "Nari Dia-1.6B": {
+        "n": 21,
+        "detected": 1.0,
+        "likely_band": 0.9523809523809523,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9927888876427735,
+        "native_sr": 16000
+      },
+      "Nari Dia2": {
+        "n": 16,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9996882772578974,
+        "native_sr": 16000
+      },
+      "NeuTTS-Air": {
+        "n": 40,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9997788656687964,
+        "native_sr": 16000
+      },
+      "OpenVoiceV2": {
+        "n": 53,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999451775507955,
+        "native_sr": 16000
+      },
+      "RVC": {
+        "n": 28,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9994744366129404,
+        "native_sr": 16000
+      },
+      "Resemble.ai (April 12th, 2025)": {
+        "n": 22,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999104344253967,
+        "native_sr": 16000
+      },
+      "Ringg Squirrel TTS v1.0": {
+        "n": 24,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9998514591085481,
+        "native_sr": 16000
+      },
+      "Spark-TTS-0.5B": {
+        "n": 30,
+        "detected": 0.9666666666666667,
+        "likely_band": 0.8666666666666667,
+        "no_indicator_band": 0.03333333333333333,
+        "median_p": 0.9276571370510649,
+        "native_sr": 16000
+      },
+      "Veena": {
+        "n": 20,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999848825056887,
+        "native_sr": 16000
+      },
+      "VoxCPM-0.5B": {
+        "n": 62,
+        "detected": 0.9193548387096774,
+        "likely_band": 0.8709677419354839,
+        "no_indicator_band": 0.08064516129032258,
+        "median_p": 0.8808757187182295,
+        "native_sr": 16000
+      },
+      "Voxtream": {
+        "n": 20,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999327788198231,
+        "native_sr": 16000
+      },
+      "WhisperSpeech": {
+        "n": 15,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9997692021091615,
+        "native_sr": 16000
+      },
+      "ZipVoice": {
+        "n": 57,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9983239356978232,
+        "native_sr": 16000
+      },
+      "e2-tts": {
+        "n": 23,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9995538435334406,
+        "native_sr": 16000
+      },
+      "f5-tts": {
+        "n": 40,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999509204833703,
+        "native_sr": 16000
+      },
+      "facebook_mms-tts-eng": {
+        "n": 48,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9915565352585851,
+        "native_sr": 16000
+      },
+      "griffin_lim": {
+        "n": 44,
+        "detected": 0.5227272727272727,
+        "likely_band": 0.22727272727272727,
+        "no_indicator_band": 0.4772727272727273,
+        "median_p": 0.3636476791305885,
+        "native_sr": 16000
+      },
+      "kokoro": {
+        "n": 27,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999086995030468,
+        "native_sr": 16000
+      },
+      "microsoft_speecht5_tts": {
+        "n": 59,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9996020907905443,
+        "native_sr": 16000
+      },
+      "minimax_speech-02-turbo": {
+        "n": 22,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9987497172972488,
+        "native_sr": 16000
+      },
+      "parler_tts_mini_v0.1": {
+        "n": 16,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9992033534098559,
+        "native_sr": 16000
+      },
+      "parler_tts_mini_v1": {
+        "n": 15,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.99965360292688,
+        "native_sr": 16000
+      },
+      "sesame_csm": {
+        "n": 17,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9973887348716777,
+        "native_sr": 16000
+      },
+      "suno_bark": {
+        "n": 59,
+        "detected": 1.0,
+        "likely_band": 0.9491525423728814,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9967207479452644,
+        "native_sr": 16000
+      },
+      "suno_bark-small": {
+        "n": 17,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999214541725717,
+        "native_sr": 16000
+      },
+      "vixTTS": {
+        "n": 22,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999143515468476,
+        "native_sr": 16000
+      },
+      "zonosTTS-v0.1": {
+        "n": 17,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9805587307570737,
+        "native_sr": 16000
+      }
+    },
+    "val_valsys": {
+      "A13": {
+        "n": 67,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9998654711268506,
+        "native_sr": 16000
+      },
+      "A23": {
+        "n": 53,
+        "detected": 1.0,
+        "likely_band": 0.9811320754716981,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9998819611387301,
+        "native_sr": 16000
+      },
+      "A24": {
+        "n": 43,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999117875589954,
+        "native_sr": 16000
+      },
+      "FishTTS": {
+        "n": 48,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9990322351108798,
+        "native_sr": 16000
+      },
+      "Higgs-Audio-V2": {
+        "n": 41,
+        "detected": 0.975609756097561,
+        "likely_band": 0.9512195121951219,
+        "no_indicator_band": 0.024390243902439025,
+        "median_p": 0.9779147191781177,
+        "native_sr": 16000
+      },
+      "MatchaTTS": {
+        "n": 49,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999729781603499,
+        "native_sr": 16000
+      },
+      "MiniCPM-o-2.6": {
+        "n": 47,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999984080801711,
+        "native_sr": 16000
+      },
+      "NeuTTS-Air": {
+        "n": 40,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9997788656687964,
+        "native_sr": 16000
+      },
+      "OpenVoiceV2": {
+        "n": 53,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999451775507955,
+        "native_sr": 16000
+      },
+      "VoxCPM-0.5B": {
+        "n": 62,
+        "detected": 0.9193548387096774,
+        "likely_band": 0.8709677419354839,
+        "no_indicator_band": 0.08064516129032258,
+        "median_p": 0.8808757187182295,
+        "native_sr": 16000
+      },
+      "ZipVoice": {
+        "n": 57,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9983239356978232,
+        "native_sr": 16000
+      },
+      "f5-tts": {
+        "n": 40,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999509204833703,
+        "native_sr": 16000
+      },
+      "facebook_mms-tts-eng": {
+        "n": 48,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9915565352585851,
+        "native_sr": 16000
+      },
+      "griffin_lim": {
+        "n": 44,
+        "detected": 0.5227272727272727,
+        "likely_band": 0.22727272727272727,
+        "no_indicator_band": 0.4772727272727273,
+        "median_p": 0.3636476791305885,
+        "native_sr": 16000
+      },
+      "microsoft_speecht5_tts": {
+        "n": 59,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9996020907905443,
+        "native_sr": 16000
+      },
+      "suno_bark": {
+        "n": 59,
+        "detected": 1.0,
+        "likely_band": 0.9491525423728814,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9967207479452644,
+        "native_sr": 16000
+      }
+    },
+    "asv19_heldout": {
+      "A10": {
+        "n": 102,
+        "detected": 0.9019607843137255,
+        "likely_band": 0.7745098039215687,
+        "no_indicator_band": 0.0784313725490196,
+        "median_p": 0.8630209736857676,
+        "native_sr": 16000
+      },
+      "A17": {
+        "n": 114,
+        "detected": 0.5526315789473685,
+        "likely_band": 0.4649122807017544,
+        "no_indicator_band": 0.4298245614035088,
+        "median_p": 0.5387043061397838,
+        "native_sr": 16000
+      },
+      "A18": {
+        "n": 107,
+        "detected": 0.17757009345794392,
+        "likely_band": 0.1308411214953271,
+        "no_indicator_band": 0.7850467289719626,
+        "median_p": 0.021412907293074834,
+        "native_sr": 16000
+      },
+      "A19": {
+        "n": 113,
+        "detected": 0.1592920353982301,
+        "likely_band": 0.11504424778761062,
+        "no_indicator_band": 0.8141592920353983,
+        "median_p": 0.00904943134133867,
+        "native_sr": 16000
+      }
+    },
+    "asv19_seen": {
+      "A07": {
+        "n": 25,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999331029276675,
+        "native_sr": 16000
+      },
+      "A08": {
+        "n": 29,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999945669621458,
+        "native_sr": 16000
+      },
+      "A09": {
+        "n": 25,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999997350628802,
+        "native_sr": 16000
+      },
+      "A11": {
+        "n": 29,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9997328757165981,
+        "native_sr": 16000
+      },
+      "A12": {
+        "n": 22,
+        "detected": 0.9090909090909091,
+        "likely_band": 0.8181818181818182,
+        "no_indicator_band": 0.09090909090909091,
+        "median_p": 0.9929942054507495,
+        "native_sr": 16000
+      },
+      "A14": {
+        "n": 27,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999951403754831,
+        "native_sr": 16000
+      },
+      "A15": {
+        "n": 22,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999981452190493,
+        "native_sr": 16000
+      },
+      "A16": {
+        "n": 23,
+        "detected": 0.8695652173913043,
+        "likely_band": 0.8260869565217391,
+        "no_indicator_band": 0.13043478260869565,
+        "median_p": 0.9805141239007749,
+        "native_sr": 16000
+      }
+    },
+    "asv5_heldout": {
+      "A25": {
+        "n": 44,
+        "detected": 0.9772727272727273,
+        "likely_band": 0.9772727272727273,
+        "no_indicator_band": 0.022727272727272728,
+        "median_p": 0.999099955754587,
+        "native_sr": 16000
+      },
+      "A26": {
+        "n": 47,
+        "detected": 0.9787234042553191,
+        "likely_band": 0.9787234042553191,
+        "no_indicator_band": 0.02127659574468085,
+        "median_p": 0.999916461571263,
+        "native_sr": 16000
+      },
+      "A27": {
+        "n": 42,
+        "detected": 0.9523809523809523,
+        "likely_band": 0.9285714285714286,
+        "no_indicator_band": 0.047619047619047616,
+        "median_p": 0.9974841033853412,
+        "native_sr": 16000
+      },
+      "A28": {
+        "n": 48,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9985072223636061,
+        "native_sr": 16000
+      },
+      "A29": {
+        "n": 35,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999947422530803,
+        "native_sr": 16000
+      },
+      "A30": {
+        "n": 46,
+        "detected": 0.9347826086956522,
+        "likely_band": 0.8695652173913043,
+        "no_indicator_band": 0.06521739130434782,
+        "median_p": 0.984823389575233,
+        "native_sr": 16000
+      },
+      "A31": {
+        "n": 37,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9995631488481238,
+        "native_sr": 16000
+      },
+      "A32": {
+        "n": 43,
+        "detected": 0.9302325581395349,
+        "likely_band": 0.9069767441860465,
+        "no_indicator_band": 0.046511627906976744,
+        "median_p": 0.9475650534810224,
+        "native_sr": 16000
+      }
+    },
+    "mlaad_heldout": {
+      "FireRedTTS-2.0": {
+        "n": 100,
+        "detected": 0.97,
+        "likely_band": 0.97,
+        "no_indicator_band": 0.03,
+        "median_p": 0.9936270500350881,
+        "native_sr": 16000
+      },
+      "Indri-TTS-0.1": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999143650208138,
+        "native_sr": 16000
+      },
+      "Kitten-TTS-Nano-0.1": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999999290690011,
+        "native_sr": 16000
+      },
+      "Microsoft VibeVoice 1.5B": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9963885225413105,
+        "native_sr": 16000
+      },
+      "Openaudio-S1-Mini": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9982294097460473,
+        "native_sr": 16000
+      },
+      "OuteTTS": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9996857533830973,
+        "native_sr": 16000
+      },
+      "Qwen2.5-Omni": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 0.99,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9925846714150405,
+        "native_sr": 16000
+      },
+      "SoulX-Podcast": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 0.99,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9912002284227324,
+        "native_sr": 16000
+      },
+      "Step-Audio-EditX": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9990088881489234,
+        "native_sr": 16000
+      },
+      "Supertonic": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999849961095992,
+        "native_sr": 16000
+      },
+      "VoxCPM-1.5": {
+        "n": 100,
+        "detected": 0.85,
+        "likely_band": 0.78,
+        "no_indicator_band": 0.12,
+        "median_p": 0.826913978434445,
+        "native_sr": 16000
+      },
+      "minimax_speech-2.6-hd": {
+        "n": 100,
+        "detected": 0.95,
+        "likely_band": 0.92,
+        "no_indicator_band": 0.05,
+        "median_p": 0.9924447787399808,
+        "native_sr": 16000
+      },
+      "optispeech": {
+        "n": 99,
+        "detected": 1.0,
+        "likely_band": 0.9595959595959596,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9777452678089845,
+        "native_sr": 16000
+      },
+      "orpheus-tts-0.1-finetune": {
+        "n": 100,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9999407131757302,
+        "native_sr": 16000
+      },
+      "parler_tts_large_v1": {
+        "n": 100,
+        "detected": 0.98,
+        "likely_band": 0.98,
+        "no_indicator_band": 0.02,
+        "median_p": 0.9995133068821229,
+        "native_sr": 16000
+      }
+    },
+    "mlaad_de": {
+      "CaroTTS": {
+        "n": 58,
+        "detected": 0.9827586206896551,
+        "likely_band": 0.9827586206896551,
+        "no_indicator_band": 0.017241379310344827,
+        "median_p": 0.9727374520633112,
+        "native_sr": 16000
+      },
+      "Cartesia.ai (Sonic-3)": {
+        "n": 55,
+        "detected": 1.0,
+        "likely_band": 0.9636363636363636,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9964431947655021,
+        "native_sr": 16000
+      },
+      "Chatterbox Multilingual": {
+        "n": 52,
+        "detected": 0.9807692307692307,
+        "likely_band": 0.9423076923076923,
+        "no_indicator_band": 0.019230769230769232,
+        "median_p": 0.9907715200697509,
+        "native_sr": 16000
+      },
+      "Edge-TTS": {
+        "n": 64,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9995087538960725,
+        "native_sr": 16000
+      },
+      "FishTTS": {
+        "n": 52,
+        "detected": 0.9807692307692307,
+        "likely_band": 0.9807692307692307,
+        "no_indicator_band": 0.019230769230769232,
+        "median_p": 0.9923211206134916,
+        "native_sr": 16000
+      },
+      "Higgs-Audio-V2": {
+        "n": 60,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.98505761778842,
+        "native_sr": 16000
+      },
+      "Kani-TTS-370M": {
+        "n": 53,
+        "detected": 0.9811320754716981,
+        "likely_band": 0.8867924528301887,
+        "no_indicator_band": 0.018867924528301886,
+        "median_p": 0.9451126773298749,
+        "native_sr": 16000
+      },
+      "Kartoffelbox": {
+        "n": 50,
+        "detected": 1.0,
+        "likely_band": 0.98,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9937528542191034,
+        "native_sr": 16000
+      },
+      "Llasa-1B-Multilingual": {
+        "n": 53,
+        "detected": 0.9433962264150944,
+        "likely_band": 0.9245283018867925,
+        "no_indicator_band": 0.05660377358490566,
+        "median_p": 0.997283610294454,
+        "native_sr": 16000
+      },
+      "NVidia Magpie-TTS Multilingual": {
+        "n": 54,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9972582400927295,
+        "native_sr": 16000
+      },
+      "OuteTTS": {
+        "n": 54,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9991691246762258,
+        "native_sr": 16000
+      },
+      "RVC": {
+        "n": 54,
+        "detected": 1.0,
+        "likely_band": 0.9814814814814815,
+        "no_indicator_band": 0.0,
+        "median_p": 0.999446941728213,
+        "native_sr": 16000
+      },
+      "Resemble.ai (April 12th, 2025)": {
+        "n": 54,
+        "detected": 1.0,
+        "likely_band": 0.9814814814814815,
+        "no_indicator_band": 0.0,
+        "median_p": 0.99971315686719,
+        "native_sr": 16000
+      },
+      "facebook_mms-tts-deu": {
+        "n": 51,
+        "detected": 1.0,
+        "likely_band": 1.0,
+        "no_indicator_band": 0.0,
+        "median_p": 0.9896846749530828,
+        "native_sr": 16000
+      },
+      "griffin_lim": {
+        "n": 64,
+        "detected": 0.328125,
+        "likely_band": 0.25,
+        "no_indicator_band": 0.65625,
+        "median_p": 0.10669569742103469,
+        "native_sr": 16000
+      }
+    },
+    "itw": {
+      "itw-deepfake": {
+        "n": 2251,
+        "detected": 0.9204797867614394,
+        "likely_band": 0.8751665926254998,
+        "no_indicator_band": 0.07463349622390049,
+        "median_p": 0.986387179599944,
+        "native_sr": 16000
+      }
+    }
+  },
+  "codecs": {
+    "-": {
+      "n": 187,
+      "eer": 0.01575630252100843,
+      "fpr": 0.07352941176470588,
+      "tpr": 0.9915966386554622
+    },
+    "C01": {
+      "n": 62,
+      "eer": 0.04700854700854702,
+      "fpr": 0.15384615384615385,
+      "tpr": 0.9722222222222222
+    },
+    "C02": {
+      "n": 57,
+      "eer": 0.05129870129870131,
+      "fpr": 0.13636363636363635,
+      "tpr": 1.0
+    },
+    "C03": {
+      "n": 42,
+      "eer": 0.04545454545454547,
+      "fpr": 0.05,
+      "tpr": 0.9090909090909091
+    },
+    "C04": {
+      "n": 72,
+      "eer": 0.14039408866995076,
+      "fpr": 0.5,
+      "tpr": 0.9827586206896551
+    },
+    "C05": {
+      "n": 50,
+      "eer": 0.07499999999999998,
+      "fpr": 0.1,
+      "tpr": 1.0
+    },
+    "C06": {
+      "n": 46,
+      "eer": 0.0,
+      "fpr": 0.06666666666666667,
+      "tpr": 1.0
+    },
+    "C07": {
+      "n": 53,
+      "eer": 0.12826797385620914,
+      "fpr": 0.5294117647058824,
+      "tpr": 1.0
+    },
+    "C08": {
+      "n": 54,
+      "eer": 0.09307359307359309,
+      "fpr": 0.23809523809523808,
+      "tpr": 0.9393939393939394
+    },
+    "C09": {
+      "n": 57,
+      "eer": 0.052339901477832525,
+      "fpr": 0.07142857142857142,
+      "tpr": 0.9310344827586207
+    },
+    "C10": {
+      "n": 57,
+      "eer": 0.013513513513513487,
+      "fpr": 0.05,
+      "tpr": 0.972972972972973
+    },
+    "C11": {
+      "n": 60,
+      "eer": 0.048821548821548794,
+      "fpr": 0.14814814814814814,
+      "tpr": 1.0
+    }
+  },
+  "shortcuts_test": {
+    "asv19": {
+      "n": 1012,
+      "lead_s": 0.769,
+      "trail_s": 0.699,
+      "duration_s": 0.587,
+      "speech_s": 0.555,
+      "level_db": 0.514,
+      "native_sr": 0.5,
+      "codec": 0.5,
+      "probe": 0.855,
+      "probe_vs_lead_corr_bonafide": 0.066
+    },
+    "asv5": {
+      "n": 797,
+      "lead_s": 0.503,
+      "trail_s": 0.527,
+      "duration_s": 0.506,
+      "speech_s": 0.508,
+      "level_db": 0.507,
+      "native_sr": 0.5,
+      "codec": 0.584,
+      "probe": 0.986,
+      "probe_vs_lead_corr_bonafide": 0.045
+    },
+    "itw": {
+      "n": 5994,
+      "lead_s": 0.634,
+      "trail_s": 0.637,
+      "duration_s": 0.62,
+      "speech_s": 0.611,
+      "level_db": 0.653,
+      "native_sr": 0.5,
+      "codec": 0.5,
+      "probe": 0.981,
+      "probe_vs_lead_corr_bonafide": 0.091
+    },
+    "mlaad": {
+      "n": 3976,
+      "lead_s": 0.808,
+      "trail_s": 0.831,
+      "duration_s": 0.522,
+      "speech_s": 0.512,
+      "level_db": 0.71,
+      "native_sr": 0.5,
+      "codec": 0.5,
+      "probe": 0.991,
+      "probe_vs_lead_corr_bonafide": -0.242
+    }
+  },
+  "shortcuts_train": {
+    "asv19": {
+      "n": 1549,
+      "lead_s": 0.959,
+      "trail_s": 0.658,
+      "duration_s": 0.611,
+      "speech_s": 0.592,
+      "level_db": 0.598,
+      "native_sr": 0.5,
+      "codec": 0.5
+    },
+    "asv5": {
+      "n": 1065,
+      "lead_s": 0.512,
+      "trail_s": 0.531,
+      "duration_s": 0.502,
+      "speech_s": 0.506,
+      "level_db": 0.599,
+      "native_sr": 0.5,
+      "codec": 0.559
+    },
+    "mlaad": {
+      "n": 3772,
+      "lead_s": 0.944,
+      "trail_s": 0.832,
+      "duration_s": 0.53,
+      "speech_s": 0.517,
+      "level_db": 0.675,
+      "native_sr": 0.5,
+      "codec": 0.5
+    }
+  }
+}

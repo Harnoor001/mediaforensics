@@ -111,7 +111,14 @@ EVAL_SETS: tuple[EvalSet, ...] = (
         "test",
         lambda f: _src(f, "librispeech"),
     ),
+    EvalSet(
+        "peoples",
+        "People's Speech test (real only: lectures, meetings, radio)",
+        "test",
+        lambda f: _src(f, "peoples"),
+    ),
 )
+BOOTSTRAP = 200
 
 
 def clip_probabilities(probe: LinearProbe, fs: AudioFeatureSet) -> np.ndarray:
@@ -124,7 +131,29 @@ def set_metrics(probe: LinearProbe, fs: AudioFeatureSet) -> dict[str, Any]:
     y = fs.labels
     out = binary_metrics(y, p, cfg.threshold, cfg.band_low, cfg.band_high)
     out["eer"] = eer(y, p)
+    out.update(bootstrap_ci(y, p))
     return out
+
+
+def bootstrap_ci(y: np.ndarray, p: np.ndarray, rounds: int = BOOTSTRAP) -> dict[str, Any]:
+    """95% percentile intervals for ROC-AUC and EER (clips resampled with replacement)."""
+    from sklearn.metrics import roc_auc_score
+
+    y = np.asarray(y).astype(int)
+    if y.min() == y.max():
+        return {}
+    rng = np.random.default_rng(0)
+    aucs, eers = [], []
+    for _ in range(rounds):
+        idx = rng.integers(0, len(y), len(y))
+        if y[idx].min() == y[idx].max():
+            continue
+        aucs.append(roc_auc_score(y[idx], p[idx]))
+        eers.append(eer(y[idx], p[idx]))
+    return {
+        "roc_auc_ci": [float(np.percentile(aucs, 2.5)), float(np.percentile(aucs, 97.5))],
+        "eer_ci": [float(np.percentile(eers, 2.5)), float(np.percentile(eers, 97.5))],
+    }
 
 
 def per_system(probe: LinearProbe, fs: AudioFeatureSet) -> dict[str, dict[str, Any]]:

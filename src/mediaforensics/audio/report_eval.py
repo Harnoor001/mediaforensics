@@ -17,6 +17,7 @@ ORDER = (
     "mlaad_de",
     "itw",
     "librispeech",
+    "peoples",
 )
 SYSTEM_CHARTS = (
     ("asv19_heldout", "ASVspoof 2019 LA held-out systems"),
@@ -36,7 +37,8 @@ def _num(v: float | None) -> str:
 
 def results_table(results: dict[str, Any]) -> list[str]:
     lines = [
-        "| Evaluation set | Clips | ROC-AUC | EER | Balanced accuracy | Spoof caught at 5% FPR "
+        "| Evaluation set | Clips | ROC-AUC (95% CI) | EER (95% CI) | Balanced accuracy | "
+        "Spoof caught at 5% FPR "
         "| Real flagged | Spoof caught |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -45,8 +47,11 @@ def results_table(results: dict[str, Any]) -> list[str]:
         m = sets.get(key)
         if m is None:
             continue
+        auc_ci, eer_ci = m.get("roc_auc_ci"), m.get("eer_ci")
+        auc_txt = _num(m["roc_auc"]) + (f" ({auc_ci[0]:.3f}-{auc_ci[1]:.3f})" if auc_ci else "")
+        eer_txt = _pct(m["eer"]) + (f" ({eer_ci[0]:.1%}-{eer_ci[1]:.1%})" if eer_ci else "")
         lines.append(
-            f"| {m['title']} | {m['n']:,} | {_num(m['roc_auc'])} | {_pct(m['eer'])} | "
+            f"| {m['title']} | {m['n']:,} | {auc_txt} | {eer_txt} | "
             f"{_pct(m['balanced_accuracy'])} | {_pct(m['tpr_at_fpr_5pct'])} | {_pct(m['fpr'])} | "
             f"{_pct(m['tpr'])} |"
         )

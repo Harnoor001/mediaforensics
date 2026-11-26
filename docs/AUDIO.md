@@ -8,6 +8,13 @@ documented weights. Results, metrics and limitations are in
 [MODEL_CARD_AUDIO.md](MODEL_CARD_AUDIO.md); full tables in
 [evaluation/audio/](evaluation/audio/README.md).
 
+**Headline (held-out data only):** In-the-Wild ROC-AUC 0.981, EER 6.4% (5,994
+clips); 15 unseen MLAAD TTS systems ROC-AUC 0.999; German (no German in
+training) 0.978; ASVspoof 5 unseen attacks 0.981; ASVspoof 2019 unseen voice
+conversion 0.790. Real speech flagged: 0.2% (LibriSpeech), 3.8% (People's
+Speech), 4.4% (In-the-Wild). The weak spots, voice conversion of real
+recordings and neural-codec compression of real speech, are in the model card.
+
 It is a plug-in package (`src/mediaforensics/audio/`) mounted by
 [`plugins.py`](../src/mediaforensics/plugins.py): the REST routes live under
 `/api/v1/audio` and the CLI under `mediaforensics audio ...`. No shared module
@@ -23,8 +30,8 @@ bytes ──► sniff container ──► decode (libsndfile / FFmpeg) ──►
       tags, RIFF text, XMP,    trim leading/trailing silence ──► 4 s windows, 2 s hop
       C2PA ──► file evidence       (speech-energy ratio per window)
                     │                          │
-                    │            frozen wav2vec 2.0 XLS-R (300M) ──► mean + std of
-                    │            hidden layers ──► standardise ──► logistic regression
+                    │            frozen wav2vec 2.0 XLS-R (300M), blocks 1-8 ──► mean + std
+                    │            of layers 4, 6, 8 ──► standardise ──► logistic regression
                     │                          │
                     │            window logits ──► timeline;  clip logit = mean over
                     │            windows with speech ──► Platt ──► P(synthetic)
@@ -90,8 +97,17 @@ with group normalisation).
 For each window, every hidden layer is summarised by the **mean and standard
 deviation over its frames**. The cache stores all 25 layers in float16, so the
 layer/pooling ablation needs no second pass over the audio. The shipped probe
-uses the configuration that scored best on *validation-only systems* (see
-below). Training follows the image probe exactly: standardised features, L2
+uses **layers 4, 6 and 8, mean + std (6,144 features)**: the best of 16
+configurations on *validation-only systems* (AUC 0.988; the last layer alone
+reaches 0.975, and 0.937 on In-the-Wild). Because no layer above 8 is used, the
+encoder is truncated after block 8, so a third of XLS-R is computed at
+inference.
+
+XLS-R has a few "massive activation" dimensions (for example dimension 225 in
+layers 9-15) whose squared deviations overflow FP16 on the GPU. The pooled
+standard deviation is therefore computed as s·sqrt(mean((d/s)²)), with s the
+largest deviation of each dimension: exact in real arithmetic, and every square
+stays at most 1. Training follows the image probe exactly: standardised features, L2
 logistic regression with balanced class weights, `C` chosen on validation,
 Platt scaling, a balanced-accuracy threshold and bands at 2% validation tails.
 The probe is fitted on windows; selection, calibration and bands use clip

@@ -1522,5 +1522,149 @@
       "native_sr": 0.5,
       "codec": 0.5
     }
+  },
+  "codec_view": {
+    "asv19_heldout": {
+      "n": 810,
+      "n_real": 374,
+      "n_ai": 436,
+      "roc_auc": 0.7639699749791493,
+      "average_precision": 0.826445696321677,
+      "accuracy": 0.6691358024691358,
+      "tpr": 0.4380733944954128,
+      "fpr": 0.06149732620320856,
+      "balanced_accuracy": 0.6882880341461022,
+      "tpr_at_fpr_1pct": 0.24311926605504589,
+      "tpr_at_fpr_5pct": 0.40825688073394495,
+      "brier": 0.3000632808483029,
+      "ece": 0.30323592812621736,
+      "share_likely_ai": 0.2074074074074074,
+      "share_no_indicators": 0.7246913580246913,
+      "share_inconclusive": 0.06790123456790131,
+      "precision_likely_ai": 0.9523809523809523,
+      "precision_no_indicators": 0.5928449744463373,
+      "eer": 0.3098967276652112,
+      "roc_auc_ci": [
+        0.736399515084225,
+        0.7930743286096568
+      ],
+      "eer_ci": [
+        0.27866407298039797,
+        0.33815426442803775
+      ],
+      "title": "ASVspoof 2019 LA: held-out systems A10, A17-A19"
+    },
+    "asv19_seen": {
+      "n": 576,
+      "n_real": 374,
+      "n_ai": 202,
+      "roc_auc": 0.9960290146661726,
+      "average_precision": 0.9937700679864707,
+      "accuracy": 0.9513888888888888,
+      "tpr": 0.9752475247524752,
+      "fpr": 0.06149732620320856,
+      "balanced_accuracy": 0.9568750992746333,
+      "tpr_at_fpr_1pct": 0.9554455445544554,
+      "tpr_at_fpr_5pct": 0.9653465346534653,
+      "brier": 0.02512099857651758,
+      "ece": 0.026735476999459266,
+      "share_likely_ai": 0.3506944444444444,
+      "share_no_indicators": 0.6128472222222222,
+      "share_inconclusive": 0.03645833333333337,
+      "precision_likely_ai": 0.9603960396039604,
+      "precision_no_indicators": 0.9858356940509915,
+      "eer": 0.03470641181765237,
+      "roc_auc_ci": [
+        0.992812514554801,
+        0.9985893564899422
+      ],
+      "eer_ci": [
+        0.016837128730210604,
+        0.057454827320611454
+      ],
+      "title": "ASVspoof 2019 LA: training systems, unseen speakers"
+    },
+    "mlaad_heldout": {
+      "n": 2174,
+      "n_real": 675,
+      "n_ai": 1499,
+      "roc_auc": 0.9980925555308476,
+      "average_precision": 0.9991715802268404,
+      "accuracy": 0.9806807727690893,
+      "tpr": 0.9826551034022681,
+      "fpr": 0.023703703703703703,
+      "balanced_accuracy": 0.9794756998492822,
+      "tpr_at_fpr_1pct": 0.9666444296197465,
+      "tpr_at_fpr_5pct": 0.9926617745163442,
+      "brier": 0.017678829078415007,
+      "ece": 0.023726528282708777,
+      "share_likely_ai": 0.6697332106715731,
+      "share_no_indicators": 0.3137074517019319,
+      "share_inconclusive": 0.016559337626494974,
+      "precision_likely_ai": 0.9951923076923077,
+      "precision_no_indicators": 0.9633431085043989,
+      "eer": 0.02037704148444642,
+      "roc_auc_ci": [
+        0.9972036818742718,
+        0.9989077524438603
+      ],
+      "eer_ci": [
+        0.01444159484100322,
+        0.029624454825446993
+      ],
+      "title": "MLAAD English: 15 held-out TTS systems"
+    },
+    "mlaad_de": {
+      "n": 1566,
+      "n_real": 738,
+      "n_ai": 828,
+      "roc_auc": 0.9774671720147151,
+      "average_precision": 0.9810478838283903,
+      "accuracy": 0.9469987228607918,
+      "tpr": 0.9359903381642513,
+      "fpr": 0.04065040650406504,
+      "balanced_accuracy": 0.9476699658300931,
+      "tpr_at_fpr_1pct": 0.8333333333333334,
+      "tpr_at_fpr_5pct": 0.9384057971014492,
+      "brier": 0.04425929166057463,
+      "ece": 0.02766555772030718,
+      "share_likely_ai": 0.4955300127713921,
+      "share_no_indicators": 0.4821200510855683,
+      "share_inconclusive": 0.022349936143039595,
+      "precision_likely_ai": 0.9806701030927835,
+      "precision_no_indicators": 0.9324503311258279,
+      "eer": 0.056159420289855086,
+      "roc_auc_ci": [
+        0.9675004057446068,
+        0.9849780032299842
+      ],
+      "eer_ci": [
+        0.042793704445473056,
+        0.06772325330268042
+      ],
+      "title": "MLAAD German: 15 systems (cross-language)"
+    },
+    "peoples": {
+      "n": 400,
+      "n_real": 400,
+      "n_ai": 0,
+      "roc_auc": null,
+      "average_precision": null,
+      "accuracy": 0.96,
+      "tpr": null,
+      "fpr": 0.04,
+      "balanced_accuracy": null,
+      "tpr_at_fpr_1pct": null,
+      "tpr_at_fpr_5pct": null,
+      "brier": null,
+      "ece": 0.04618760420274153,
+      "share_likely_ai": 0.0175,
+      "share_no_indicators": 0.9575,
+      "share_inconclusive": 0.025000000000000022,
+      "precision_likely_ai": 0.0,
+      "precision_no_indicators": 1.0,
+      "eer": null,
+      "title": "People's Speech test (real only: lectures, meetings, radio)"
+    }
   }
 }

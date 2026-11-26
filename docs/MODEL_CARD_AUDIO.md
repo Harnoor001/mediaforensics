@@ -48,6 +48,22 @@ conditions and shortcut checks: [evaluation/audio/README.md](evaluation/audio/RE
 | ASVspoof 5 held-out | 55.6%, 91.9% | 4.1% | 40.3%, 96.5% |
 | ASVspoof 2019 held-out | 20.5%, 95.8% | 7.2% | 72.3%, **60.2%** |
 
+### Robustness to lossy re-encoding
+
+The same test clips after one random MP3 (32-192 kbit/s), AAC (48-160 kbit/s)
+or Opus (12-64 kbit/s) round trip per clip, as on messaging apps:
+
+| Set | EER: original → re-encoded | Real flagged | Fakes caught |
+|---|---|---|---|
+| MLAAD English held-out (2,174 clips) | 1.3% → 2.0% | 1.2% → 2.4% | 98.3% → 98.3% |
+| MLAAD German (1,566) | 5.5% → 5.6% | 3.9% → 4.1% | 94.0% → 93.6% |
+| ASVspoof 2019 held-out (810) | 29.3% → 31.0% | 5.1% → 6.1% | 44.0% → 43.8% |
+| ASVspoof 2019 seen systems (576) | 3.5% → 3.5% | 5.1% → 6.1% | 97.5% → 97.5% |
+| People's Speech, real only (400) | - | 3.8% → 4.0% | - |
+
+Classic codecs cost about one point of false positives; neural codecs are a
+different matter (see the limitations).
+
 "Likely synthetic" is reliable everywhere (92-99.8% precision). "No
 indicators" is not proof of authenticity: on the ASVspoof 2019 held-out voice-
 conversion systems, 40% of clips in that band are fake. The inconclusive band

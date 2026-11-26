@@ -32,6 +32,18 @@ Probe v1.0.0 on `facebook/wav2vec2-xls-r-300m` layers [4, 6, 8] (audio-windows-4
 | LibriSpeech test-clean/other (real only) | 0.0%, - | 0.3% | 99.7%, 100.0% |
 | People's Speech test (real only: lectures, meetings, radio) | 2.2%, 0.0% | 1.8% | 96.0%, 100.0% |
 
+## Same test clips after one random lossy re-encode
+
+MP3 32-192 kbit/s, AAC 48-160 kbit/s or Opus 12-64 kbit/s, drawn per clip.
+
+| Evaluation set | Clips | ROC-AUC (95% CI) | EER (95% CI) | Balanced accuracy | Spoof caught at 5% FPR | Real flagged | Spoof caught |
+|---|---|---|---|---|---|---|---|
+| ASVspoof 2019 LA: training systems, unseen speakers | 576 | 0.996 (0.993-0.999) | 3.5% (1.7%-5.7%) | 95.7% | 96.5% | 6.1% | 97.5% |
+| ASVspoof 2019 LA: held-out systems A10, A17-A19 | 810 | 0.764 (0.736-0.793) | 31.0% (27.9%-33.8%) | 68.8% | 40.8% | 6.1% | 43.8% |
+| MLAAD English: 15 held-out TTS systems | 2,174 | 0.998 (0.997-0.999) | 2.0% (1.4%-3.0%) | 97.9% | 99.3% | 2.4% | 98.3% |
+| MLAAD German: 15 systems (cross-language) | 1,566 | 0.977 (0.968-0.985) | 5.6% (4.3%-6.8%) | 94.8% | 93.8% | 4.1% | 93.6% |
+| People's Speech test (real only: lectures, meetings, radio) | 400 | - | - | - | - | 4.0% | - |
+
 ## ASVspoof 5 by codec condition (test speakers, all attacks)
 
 | Codec condition | Clips | EER | Real flagged | Spoof caught |

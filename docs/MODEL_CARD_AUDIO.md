@@ -156,7 +156,15 @@ Intel Iris Xe iGPU. XLS-R has a few "massive activation" dimensions whose
 squared deviations overflow FP16, so the pooled standard deviation is computed
 as s·sqrt(mean((d/s)²)) with s the largest deviation per dimension (exact in
 real arithmetic). On 24 real clips, FP16 GPU features were within 4.0% (means)
-and 2.0% (standard deviations) of PyTorch FP32.
+and 2.0% (standard deviations) of PyTorch FP32. Serving defaults to OpenVINO on
+an Intel GPU when available and PyTorch FP32 otherwise (Docker, CI). On 30
+held-out clips (In-the-Wild and MLAAD, real and fake) the two runtimes' clip
+probabilities differed by at most 0.031 (mean 0.004), 29 of 30 fell in the same
+band, and both classified all 30 correctly.
+
+Speed on the i7-12700H with the encoder truncated after block 8: PyTorch CPU
+scores 143 s of speech (57 windows) in 19 s, about 7× real time; a 10-minute
+file (at most 150 windows) takes under a minute.
 
 ## Known limitations
 

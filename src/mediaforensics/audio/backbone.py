@@ -202,8 +202,12 @@ class SpeechBackbone:
 
     def _run(self, batch: np.ndarray, batch_size: int) -> np.ndarray:
         if self._ov is not None:
-            # Pad to a fixed batch so each window length compiles only once.
             rows = len(batch)
+            if rows * 2 <= batch_size:
+                # A short clip: run a batch-1 graph per window rather than padding
+                # a full batch (the two cached shapes are (1, T) and (batch, T)).
+                return np.concatenate([self._ov(batch[i : i + 1]) for i in range(rows)])
+            # Pad to a fixed batch so each window length compiles only once.
             if rows < batch_size:
                 pad = np.zeros((batch_size - rows, batch.shape[1]), dtype=np.float32)
                 batch = np.concatenate([batch, pad])

@@ -32,9 +32,11 @@ logger = logging.getLogger(__name__)
 LIMITATIONS = [
     "Results are probabilistic. A high score is strong statistical evidence, not proof; a low "
     "score does not prove a recording is authentic.",
-    "Trained on English and German read or studio speech (ASVspoof 2019/5, MLAAD, "
-    "LibriSpeech). Other languages, singing, children's voices and overlapping speakers were "
-    "not evaluated.",
+    "Trained on English speech (ASVspoof 2019/5, MLAAD, LibriSpeech, People's Speech) and also "
+    "tested on German. Other languages, singing, children's voices and overlapping speakers "
+    "were not evaluated.",
+    "Real speech compressed with a neural codec (such as EnCodec) is often flagged, and voice "
+    "conversion that re-synthesises a real recording is often missed.",
     "Voice-cloning systems released after the training data, or tuned to evade detectors, may "
     "be missed. Real recordings with heavy noise, music, reverberation or low-bit-rate "
     "compression can score higher than clean ones.",

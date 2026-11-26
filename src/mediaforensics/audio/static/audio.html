@@ -15,10 +15,6 @@
     .timeline .w-mid { fill: var(--mid); }
     .timeline .w-ai { fill: var(--likely); }
     .timeline .w-quiet { fill: var(--muted); opacity: 0.35; }
-    .ev { border-top: 1px solid var(--rule); padding: 10px 0; }
-    .ev-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
-    .ev-tag { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-    .ev-detail { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
     audio { width: 100%; margin-top: 12px; }
   </style>
 </head>
@@ -62,7 +58,7 @@
         <p class="note">One bar per window; dashed lines mark the decision bands. Grey bars are near-silent windows left out of the score.</p>
         <p><a id="report" class="btn" href="#">Download PDF report</a></p>
         <h3 class="card-title" style="margin-top:18px">Evidence</h3>
-        <div id="evidence"></div>
+        <ul id="evidence" class="evidence"></ul>
         <h3 class="card-title" style="margin-top:18px">Limitations</h3>
         <ul id="limitations" class="note"></ul>
       </div>
@@ -131,15 +127,20 @@
       const ev = $("evidence");
       ev.replaceChildren();
       for (const e of result.evidence) {
-        const item = document.createElement("div"); item.className = "ev";
-        const head = document.createElement("div"); head.className = "ev-head";
-        const title = document.createElement("span"); title.textContent = e.title;
-        const tag = document.createElement("span"); tag.className = "ev-tag";
-        tag.textContent = `${e.source} · ${e.direction} (${e.strength})`;
-        head.append(title, tag);
+        const li = document.createElement("li"); li.className = "ev"; li.dataset.direction = e.direction;
+        const icon = document.createElement("span"); icon.className = "ev-icon";
+        icon.textContent = { ai: "!", authentic: "✓", neutral: "i" }[e.direction] || "i";
+        icon.setAttribute("aria-label", e.direction === "ai" ? "Supports AI" : e.direction === "authentic" ? "Supports real" : "Context");
+        const body = document.createElement("div");
+        const title = document.createElement("div"); title.className = "ev-title"; title.textContent = e.title;
         const detail = document.createElement("div"); detail.className = "ev-detail"; detail.textContent = e.detail;
-        item.append(head, detail);
-        ev.append(item);
+        body.append(title, detail);
+        const chips = document.createElement("div");
+        for (const [cls, text] of [["chip src", e.source], ["chip", e.strength]]) {
+          const chip = document.createElement("span"); chip.className = cls; chip.textContent = text; chips.append(chip);
+        }
+        li.append(icon, body, chips);
+        ev.append(li);
       }
       const lim = $("limitations");
       lim.replaceChildren(...result.limitations.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));

@@ -27,7 +27,7 @@ VERDICT_STYLE = {
     "inconclusive": "yellow",
     "no_ai_indicators": "green",
 }
-DEFAULT_SHIPPED_LAYERS = "6,12,18,24"
+DEFAULT_SHIPPED_LAYERS = "4,6,8"
 
 
 def _logging(verbose: bool) -> None:
@@ -178,7 +178,7 @@ def data_extract(
             stats = extract(cfg, model)
             del model
         console.print(json.dumps(stats))
-        if once or stats["parts"] == 0:
+        if once or stats["remaining"] == 0:
             break
 
 
@@ -239,6 +239,12 @@ def evaluate(
         "test": load_features(root / "test-clean", spec.layers, spec.pooling),
     }
     results = run_eval(probe, sets, out)
+    from mediaforensics.audio.evaluate import shortcut_aucs
+
+    train_meta = load_features(root / "train-train", spec.layers[:1], "mean")
+    results["shortcuts_train"] = shortcut_aucs(train_meta)
+    del train_meta
+    (out / "metrics.json").write_text(json.dumps(results, indent=2) + "\n", "utf-8")
     codec_dir = root / "test-codec"
     if (codec_dir / "parts").is_dir():
         codec = load_features(codec_dir, spec.layers, spec.pooling)

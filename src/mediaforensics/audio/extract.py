@@ -267,4 +267,5 @@ def extract(cfg: ExtractConfig, backbone: Any) -> dict[str, int]:
                 break
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
+    stats["remaining"] = len(todo) - stats["parts"]
     return stats

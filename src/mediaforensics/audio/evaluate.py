@@ -146,7 +146,10 @@ def per_system(probe: LinearProbe, fs: AudioFeatureSet) -> dict[str, dict[str, A
     return out
 
 
-SHORTCUT_FEATURES = ("lead_s", "trail_s", "duration_s", "speech_s", "level_db", "native_sr")
+SHORTCUT_FEATURES = ("lead_s", "trail_s", "duration_s", "speech_s", "level_db")
+# Categorical properties: scored by target encoding (each value -> its spoof
+# rate on the same clips), an optimistic upper bound on what they reveal.
+CATEGORICAL_SHORTCUTS = ("native_sr", "codec")
 
 
 def shortcut_aucs(fs: AudioFeatureSet, probe: LinearProbe | None = None) -> dict[str, Any]:
@@ -171,6 +174,11 @@ def shortcut_aucs(fs: AudioFeatureSet, probe: LinearProbe | None = None) -> dict
                 continue
             auc = float(roc_auc_score(y, v))
             row[feat] = round(max(auc, 1 - auc), 3)
+        for feat in CATEGORICAL_SHORTCUTS:
+            values = fs.clips[feat][m].astype(str)
+            rates = {v: float(y[values == v].mean()) for v in set(values.tolist())}
+            encoded = np.array([rates[v] for v in values.tolist()])
+            row[feat] = round(float(roc_auc_score(y, encoded)), 3) if len(rates) > 1 else 0.5
         if p is not None:
             row["probe"] = round(float(roc_auc_score(y, p[m])), 3)
             # Does the probe's score follow silence length among bona fide clips?

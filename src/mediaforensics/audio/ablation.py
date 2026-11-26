@@ -24,11 +24,17 @@ logger = logging.getLogger(__name__)
 # Layer subsets of a 24-layer encoder (XLS-R 300M); index 0 is the CNN output.
 CONFIGS: tuple[tuple[str, tuple[int, ...], str], ...] = (
     ("last layer", (24,), "mean+std"),
+    ("layer 3", (3,), "mean+std"),
+    ("layer 4", (4,), "mean+std"),
     ("layer 6", (6,), "mean+std"),
+    ("layer 8", (8,), "mean+std"),
     ("layer 9", (9,), "mean+std"),
     ("layer 12", (12,), "mean+std"),
     ("layer 18", (18,), "mean+std"),
     ("layers 3-9 (every 3)", (3, 6, 9), "mean+std"),
+    ("layers 4, 6, 8", (4, 6, 8), "mean+std"),
+    ("layers 2-8 (every 2)", (2, 4, 6, 8), "mean+std"),
+    ("layers 3-9 (every 3, mean only)", (3, 6, 9), "mean"),
     ("layers 6, 12, 18, 24", (6, 12, 18, 24), "mean+std"),
     ("layers 4-12 (every 2)", (4, 6, 8, 10, 12), "mean+std"),
     ("layers 6, 12, 18, 24 (mean only)", (6, 12, 18, 24), "mean"),
@@ -46,10 +52,48 @@ def _auc(probe: LinearProbe, fs: AudioFeatureSet) -> float:
     return float(roc_auc_score(fs.labels, clip_probabilities(probe, fs)))
 
 
+def _slug(name: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in name).strip("_")
+
+
+def _fit_or_load(features_root: Path, name: str, layers: list[int], pooling: str) -> LinearProbe:
+    """Fit one configuration (cached under ``features_root/ablation``)."""
+    cache = features_root / "ablation" / _slug(name)
+    if (cache / "probe.safetensors").is_file():
+        return LinearProbe.load(cache)
+    train = load_features(features_root / "train-train", layers, pooling)
+    val = load_features(features_root / "val-clean", layers, pooling)
+    dim = int(train.x.shape[1])
+    fit = fit_probe(train, val, C_GRID, inplace=True)
+    del train
+    gc.collect()
+    probe = LinearProbe(
+        fit.mean,
+        fit.scale,
+        fit.coef,
+        fit.intercept,
+        ProbeConfig(
+            backbone="ablation",
+            layers=layers,
+            feature_dim=dim,
+            version="ablation",
+            created_utc="",
+            training={"c": fit.c, "val_auc_by_c": fit.auc_by_c, "pooling": pooling},
+        ),
+    )
+    by_key = {es.key: es for es in EVAL_SETS}
+    probe.config.validation_metrics = {
+        key: _auc(probe, val.subset(by_key[key].mask(val))) for key in ("val", "val_valsys")
+    }
+    probe.save(cache)
+    return probe
+
+
 def run_ablation(
     features_root: Path,
     out_dir: Path,
     configs: tuple[tuple[str, tuple[int, ...], str], ...] = CONFIGS,
+    with_test: bool = True,
 ) -> list[dict[str, Any]]:
     stored = part_layers(features_root / "train-train")
     rows: list[dict[str, Any]] = []
@@ -59,38 +103,23 @@ def run_ablation(
             logger.info("skipping %s: layers not cached", name)
             continue
         lay = list(layers)
-        train = load_features(features_root / "train-train", lay, pooling)
-        val = load_features(features_root / "val-clean", lay, pooling)
-        test = load_features(features_root / "test-clean", lay, pooling)
-        fit = fit_probe(train, val, C_GRID)
-        probe = LinearProbe(
-            fit.mean,
-            fit.scale,
-            fit.coef,
-            fit.intercept,
-            ProbeConfig(
-                backbone="ablation",
-                layers=lay,
-                feature_dim=int(train.x.shape[1]),
-                version="ablation",
-                created_utc="",
-            ),
-        )
+        probe = _fit_or_load(features_root, name, lay, pooling)
         row: dict[str, Any] = {
             "name": name,
             "layers": ",".join(map(str, layers)),
             "pooling": pooling,
-            "features": int(train.x.shape[1]),
-            "c": fit.c,
+            "features": probe.config.feature_dim,
+            "c": probe.config.training["c"],
+            **probe.config.validation_metrics,
         }
-        for key in REPORTED:
-            es = by_key[key]
-            fs = val if es.split == "val" else test
-            row[key] = _auc(probe, fs.subset(es.mask(fs)))
+        if with_test:
+            test = load_features(features_root / "test-clean", lay, pooling)
+            for key in REPORTED[2:]:
+                row[key] = _auc(probe, test.subset(by_key[key].mask(test)))
+            del test
+            gc.collect()
         rows.append(row)
         logger.info("%s: %s", name, {k: round(v, 4) for k, v in row.items() if k in REPORTED})
-        del train, val, test
-        gc.collect()
     best = max(rows, key=lambda r: r["val_valsys"]) if rows else None
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ablation.json").write_text(
@@ -111,7 +140,7 @@ def run_ablation(
     ]
     for r in rows:
         mark = "**" if best is not None and r is best else ""
-        cells = " | ".join(f"{r[k]:.3f}" for k in REPORTED)
+        cells = " | ".join(f"{r[k]:.3f}" if k in r else "-" for k in REPORTED)
         lines.append(f"| {mark}{r['name']}{mark} | {r['features']:,} | {cells} |")
     (out_dir / "ablation.md").write_text("\n".join(lines) + "\n", "utf-8")
     return rows

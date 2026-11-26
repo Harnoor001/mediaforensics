@@ -168,16 +168,28 @@ class FitResult:
 
 
 def fit_probe(
-    train: AudioFeatureSet, val: AudioFeatureSet, c_grid: tuple[float, ...] = C_GRID
+    train: AudioFeatureSet,
+    val: AudioFeatureSet,
+    c_grid: tuple[float, ...] = C_GRID,
+    inplace: bool = False,
 ) -> FitResult:
-    """Standardise, then pick ``C`` by clip-level validation ROC-AUC."""
+    """Standardise, then pick ``C`` by clip-level validation ROC-AUC.
+
+    ``inplace=True`` standardises ``train.x`` in place to save memory; the
+    training set must not be used afterwards.
+    """
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import roc_auc_score
 
-    mean = train.x.mean(axis=0)
-    scale = train.x.std(axis=0)
+    mean = train.x.mean(axis=0, dtype=np.float64).astype(np.float32)
+    scale = train.x.std(axis=0, dtype=np.float64).astype(np.float32)
     scale = np.where(scale < 1e-6, 1.0, scale).astype(np.float32)
-    xtr = ((train.x - mean) / scale).astype(np.float32)
+    if inplace:
+        xtr = train.x
+        xtr -= mean
+        xtr /= scale
+    else:
+        xtr = ((train.x - mean) / scale).astype(np.float32)
     xva = ((val.x - mean) / scale).astype(np.float32)
     ytr = train.window_labels
     best: tuple[float, float, Any] | None = None

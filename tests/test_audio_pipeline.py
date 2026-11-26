@@ -328,7 +328,7 @@ def test_extract_writes_resumable_parts(tmp_path: Path) -> None:
     cfg = ExtractConfig("test", "clean", out, tmp_path, ("itw",), eval_windows=3, workers=2)
     backbone = StubBackbone()
     stats = extract(cfg, backbone)
-    assert stats == {"parts": 1, "skipped": 0, "clips": 3, "windows": 1 + 2 + 3}
+    assert stats == {"parts": 1, "skipped": 0, "clips": 3, "windows": 1 + 2 + 3, "remaining": 0}
     assert extract(cfg, backbone)["skipped"] == 1  # resumes
     fs = load_features(out, [0, 1], "mean+std")
     assert len(fs) == 3 and fs.x.shape == (6, 16)

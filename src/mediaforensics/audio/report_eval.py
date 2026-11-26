@@ -156,25 +156,33 @@ def write_reports(results: dict[str, Any], probe: LinearProbe, out_dir: Path) ->
         chart = f"systems_{key}.png"
         _system_chart(systems, title, out_dir / chart)
         lines += [f"## {title}", "", f"![{title}]({chart})", "", *system_table(systems), ""]
-    shortcuts = results.get("shortcuts_test")
-    if shortcuts:
+    for key, title in (("shortcuts_train", "training split"), ("shortcuts_test", "test split")):
+        shortcuts = results.get(key)
+        if not shortcuts:
+            continue
         lines += [
-            "## Shortcut checks (test split)",
+            f"## Shortcut checks ({title})",
             "",
             "ROC-AUC of one clip property alone (max of either direction; 0.5 = no "
-            "information), next to the probe. The probe never sees these properties: silence "
-            "is trimmed, windows are standardised and everything is resampled to 16 kHz.",
+            "information). Native sample rate and codec are categorical and scored by target "
+            "encoding on the same clips, an optimistic bound. The probe never sees these "
+            "properties directly: silence is trimmed, windows are standardised and "
+            "everything is resampled to 16 kHz. Leading/trailing silence is measured on the "
+            "decoded file; level after any training degradation.",
             "",
             "| Corpus | Clips | Leading silence | Trailing silence | Duration | Speech length "
-            "| Level | Native rate | Probe | Probe vs. silence (bona fide, r) |",
-            "|---|---|---|---|---|---|---|---|---|---|",
+            "| Level | Native rate | Codec | Probe | Probe vs. silence (bona fide, r) |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for source, r in shortcuts.items():
+            probe_auc = r.get("probe")
+            corr = r.get("probe_vs_lead_corr_bonafide")
             lines.append(
                 f"| {source} | {r['n']} | {r['lead_s']:.2f} | {r['trail_s']:.2f} | "
                 f"{r['duration_s']:.2f} | {r['speech_s']:.2f} | {r['level_db']:.2f} | "
-                f"{r['native_sr']:.2f} | {r.get('probe', float('nan')):.3f} | "
-                f"{r.get('probe_vs_lead_corr_bonafide', float('nan')):.2f} |"
+                f"{r['native_sr']:.2f} | {r['codec']:.2f} | "
+                f"{'-' if probe_auc is None else f'{probe_auc:.3f}'} | "
+                f"{'-' if corr is None else f'{corr:.2f}'} |"
             )
         lines.append("")
     (out_dir / "README.md").write_text("\n".join(lines), encoding="utf-8")

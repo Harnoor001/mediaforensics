@@ -286,14 +286,32 @@ def _thb_mask(f: FaceFeatures, methods: tuple[str, ...]) -> np.ndarray:
     return np.asarray(real | np.isin(f.generators, list(methods)), dtype=bool)
 
 
-def train_face_probe(features_dir: Path, out_dir: Path, version: str = "1.0.0") -> LinearProbe:
+def _wild_real(f: FaceFeatures) -> np.ndarray:
+    return np.asarray((f.sources == "aigvd-real") & (f.labels == 0), dtype=bool)
+
+
+def train_face_probe(
+    features_dir: Path, out_dir: Path, version: str = "1.0.0", wild_real: bool = False
+) -> LinearProbe:
+    """Fit the face probe on TalkingHeadBench fakes against real faces.
+
+    With ``wild_real`` the real side also gets faces from AIGVDBench real
+    clips (YouTube scenes) of the train split, and validation (model choice,
+    calibration, bands) gets those of the val split; without it, CelebV-HQ is
+    the only real source and the probe can learn "not CelebV" as "fake".
+    """
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import roc_auc_score
 
     train = load_face_features(features_dir, "train")
-    train = train.subset((train.splits == "train") & _thb_mask(train, THB_TRAIN_METHODS))
     clean = load_face_features(features_dir, "clean")
-    val = clean.subset((clean.splits == "val") & _thb_mask(clean, THB_TRAIN_METHODS))
+    keep_tr = _thb_mask(train, THB_TRAIN_METHODS)
+    keep_va = _thb_mask(clean, THB_TRAIN_METHODS)
+    if wild_real:
+        keep_tr |= _wild_real(train)
+        keep_va |= _wild_real(clean)
+    train = train.subset((train.splits == "train") & keep_tr)
+    val = clean.subset((clean.splits == "val") & keep_va)
     mean = train.vectors.mean(axis=0)
     scale = np.where(train.vectors.std(axis=0) < 1e-6, 1.0, train.vectors.std(axis=0))
     ztr, zva = (train.vectors - mean) / scale, (val.vectors - mean) / scale
@@ -332,7 +350,11 @@ def train_face_probe(features_dir: Path, out_dir: Path, version: str = "1.0.0") 
         input="face-track-mean-std",
         training={
             "fake": THB_LICENSE,
-            "real": CELEBV_LICENSE,
+            "real": CELEBV_LICENSE + ("; AIGVDBench real clips (CC BY 4.0)" if wild_real else ""),
+            "wild_real": wild_real,
+            "n_train_wild_real": int(_wild_real(train).sum()),
+            "n_val_real": int((val.labels == 0).sum()),
+            "n_val_wild_real": int(_wild_real(val).sum()),
             "train_methods": list(THB_TRAIN_METHODS),
             "held_out_methods": list(THB_HELD_OUT_METHODS),
             "n_train": len(train),
@@ -405,14 +427,21 @@ def evaluate_face_probe(features_dir: Path, weights_dir: Path, out_dir: Path) ->
             "auc_vs_real": float(roc_auc_score(y, np.r_[pf, p_real])),
             "share_likely_manipulated": float((pf >= cfg.band_high).mean()),
         }
-    wild = (clean.sources == "aigvd-real") & (clean.labels == 0)
+    wild = _wild_real(clean) & test
     if wild.any():
         pw = p_all[wild]
+        held = test & np.isin(clean.generators, list(THB_HELD_OUT_METHODS))
+        ph = p_all[held]
         out["in_the_wild_real_faces"] = {
             "n": int(wild.sum()),
             "share_likely_manipulated": float((pw >= cfg.band_high).mean()),
             "share_above_threshold": float((pw >= cfg.threshold).mean()),
             "median": float(np.median(pw)),
+            "auc_held_out_methods_vs_these": float(
+                roc_auc_score(np.r_[np.ones(len(ph)), np.zeros(len(pw))], np.r_[ph, pw])
+            )
+            if len(ph)
+            else None,
             "note": "faces in AIGVDBench real test clips (YouTube scenes); all should be real",
         }
     synth = np.char.startswith(clean.sources.astype(str), "nfi-")

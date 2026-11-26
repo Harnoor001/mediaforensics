@@ -311,6 +311,10 @@ def faces_extract(
         bool,
         typer.Option(help="Also take faces from AIGVDBench real test clips and NFI portraits."),
     ] = False,
+    aigvd_real: Annotated[
+        str,
+        typer.Option(help="Also take faces from AIGVDBench real clips of these splits, this view."),
+    ] = "",
     minutes: float = 40.0,
     runtime: str = "auto",
     limit: int | None = None,
@@ -333,6 +337,19 @@ def faces_extract(
             limit=limit,
         )
     ]
+    if aigvd_real:
+        jobs.append(
+            FaceExtractConfig(
+                manifests=[root / "manifest.jsonl"],
+                raw_dir=root / "raw",
+                out_dir=root / "face_features",
+                view=view,
+                splits=tuple(s.strip() for s in aigvd_real.split(",")),
+                labels=(0,),
+                max_minutes=minutes,
+                limit=limit,
+            )
+        )
     if wild and view == "clean":
         jobs.append(
             FaceExtractConfig(
@@ -379,6 +396,9 @@ def faces_extract(
 def faces_train(
     out_dir: Annotated[Path | None, typer.Option(help="Weights folder.")] = None,
     version: str = "1.0.0",
+    wild_real: Annotated[
+        bool, typer.Option(help="Add faces from AIGVDBench real train/val clips as real.")
+    ] = False,
 ) -> None:
     """Train the face-manipulation probe."""
     from mediaforensics.video.config import DEFAULT_FACE_WEIGHTS
@@ -386,7 +406,10 @@ def faces_train(
 
     _setup_logging()
     probe = train_face_probe(
-        _video_root() / "face_features", out_dir or DEFAULT_FACE_WEIGHTS, version
+        _video_root() / "face_features",
+        out_dir or DEFAULT_FACE_WEIGHTS,
+        version,
+        wild_real=wild_real,
     )
     console.print_json(json.dumps(probe.config.validation_metrics))
 

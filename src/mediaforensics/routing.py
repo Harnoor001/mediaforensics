@@ -7,6 +7,7 @@ The decision is made from the content. The file extension only breaks a tie
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -113,7 +114,10 @@ def make_analyzer(media: MediaKind, *, no_model: bool = False) -> Any:
         from mediaforensics.video.analyzer import VideoAnalyzer
         from mediaforensics.video.config import VideoSettings
 
-        return VideoAnalyzer.from_settings(VideoSettings.from_env(), load_model=not no_model)
+        settings = VideoSettings.from_env()
+        if no_model:  # the face detector is a neural network too
+            settings = replace(settings, faces=False)
+        return VideoAnalyzer.from_settings(settings, load_model=not no_model)
     from mediaforensics.audio.analyzer import AudioAnalyzer
     from mediaforensics.audio.config import AudioSettings
 

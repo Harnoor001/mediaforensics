@@ -30,6 +30,7 @@ from mediaforensics.schemas import AnalysisResult, BaseAnalysis
 logger = logging.getLogger(__name__)
 STATIC_DIR = resources.files("mediaforensics.api") / "static"
 THUMB_SIDE = 1024
+UPLOAD_CHUNK = 1024 * 1024
 
 
 def _any_analysis() -> Any:
@@ -211,10 +212,16 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             mb = ctx.status.get(media, {}).get("max_upload_mb")
             if isinstance(mb, int):
                 limits[media] = mb * 1024 * 1024
-        data = await file.read(max(limits.values()) + 1)
+        biggest = max(limits.values())
+        chunks: list[bytes] = []
+        size = 0
+        while chunk := await file.read(UPLOAD_CHUNK):
+            size += len(chunk)
+            if size > biggest:
+                raise FileTooLargeError(f"File exceeds the {biggest // (1024 * 1024)} MB limit.")
+            chunks.append(chunk)
+        data = b"".join(chunks)
         name = file.filename or "upload"
-        if len(data) > max(limits.values()):
-            raise FileTooLargeError(f"File exceeds the {settings.max_upload_mb} MB limit.")
         media_type = await run_in_threadpool(route_media, data, name)
         if media_type is None:
             raise UnsupportedMediaError(f"{name} is not a supported image, video or audio file.")

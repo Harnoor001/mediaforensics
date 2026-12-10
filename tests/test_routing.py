@@ -87,3 +87,43 @@ def test_api_routes_video_and_audio(tmp_path: Path) -> None:
             body = resp.json()
             assert body["media_type"] == kind
             assert c.get(f"/api/v1/{kind}/analyses/{body['id']}/report.pdf").status_code == 200
+
+
+def test_no_model_builds_no_face_detector(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mediaforensics.video import analyzer as video_analyzer
+
+    monkeypatch.delenv("MF_VIDEO_FACES", raising=False)
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise AssertionError("a neural network must not be constructed with --no-model")
+
+    monkeypatch.setattr(video_analyzer, "FaceDetector", boom)
+    assert analyze_any(_mp4(None), "c.mp4", no_model=True).media_type == "video"
+
+
+def _client(tmp_path: Path, **kw: int) -> TestClient:
+    settings = Settings(weights_dir=tmp_path / "w", data_dir=tmp_path / "d", load_model=False, **kw)
+    return TestClient(create_app(settings, Analyzer(settings, detector=None)))
+
+
+def test_upload_above_global_maximum_names_that_maximum(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MF_VIDEO_MAX_UPLOAD_MB", "3")
+    monkeypatch.setenv("MF_AUDIO_MAX_UPLOAD_MB", "1")
+    with _client(tmp_path, max_upload_mb=2) as c:
+        resp = c.post("/api/v1/analyze", files={"file": ("a.bin", b"\0" * (3 * 1024 * 1024 + 5))})
+    assert resp.status_code == 413
+    assert "3 MB" in resp.json()["detail"]
+
+
+def test_image_above_image_limit_names_image_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MF_VIDEO_MAX_UPLOAD_MB", "5")
+    big = png_bytes(noise_image(1200, 1000))
+    assert 1024 * 1024 < len(big) < 5 * 1024 * 1024
+    with _client(tmp_path, max_upload_mb=1) as c:
+        resp = c.post("/api/v1/analyze", files={"file": ("a.png", big)})
+    assert resp.status_code == 413
+    assert "1 MB" in resp.json()["detail"]

@@ -1,0 +1,219 @@
+{
+  "chosen": "ffpp_large-resnet101",
+  "crop": {
+    "margin": 0.3,
+    "size": 224
+  },
+  "auc": {
+    "celebdf_v1-resnet101": {
+      "ffpp_large": {
+        "role": "unseen",
+        "split": "unseen",
+        "test": "real",
+        "native_auc": 0.587372,
+        "native_n_videos": 1000,
+        "yunet_auc": 0.579108953305726,
+        "native_same_videos_auc": 0.5774667999428816,
+        "n_videos": 243,
+        "n_videos_no_face": 0,
+        "face_rate": 1.0,
+        "drop_vs_native": 0.008263046694274023,
+        "drop_same_videos": -0.0016421533628443452,
+        "drop_same_videos_ci95": [
+          -0.03635120222089665,
+          0.034813805536239285
+        ]
+      },
+      "celebdf_v1": {
+        "role": "own",
+        "split": "test 20%",
+        "test": "stand-in, does not decide",
+        "native_auc": 0.987279843444227,
+        "native_n_videos": 157,
+        "yunet_auc": 0.9807566862361383,
+        "native_same_videos_auc": 0.9876060013046315,
+        "n_videos": 157,
+        "n_videos_no_face": 0,
+        "face_rate": 1.0,
+        "drop_vs_native": 0.006523157208088715,
+        "drop_same_videos": 0.006849315068493178,
+        "drop_same_videos_ci95": [
+          -0.004611330698287122,
+          0.02282447083698862
+        ]
+      },
+      "dfdcp": {
+        "role": "unseen",
+        "split": "unseen",
+        "test": "stand-in, does not decide",
+        "native_auc": 0.7756,
+        "native_n_videos": 400,
+        "yunet_auc": 0.7713819095477388,
+        "native_same_videos_auc": 0.7784924623115578,
+        "n_videos": 399,
+        "n_videos_no_face": 1,
+        "face_rate": 0.9968414403032217,
+        "drop_vs_native": 0.004218090452261181,
+        "drop_same_videos": 0.007110552763819,
+        "drop_same_videos_ci95": [
+          -0.012836316177622752,
+          0.02768413775766715
+        ]
+      },
+      "native_unseen": {
+        "uadfv": 0.9737609329446064,
+        "ffpp_large": 0.587372,
+        "dfdcp": 0.7756
+      },
+      "native_unseen_mean": 0.7789109776482022,
+      "native_unseen_mean_check_sets": 0.681486
+    },
+    "ffpp_large-resnet101": {
+      "ffpp_large": {
+        "role": "own",
+        "split": "test 20%",
+        "test": "real",
+        "native_auc": 0.8624161073825504,
+        "native_n_videos": 243,
+        "yunet_auc": 0.8759103241467942,
+        "native_same_videos_auc": 0.862487505354848,
+        "n_videos": 243,
+        "n_videos_no_face": 0,
+        "face_rate": 1.0,
+        "drop_vs_native": -0.013494216764243783,
+        "drop_same_videos": -0.013422818791946178,
+        "drop_same_videos_ci95": [
+          -0.03817244596113823,
+          0.012006148696817738
+        ]
+      },
+      "celebdf_v1": {
+        "role": "unseen",
+        "split": "unseen",
+        "test": "stand-in, does not decide",
+        "native_auc": 0.7579624613003095,
+        "native_n_videos": 1168,
+        "yunet_auc": 0.7595749484004128,
+        "native_same_videos_auc": 0.757546439628483,
+        "n_videos": 1168,
+        "n_videos_no_face": 0,
+        "face_rate": 0.9999206034140532,
+        "drop_vs_native": -0.0016124871001033103,
+        "drop_same_videos": -0.002028508771929838,
+        "drop_same_videos_ci95": [
+          -0.012012044328552332,
+          0.007680538943478288
+        ]
+      },
+      "dfdcp": {
+        "role": "unseen",
+        "split": "unseen",
+        "test": "stand-in, does not decide",
+        "native_auc": 0.815275,
+        "native_n_videos": 400,
+        "yunet_auc": 0.8212311557788945,
+        "native_same_videos_auc": 0.817035175879397,
+        "n_videos": 399,
+        "n_videos_no_face": 1,
+        "face_rate": 0.9968414403032217,
+        "drop_vs_native": -0.005956155778894523,
+        "drop_same_videos": -0.004195979899497493,
+        "drop_same_videos_ci95": [
+          -0.020010909287570773,
+          0.012474147792744295
+        ]
+      },
+      "native_unseen": {
+        "celebdf_v1": 0.7579624613003095,
+        "uadfv": 0.8408996251561849,
+        "dfdcp": 0.815275
+      },
+      "native_unseen_mean": 0.8047123621521649,
+      "native_unseen_mean_check_sets": 0.7866187306501548
+    }
+  },
+  "decision": {
+    "picked": "ffpp_large-resnet101",
+    "picked_on_check_sets_only": "ffpp_large-resnet101",
+    "ffpp_native_auc": 0.8624161073825504,
+    "ffpp_yunet_auc": 0.8759103241467942,
+    "bar": 0.8324161073825503,
+    "passes": true,
+    "chosen": "ffpp_large-resnet101"
+  },
+  "native": {
+    "celebdf_v1-resnet101": {
+      "celebdf_v1": {
+        "role": "own",
+        "split": "test 20%",
+        "video_auc": 0.987279843444227,
+        "n_videos": 157
+      },
+      "uadfv": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.9737609329446064,
+        "n_videos": 98
+      },
+      "ffpp_large": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.587372,
+        "n_videos": 1000
+      },
+      "dfdcp": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.7756,
+        "n_videos": 400
+      }
+    },
+    "ffpp_large-resnet101": {
+      "ffpp_large": {
+        "role": "own",
+        "split": "test 20%",
+        "video_auc": 0.8624161073825504,
+        "n_videos": 243
+      },
+      "celebdf_v1": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.7579624613003095,
+        "n_videos": 1168
+      },
+      "uadfv": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.8408996251561849,
+        "n_videos": 98
+      },
+      "dfdcp": {
+        "role": "unseen",
+        "split": "unseen",
+        "video_auc": 0.815275,
+        "n_videos": 400
+      }
+    }
+  },
+  "n_frames": 8,
+  "auc_drop_allowed": 0.03,
+  "ffpp_videos": {
+    "test_videos": 243,
+    "found": 243,
+    "missing": 0,
+    "found_in_raw_split": {
+      "test": 52,
+      "train": 191
+    },
+    "missing_ids": []
+  },
+  "errors": [],
+  "sources": {
+    "models": "Ips-Hsk/runs_gpu/20261209-161520_colab-t4_r101/runs/<model>/model.pt and results.json",
+    "ffpp_meta": "D:/deepfake-data/prepared/ffpp_large/meta.csv",
+    "ffpp_raw": "D:/deepfake-data/raw/KoreaPeter/faceforensics-c23/videos/{train,test}/<method>.zip",
+    "stand_in": "D:/deepfake-data/prepared/{celebdf_v1,dfdcp}/images.npy",
+    "score_cache": "D:/deepfake-data/features/merge/faceswap_scores.jsonl"
+  },
+  "generated": "2026-12-10T21:56:11+00:00"
+}

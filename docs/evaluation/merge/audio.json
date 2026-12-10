@@ -1,0 +1,847 @@
+{
+  "decision": "adopt_combined",
+  "decision_detail": {
+    "decision": "adopt_combined",
+    "combined_beats_both_per_set_decision_half": {
+      "in_the_wild": true,
+      "modern_tts": false,
+      "for_norm": true,
+      "asvspoof_eval": true,
+      "realmix": true
+    },
+    "decision_if_beats_both_read_per_set": "keep_probe",
+    "winner_per_set_decision_half": {
+      "in_the_wild": "probe",
+      "modern_tts": "probe",
+      "for_norm": "probe",
+      "asvspoof_eval": "probe",
+      "realmix": "v6"
+    },
+    "v6_beats_probe_on_every_set": false,
+    "probe_as_good_or_better_on_every_set": false,
+    "mean_auc_decision_half": {
+      "probe": 0.9648366074455207,
+      "v6": 0.9229882608274844,
+      "combined": 0.9670672329022405
+    },
+    "combined_beats_both_on_decision_half": true,
+    "combined_auc_minus_best_single_report_half": {
+      "in_the_wild": -0.003611873285108591,
+      "modern_tts": -0.009606978222858054,
+      "for_norm": 7.862180598905422e-05,
+      "asvspoof_eval": 0.02558099202219921
+    },
+    "combined_within_0_01_on_report_half": true
+  },
+  "sets": {
+    "in_the_wild": {
+      "name": "In-the-Wild",
+      "kind": "fakes",
+      "decision": {
+        "n_real": 1462,
+        "n_fake": 1514,
+        "probe": {
+          "auc": 0.9644002081801049,
+          "eer": 0.09104852656555236,
+          "false_alarm": 0.11354309165526676,
+          "detected": 0.9339498018494056
+        },
+        "v6": {
+          "auc": 0.9069941377060793,
+          "eer": 0.18246254294166442,
+          "false_alarm": 0.047879616963064295,
+          "detected": 0.5957727873183619
+        },
+        "combined": {
+          "auc": 0.9676105550204475,
+          "eer": 0.09979950015089442,
+          "false_alarm": 0.04856361149110807,
+          "detected": 0.8077939233817701
+        }
+      },
+      "report": {
+        "n_real": 1477,
+        "n_fake": 1425,
+        "probe": {
+          "auc": 0.9799950112247443,
+          "eer": 0.05409946667616908,
+          "false_alarm": 0.16858496953283683,
+          "detected": 0.984561403508772
+        },
+        "v6": {
+          "auc": 0.9258311655917043,
+          "eer": 0.17297794248654813,
+          "false_alarm": 0.06838185511171294,
+          "detected": 0.7059649122807018
+        },
+        "combined": {
+          "auc": 0.9763831379396357,
+          "eer": 0.08167551580372735,
+          "false_alarm": 0.07176709546377792,
+          "detected": 0.9045614035087719
+        }
+      },
+      "all": {
+        "n_real": 2939,
+        "n_fake": 2939,
+        "probe": {
+          "auc": 0.9703492391106404,
+          "eer": 0.08217080639673356,
+          "false_alarm": 0.14120449132357946,
+          "detected": 0.9584892820687309
+        },
+        "v6": {
+          "auc": 0.9158575508516655,
+          "eer": 0.1801633208574345,
+          "false_alarm": 0.05818305546104117,
+          "detected": 0.6492004083021435
+        },
+        "combined": {
+          "auc": 0.9705145604957603,
+          "eer": 0.09254848587955089,
+          "false_alarm": 0.06022456617897244,
+          "detected": 0.854712487240558
+        }
+      }
+    },
+    "modern_tts": {
+      "name": "Modern TTS",
+      "kind": "fakes",
+      "decision": {
+        "n_real": 467,
+        "n_fake": 433,
+        "probe": {
+          "auc": 0.9854656769414126,
+          "eer": 0.03997309740815287,
+          "false_alarm": 0.16274089935760172,
+          "detected": 0.9722863741339491
+        },
+        "v6": {
+          "auc": 0.9232781599418429,
+          "eer": 0.13558115038252122,
+          "false_alarm": 0.15417558886509636,
+          "detected": 0.8822170900692841
+        },
+        "combined": {
+          "auc": 0.9731765334230085,
+          "eer": 0.07014207931319263,
+          "false_alarm": 0.14132762312633834,
+          "detected": 0.9422632794457275
+        }
+      },
+      "report": {
+        "n_real": 466,
+        "n_fake": 432,
+        "probe": {
+          "auc": 0.9851325305992689,
+          "eer": 0.052286997297726914,
+          "false_alarm": 0.18025751072961374,
+          "detected": 0.9837962962962963
+        },
+        "v6": {
+          "auc": 0.9271603282467016,
+          "eer": 0.13695656493403274,
+          "false_alarm": 0.17381974248927037,
+          "detected": 0.8796296296296297
+        },
+        "combined": {
+          "auc": 0.9755255523764108,
+          "eer": 0.07128735495151806,
+          "false_alarm": 0.13733905579399142,
+          "detected": 0.9560185185185185
+        }
+      },
+      "all": {
+        "n_real": 933,
+        "n_fake": 865,
+        "probe": {
+          "auc": 0.9853676065151261,
+          "eer": 0.044515485505764875,
+          "false_alarm": 0.1714898177920686,
+          "detected": 0.9780346820809248
+        },
+        "v6": {
+          "auc": 0.9251491552515659,
+          "eer": 0.1373820542844575,
+          "false_alarm": 0.1639871382636656,
+          "detected": 0.8809248554913295
+        },
+        "combined": {
+          "auc": 0.9742542237421705,
+          "eer": 0.07285777125191285,
+          "false_alarm": 0.13933547695605572,
+          "detected": 0.9491329479768786
+        }
+      }
+    },
+    "for_norm": {
+      "name": "Fake-or-Real (norm)",
+      "kind": "fakes",
+      "decision": {
+        "n_real": 465,
+        "n_fake": 465,
+        "probe": {
+          "auc": 0.9985061856862064,
+          "eer": 0.009677419354838717,
+          "false_alarm": 0.5010752688172043,
+          "detected": 1.0
+        },
+        "v6": {
+          "auc": 0.9822106601919297,
+          "eer": 0.06559139784946239,
+          "false_alarm": 0.1978494623655914,
+          "detected": 0.9870967741935484
+        },
+        "combined": {
+          "auc": 0.9993109029945658,
+          "eer": 0.008602150537634383,
+          "false_alarm": 0.2064516129032258,
+          "detected": 1.0
+        }
+      },
+      "report": {
+        "n_real": 465,
+        "n_fake": 465,
+        "probe": {
+          "auc": 0.9992924037460978,
+          "eer": 0.010752688172043006,
+          "false_alarm": 0.5096774193548387,
+          "detected": 1.0
+        },
+        "v6": {
+          "auc": 0.9835934790149149,
+          "eer": 0.07204301075268818,
+          "false_alarm": 0.23655913978494625,
+          "detected": 0.9935483870967742
+        },
+        "combined": {
+          "auc": 0.9993710255520869,
+          "eer": 0.012903225806451629,
+          "false_alarm": 0.25806451612903225,
+          "detected": 1.0
+        }
+      },
+      "all": {
+        "n_real": 930,
+        "n_fake": 930,
+        "probe": {
+          "auc": 0.9988461093768065,
+          "eer": 0.011290322580645155,
+          "false_alarm": 0.5053763440860215,
+          "detected": 1.0
+        },
+        "v6": {
+          "auc": 0.9830541103017689,
+          "eer": 0.0704301075268817,
+          "false_alarm": 0.2172043010752688,
+          "detected": 0.9903225806451613
+        },
+        "combined": {
+          "auc": 0.9993409642733264,
+          "eer": 0.010215053763440856,
+          "false_alarm": 0.23225806451612904,
+          "detected": 1.0
+        }
+      }
+    },
+    "asvspoof_eval": {
+      "name": "ASVspoof 2019 LA eval",
+      "kind": "fakes",
+      "decision": {
+        "n_real": 390,
+        "n_fake": 75,
+        "probe": {
+          "auc": 0.910974358974359,
+          "eer": 0.17256410256410257,
+          "false_alarm": 0.48717948717948717,
+          "detected": 0.9733333333333334
+        },
+        "v6": {
+          "auc": 0.8794700854700854,
+          "eer": 0.18435897435897436,
+          "false_alarm": 0.03076923076923077,
+          "detected": 0.5333333333333333
+        },
+        "combined": {
+          "auc": 0.9281709401709402,
+          "eer": 0.14256410256410254,
+          "false_alarm": 0.08461538461538462,
+          "detected": 0.7066666666666667
+        }
+      },
+      "report": {
+        "n_real": 372,
+        "n_fake": 62,
+        "probe": {
+          "auc": 0.9360475199445022,
+          "eer": 0.14381720430107525,
+          "false_alarm": 0.3010752688172043,
+          "detected": 0.967741935483871
+        },
+        "v6": {
+          "auc": 0.9038978494623655,
+          "eer": 0.1733870967741935,
+          "false_alarm": 0.03225806451612903,
+          "detected": 0.5483870967741935
+        },
+        "combined": {
+          "auc": 0.9616285119667014,
+          "eer": 0.10080645161290325,
+          "false_alarm": 0.03494623655913978,
+          "detected": 0.7258064516129032
+        }
+      },
+      "all": {
+        "n_real": 762,
+        "n_fake": 137,
+        "probe": {
+          "auc": 0.9215088989788685,
+          "eer": 0.15771979232522942,
+          "false_alarm": 0.3963254593175853,
+          "detected": 0.9708029197080292
+        },
+        "v6": {
+          "auc": 0.8909899036343085,
+          "eer": 0.1831043929727762,
+          "false_alarm": 0.031496062992125984,
+          "detected": 0.5401459854014599
+        },
+        "combined": {
+          "auc": 0.9446903078721,
+          "eer": 0.1388968714677089,
+          "false_alarm": 0.06036745406824147,
+          "detected": 0.7153284671532847
+        }
+      }
+    },
+    "realmix": {
+      "name": "Real speech mix (test)",
+      "kind": "real_only",
+      "decision": {
+        "n_real": 304,
+        "n_fake": 0,
+        "probe": {
+          "false_alarm": 0.019736842105263157
+        },
+        "v6": {
+          "false_alarm": 0.006578947368421052
+        },
+        "combined": {
+          "false_alarm": 0.006578947368421052
+        }
+      },
+      "report": {
+        "n_real": 304,
+        "n_fake": 0,
+        "probe": {
+          "false_alarm": 0.023026315789473683
+        },
+        "v6": {
+          "false_alarm": 0.019736842105263157
+        },
+        "combined": {
+          "false_alarm": 0.009868421052631578
+        }
+      },
+      "all": {
+        "n_real": 608,
+        "n_fake": 0,
+        "probe": {
+          "false_alarm": 0.02138157894736842
+        },
+        "v6": {
+          "false_alarm": 0.013157894736842105
+        },
+        "combined": {
+          "false_alarm": 0.008223684210526315
+        }
+      }
+    }
+  },
+  "exclusions": {
+    "in_the_wild": {
+      "total": 5878,
+      "excluded_by_brief": {},
+      "excluded_probe_saw_clip": {},
+      "kept": 5878,
+      "kept_real": 2939,
+      "kept_fake": 2939,
+      "kept_by_half": {
+        "decision": 2976,
+        "report": 2902
+      }
+    },
+    "modern_tts": {
+      "total": 1866,
+      "excluded_by_brief": {
+        "Kokoro (probe trained on it)": 68
+      },
+      "excluded_probe_saw_clip": {},
+      "kept": 1798,
+      "kept_real": 933,
+      "kept_fake": 865,
+      "kept_by_half": {
+        "decision": 900,
+        "report": 898
+      }
+    },
+    "for_norm": {
+      "total": 1860,
+      "excluded_by_brief": {},
+      "excluded_probe_saw_clip": {},
+      "kept": 1860,
+      "kept_real": 930,
+      "kept_fake": 930,
+      "kept_by_half": {
+        "decision": 930,
+        "report": 930
+      }
+    },
+    "asvspoof_eval": {
+      "total": 1712,
+      "excluded_by_brief": {
+        "asv19 system trained on by probe": 716
+      },
+      "excluded_probe_saw_clip": {
+        "probe training clip": 87,
+        "probe validation clip": 10
+      },
+      "kept": 899,
+      "kept_real": 762,
+      "kept_fake": 137,
+      "kept_by_half": {
+        "decision": 465,
+        "report": 434
+      },
+      "kept_fake_systems": {
+        "A10": 80,
+        "A13": 57
+      }
+    },
+    "realmix": {
+      "total": 2893,
+      "excluded_by_brief": {
+        "realmix train split (v6 trained on it)": 2285
+      },
+      "excluded_probe_saw_clip": {},
+      "kept": 608,
+      "kept_real": 608,
+      "kept_fake": 0,
+      "kept_by_half": {
+        "decision": 304,
+        "report": 304
+      }
+    }
+  },
+  "excluded_sets": [
+    "asvspoof_train",
+    "asvspoof5",
+    "mlaad"
+  ],
+  "real_only_sets_absent": [
+    "LibriSpeech",
+    "People's Speech"
+  ],
+  "probe_asv_names": [
+    "A07",
+    "A08",
+    "A09",
+    "A11",
+    "A12",
+    "A14",
+    "A15",
+    "A16",
+    "A17",
+    "A18",
+    "A19",
+    "A20",
+    "A21",
+    "A22"
+  ],
+  "v6_asv_systems": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "thresholds": {
+    "probe": 0.351,
+    "v6": 0.5,
+    "combined_logit": -0.30732324661911214
+  },
+  "seed": 0,
+  "probe_runtime": "openvino-gpu-f16",
+  "coverage": {
+    "kept_clips_without_probe_score": 0,
+    "probe_errors": 0,
+    "kept_clips_without_v6_score": 0
+  },
+  "sensitivity_brief_exclusions_only": {
+    "decision": "adopt_combined",
+    "decision_detail": {
+      "decision": "adopt_combined",
+      "combined_beats_both_per_set_decision_half": {
+        "in_the_wild": true,
+        "modern_tts": false,
+        "for_norm": true,
+        "asvspoof_eval": true,
+        "realmix": true
+      },
+      "decision_if_beats_both_read_per_set": "keep_probe",
+      "winner_per_set_decision_half": {
+        "in_the_wild": "probe",
+        "modern_tts": "probe",
+        "for_norm": "probe",
+        "asvspoof_eval": "probe",
+        "realmix": "v6"
+      },
+      "v6_beats_probe_on_every_set": false,
+      "probe_as_good_or_better_on_every_set": false,
+      "mean_auc_decision_half": {
+        "probe": 0.9658318505131619,
+        "v6": 0.9240933000818449,
+        "combined": 0.9679474007484716
+      },
+      "combined_beats_both_on_decision_half": true,
+      "combined_auc_minus_best_single_report_half": {
+        "in_the_wild": -0.003611873285108591,
+        "modern_tts": -0.009606978222858054,
+        "for_norm": 7.862180598905422e-05,
+        "asvspoof_eval": 0.02524544179523136
+      },
+      "combined_within_0_01_on_report_half": true
+    },
+    "sets": {
+      "in_the_wild": {
+        "name": "In-the-Wild",
+        "kind": "fakes",
+        "decision": {
+          "n_real": 1462,
+          "n_fake": 1514,
+          "probe": {
+            "auc": 0.9644002081801049,
+            "eer": 0.09104852656555236,
+            "false_alarm": 0.11354309165526676,
+            "detected": 0.9339498018494056
+          },
+          "v6": {
+            "auc": 0.9069941377060793,
+            "eer": 0.18246254294166442,
+            "false_alarm": 0.047879616963064295,
+            "detected": 0.5957727873183619
+          },
+          "combined": {
+            "auc": 0.9676105550204475,
+            "eer": 0.09979950015089442,
+            "false_alarm": 0.04856361149110807,
+            "detected": 0.8077939233817701
+          }
+        },
+        "report": {
+          "n_real": 1477,
+          "n_fake": 1425,
+          "probe": {
+            "auc": 0.9799950112247443,
+            "eer": 0.05409946667616908,
+            "false_alarm": 0.16858496953283683,
+            "detected": 0.984561403508772
+          },
+          "v6": {
+            "auc": 0.9258311655917043,
+            "eer": 0.17297794248654813,
+            "false_alarm": 0.06838185511171294,
+            "detected": 0.7059649122807018
+          },
+          "combined": {
+            "auc": 0.9763831379396357,
+            "eer": 0.08167551580372735,
+            "false_alarm": 0.07176709546377792,
+            "detected": 0.9045614035087719
+          }
+        },
+        "all": {
+          "n_real": 2939,
+          "n_fake": 2939,
+          "probe": {
+            "auc": 0.9703492391106404,
+            "eer": 0.08217080639673356,
+            "false_alarm": 0.14120449132357946,
+            "detected": 0.9584892820687309
+          },
+          "v6": {
+            "auc": 0.9158575508516655,
+            "eer": 0.1801633208574345,
+            "false_alarm": 0.05818305546104117,
+            "detected": 0.6492004083021435
+          },
+          "combined": {
+            "auc": 0.9705145604957603,
+            "eer": 0.09254848587955089,
+            "false_alarm": 0.06022456617897244,
+            "detected": 0.854712487240558
+          }
+        }
+      },
+      "modern_tts": {
+        "name": "Modern TTS",
+        "kind": "fakes",
+        "decision": {
+          "n_real": 467,
+          "n_fake": 433,
+          "probe": {
+            "auc": 0.9854656769414126,
+            "eer": 0.03997309740815287,
+            "false_alarm": 0.16274089935760172,
+            "detected": 0.9722863741339491
+          },
+          "v6": {
+            "auc": 0.9232781599418429,
+            "eer": 0.13558115038252122,
+            "false_alarm": 0.15417558886509636,
+            "detected": 0.8822170900692841
+          },
+          "combined": {
+            "auc": 0.9731765334230085,
+            "eer": 0.07014207931319263,
+            "false_alarm": 0.14132762312633834,
+            "detected": 0.9422632794457275
+          }
+        },
+        "report": {
+          "n_real": 466,
+          "n_fake": 432,
+          "probe": {
+            "auc": 0.9851325305992689,
+            "eer": 0.052286997297726914,
+            "false_alarm": 0.18025751072961374,
+            "detected": 0.9837962962962963
+          },
+          "v6": {
+            "auc": 0.9271603282467016,
+            "eer": 0.13695656493403274,
+            "false_alarm": 0.17381974248927037,
+            "detected": 0.8796296296296297
+          },
+          "combined": {
+            "auc": 0.9755255523764108,
+            "eer": 0.07128735495151806,
+            "false_alarm": 0.13733905579399142,
+            "detected": 0.9560185185185185
+          }
+        },
+        "all": {
+          "n_real": 933,
+          "n_fake": 865,
+          "probe": {
+            "auc": 0.9853676065151261,
+            "eer": 0.044515485505764875,
+            "false_alarm": 0.1714898177920686,
+            "detected": 0.9780346820809248
+          },
+          "v6": {
+            "auc": 0.9251491552515659,
+            "eer": 0.1373820542844575,
+            "false_alarm": 0.1639871382636656,
+            "detected": 0.8809248554913295
+          },
+          "combined": {
+            "auc": 0.9742542237421705,
+            "eer": 0.07285777125191285,
+            "false_alarm": 0.13933547695605572,
+            "detected": 0.9491329479768786
+          }
+        }
+      },
+      "for_norm": {
+        "name": "Fake-or-Real (norm)",
+        "kind": "fakes",
+        "decision": {
+          "n_real": 465,
+          "n_fake": 465,
+          "probe": {
+            "auc": 0.9985061856862064,
+            "eer": 0.009677419354838717,
+            "false_alarm": 0.5010752688172043,
+            "detected": 1.0
+          },
+          "v6": {
+            "auc": 0.9822106601919297,
+            "eer": 0.06559139784946239,
+            "false_alarm": 0.1978494623655914,
+            "detected": 0.9870967741935484
+          },
+          "combined": {
+            "auc": 0.9993109029945658,
+            "eer": 0.008602150537634383,
+            "false_alarm": 0.2064516129032258,
+            "detected": 1.0
+          }
+        },
+        "report": {
+          "n_real": 465,
+          "n_fake": 465,
+          "probe": {
+            "auc": 0.9992924037460978,
+            "eer": 0.010752688172043006,
+            "false_alarm": 0.5096774193548387,
+            "detected": 1.0
+          },
+          "v6": {
+            "auc": 0.9835934790149149,
+            "eer": 0.07204301075268818,
+            "false_alarm": 0.23655913978494625,
+            "detected": 0.9935483870967742
+          },
+          "combined": {
+            "auc": 0.9993710255520869,
+            "eer": 0.012903225806451629,
+            "false_alarm": 0.25806451612903225,
+            "detected": 1.0
+          }
+        },
+        "all": {
+          "n_real": 930,
+          "n_fake": 930,
+          "probe": {
+            "auc": 0.9988461093768065,
+            "eer": 0.011290322580645155,
+            "false_alarm": 0.5053763440860215,
+            "detected": 1.0
+          },
+          "v6": {
+            "auc": 0.9830541103017689,
+            "eer": 0.0704301075268817,
+            "false_alarm": 0.2172043010752688,
+            "detected": 0.9903225806451613
+          },
+          "combined": {
+            "auc": 0.9993409642733264,
+            "eer": 0.010215053763440856,
+            "false_alarm": 0.23225806451612904,
+            "detected": 1.0
+          }
+        }
+      },
+      "asvspoof_eval": {
+        "name": "ASVspoof 2019 LA eval",
+        "kind": "fakes",
+        "decision": {
+          "n_real": 442,
+          "n_fake": 78,
+          "probe": {
+            "auc": 0.914955331244924,
+            "eer": 0.1670437405731523,
+            "false_alarm": 0.4841628959276018,
+            "detected": 0.9743589743589743
+          },
+          "v6": {
+            "auc": 0.8838902424875276,
+            "eer": 0.18137254901960786,
+            "false_alarm": 0.029411764705882353,
+            "detected": 0.5512820512820513
+          },
+          "combined": {
+            "auc": 0.931691611555865,
+            "eer": 0.13725490196078433,
+            "false_alarm": 0.08597285067873303,
+            "detected": 0.717948717948718
+          }
+        },
+        "report": {
+          "n_real": 414,
+          "n_fake": 62,
+          "probe": {
+            "auc": 0.9367695184665732,
+            "eer": 0.14142122487143524,
+            "false_alarm": 0.2995169082125604,
+            "detected": 0.967741935483871
+          },
+          "v6": {
+            "auc": 0.9051932367149758,
+            "eer": 0.17566619915848525,
+            "false_alarm": 0.03140096618357488,
+            "detected": 0.5483870967741935
+          },
+          "combined": {
+            "auc": 0.9620149602618046,
+            "eer": 0.09911173445535298,
+            "false_alarm": 0.036231884057971016,
+            "detected": 0.7258064516129032
+          }
+        },
+        "all": {
+          "n_real": 856,
+          "n_fake": 140,
+          "probe": {
+            "auc": 0.9237483311081442,
+            "eer": 0.15392189586114818,
+            "false_alarm": 0.39485981308411217,
+            "detected": 0.9714285714285714
+          },
+          "v6": {
+            "auc": 0.8939127169559411,
+            "eer": 0.1798230974632844,
+            "false_alarm": 0.030373831775700934,
+            "detected": 0.55
+          },
+          "combined": {
+            "auc": 0.9463534712950601,
+            "eer": 0.1344459279038718,
+            "false_alarm": 0.06191588785046729,
+            "detected": 0.7214285714285714
+          }
+        }
+      },
+      "realmix": {
+        "name": "Real speech mix (test)",
+        "kind": "real_only",
+        "decision": {
+          "n_real": 304,
+          "n_fake": 0,
+          "probe": {
+            "false_alarm": 0.019736842105263157
+          },
+          "v6": {
+            "false_alarm": 0.006578947368421052
+          },
+          "combined": {
+            "false_alarm": 0.006578947368421052
+          }
+        },
+        "report": {
+          "n_real": 304,
+          "n_fake": 0,
+          "probe": {
+            "false_alarm": 0.023026315789473683
+          },
+          "v6": {
+            "false_alarm": 0.019736842105263157
+          },
+          "combined": {
+            "false_alarm": 0.009868421052631578
+          }
+        },
+        "all": {
+          "n_real": 608,
+          "n_fake": 0,
+          "probe": {
+            "false_alarm": 0.02138157894736842
+          },
+          "v6": {
+            "false_alarm": 0.013157894736842105
+          },
+          "combined": {
+            "false_alarm": 0.008223684210526315
+          }
+        }
+      }
+    }
+  },
+  "sources": {
+    "v6_scores": "C:\\Users\\sharn\\OneDrive\\Desktop\\Ips-Hsk\\runs_gpu\\20261210-042347_kaggle-t4_audio_v6_scores\\runs\\audio-wav2vec2-ft-mlaad-real\\scores.csv.gz",
+    "clips": "D:\\deepfake-data\\prepared_audio",
+    "probe_cache": "D:\\deepfake-data\\features\\merge\\probe_audio.parquet"
+  }
+}

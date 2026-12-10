@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 
+from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.fusion import (
     DECLARED_EDITED,
     DECLARED_GENERATED,
@@ -83,6 +84,28 @@ def face_evidence(model: VideoModelScore, tracks: int) -> Evidence:
         ),
         direction=direction,
         strength=strength,
+    )
+
+
+def soundtrack_evidence(score: AudioModelScore) -> Evidence:
+    """The soundtrack's audio-detector score, shown for information (not yet part of fusion)."""
+    p = score.probability_ai
+    if p >= score.band_high:
+        direction = "ai"
+    elif p <= score.band_low:
+        direction = "authentic"
+    else:
+        direction = "neutral"
+    return Evidence(
+        source="audio",
+        code="audio.soundtrack_score",
+        title=f"Audio detector rates the soundtrack {p:.0%} likely synthetic",
+        detail=(
+            f"{score.name} v{score.version} on {score.analysed_s:.1f} s of the video's audio. "
+            "Shown for information only; it does not change the video verdict."
+        ),
+        direction=direction,
+        strength="info",
     )
 
 

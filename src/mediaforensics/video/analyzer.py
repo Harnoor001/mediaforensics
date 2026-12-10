@@ -13,7 +13,12 @@ import numpy as np
 from PIL import Image
 
 from mediaforensics import __version__
+from mediaforensics.audio import SAMPLE_RATE
+from mediaforensics.audio.analyzer import score_waveform
+from mediaforensics.audio.decode import _decode_av, sniff_format
+from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
+from mediaforensics.errors import AnalysisError, ModelUnavailableError
 from mediaforensics.explain import to_data_uri
 from mediaforensics.schemas import Evidence
 from mediaforensics.video.config import VideoSettings
@@ -21,7 +26,12 @@ from mediaforensics.video.container import inspect_container
 from mediaforensics.video.detector import FaceScorer, VideoDetector
 from mediaforensics.video.faces import FaceDetector, Track, detect_tracks, track_crops
 from mediaforensics.video.frames import model_crops, to_batch
-from mediaforensics.video.fusion import face_evidence, fuse_video, video_evidence
+from mediaforensics.video.fusion import (
+    face_evidence,
+    fuse_video,
+    soundtrack_evidence,
+    video_evidence,
+)
 from mediaforensics.video.ingest import (
     LoadedVideo,
     VideoLimits,
@@ -168,6 +178,25 @@ class VideoAnalyzer:
         times = sorted(set(model_times) | set(extra))
         index = {t: i for i, t in enumerate(times)}
         return times, [index[t] for t in model_times]
+
+    def _score_soundtrack(self, loaded: LoadedVideo) -> tuple[AudioModelScore | None, str | None]:
+        """Audio-detector score of the soundtrack, or the reason there is none."""
+        if not loaded.probe.has_audio:
+            return None, "no audio track"
+        container = sniff_format(loaded.raw)
+        if container is None:
+            return None, "audio could not be decoded"
+        try:
+            samples, _ = _decode_av(loaded.raw, container, self.settings.max_duration_s, 8)
+        except AnalysisError as exc:
+            logger.info("soundtrack not decoded: %s", exc)
+            return None, "audio could not be decoded"
+        try:
+            return score_waveform(samples, SAMPLE_RATE).clip.model, None
+        except ValueError:
+            return None, "too little sound"
+        except ModelUnavailableError:
+            return None, "missing weights"
 
     def analyze(self, data: bytes, filename: str = "upload") -> VideoAnalysis:
         s = self.settings
@@ -328,6 +357,9 @@ class VideoAnalyzer:
             )
 
         fused = fuse_video(model, evidence, face_model)
+        soundtrack, soundtrack_note = self._score_soundtrack(loaded)
+        if soundtrack is not None:  # after fusion: information only
+            evidence.append(soundtrack_evidence(soundtrack))
         evidence.sort(key=lambda e: (_ORDER.get(e.code, len(_ORDER)), _STRENGTH[e.strength]))
         mid = images[model_idx[len(model_idx) // 2]] if model_idx else images[0]
         timings["total"] = (time.perf_counter() - t0) * 1000
@@ -344,6 +376,8 @@ class VideoAnalyzer:
             model=model,
             frame_baseline=baseline,
             face_model=face_model,
+            soundtrack=soundtrack,
+            soundtrack_note=soundtrack_note,
             timeline=timeline,
             suspicious_frames=suspicious,
             faces=faces,

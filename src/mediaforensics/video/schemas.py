@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.schemas import BaseAnalysis, MediaFile
 
 
@@ -97,6 +98,13 @@ class VideoAnalysisResult(BaseAnalysis):
     )
     face_model: VideoModelScore | None = Field(
         default=None, description="Face-manipulation detector, when faces were found."
+    )
+    soundtrack: AudioModelScore | None = Field(
+        default=None,
+        description="Audio detector on the soundtrack (information only, not in the verdict).",
+    )
+    soundtrack_note: str | None = Field(
+        default=None, description="Why the soundtrack was not scored, when it was not."
     )
     timeline: list[TimelinePoint] = Field(default_factory=list)
     suspicious_frames: list[SuspiciousFrame] = Field(default_factory=list)

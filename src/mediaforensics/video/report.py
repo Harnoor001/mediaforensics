@@ -228,6 +228,15 @@ def build_video_pdf(result: VideoAnalysisResult, poster: Image.Image | None = No
                 Paragraph(title, st["h2"]),
                 _kv_table(_score_rows(m, meaning), st, (32 * mm, width - 32 * mm)),
             ]
+    sound = (
+        f"{result.soundtrack.probability_ai:.0%} likely synthetic (information only)"
+        if result.soundtrack is not None
+        else f"not scored: {result.soundtrack_note or 'unavailable'}"
+    )
+    story += [
+        Paragraph("Soundtrack", st["h2"]),
+        _kv_table([("Audio detector", sound)], st, (32 * mm, width - 32 * mm)),
+    ]
     if result.faces:
         rows = [
             (

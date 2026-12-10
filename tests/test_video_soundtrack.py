@@ -82,6 +82,26 @@ def test_video_without_audio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     assert result.soundtrack_note == "no audio track"
 
 
+def test_video_digital_silence_never_reaches_the_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fail_if_loaded)
+    result = _analyzer(tmp_path).analyze(_mp4(np.zeros(2 * RATE)), "a.mp4").result
+    assert result.soundtrack is None
+    assert result.soundtrack_note == "too little sound"
+
+
+def test_value_error_outside_scoring_is_not_too_little_sound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fail_if_loaded)
+    monkeypatch.setattr(
+        "mediaforensics.video.analyzer._decode_av", _raiser_decode(ValueError("odd"))
+    )
+    result = _analyzer(tmp_path).analyze(_mp4(_tone()), "a.mp4").result
+    assert result.soundtrack_note == "soundtrack check failed"
+
+
 def test_video_silent_audio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # The real score_waveform and silence trimming run; only the model is a stub.
     shared = AudioAnalyzer(AudioSettings(weights_dir=tmp_path / "aw"), stub_detector())
@@ -193,7 +213,7 @@ def test_audio_longer_than_cap_does_not_fail_analysis(
     # 2 s of video with 5 s of audio, and a 3 s limit: the decode cap trips.
     result = _analyzer(tmp_path, max_duration_s=3.0).analyze(_mp4(_tone(5.0)), "a.mp4").result
     assert result.soundtrack is None
-    assert result.soundtrack_note == "audio could not be decoded"
+    assert result.soundtrack_note == "audio longer than the limit"
     assert result.verdict is not None
 
 

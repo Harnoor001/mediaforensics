@@ -15,7 +15,8 @@ from PIL import Image
 from mediaforensics import __version__
 from mediaforensics.audio import SAMPLE_RATE
 from mediaforensics.audio.analyzer import score_waveform
-from mediaforensics.audio.decode import _decode_av, sniff_format
+from mediaforensics.audio.decode import AudioTooLongError, _decode_av, sniff_format
+from mediaforensics.audio.preprocess import find_trim
 from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.errors import AnalysisError, ModelUnavailableError
@@ -191,12 +192,18 @@ class VideoAnalyzer:
                 return None, "audio could not be decoded"
             try:
                 samples, _ = _decode_av(loaded.raw, container, self.settings.max_duration_s, 8)
+            except AudioTooLongError as exc:
+                logger.info("soundtrack not decoded: %s", exc)
+                return None, "audio longer than the limit"
             except AnalysisError as exc:
                 logger.info("soundtrack not decoded: %s", exc)
                 return None, "audio could not be decoded"
-            return score_waveform(samples, SAMPLE_RATE).clip.model, None
-        except ValueError:
-            return None, "too little sound"
+            if find_trim(samples).silent:  # digital silence: do not ask the model
+                return None, "too little sound"
+            try:
+                return score_waveform(samples, SAMPLE_RATE).clip.model, None
+            except ValueError:
+                return None, "too little sound"
         except ModelUnavailableError:
             return None, "missing weights"
         except Exception:  # optional extra: never fail an otherwise successful analysis

@@ -5,17 +5,18 @@ from __future__ import annotations
 import logging
 import threading
 from collections import OrderedDict
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from importlib import resources
-from typing import Annotated, Any
+from typing import Annotated, Any, Union
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
+from pydantic import Field
 
 from mediaforensics import __version__, plugins
 from mediaforensics.analyzer import Analyzer
@@ -23,11 +24,28 @@ from mediaforensics.config import Settings
 from mediaforensics.errors import AnalysisError, FileTooLargeError
 from mediaforensics.imaging import decode, to_rgb
 from mediaforensics.report.pdf import build_pdf
+from mediaforensics.routing import UnsupportedMediaError, analyze_as, route_media
 from mediaforensics.schemas import AnalysisResult, BaseAnalysis
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = resources.files("mediaforensics.api") / "static"
 THUMB_SIDE = 1024
+
+
+def _any_analysis() -> Any:
+    """Response type of ``POST /api/v1/analyze``: the result classes of every installed media."""
+    types: list[Any] = [AnalysisResult]
+    for media in plugins.MEDIA_PACKAGES:
+        module = plugins.load_media_module(media, "schemas")
+        cls = getattr(module, f"{media.capitalize()}AnalysisResult", None)
+        if cls is not None:
+            types.append(cls)
+    if len(types) == 1:
+        return AnalysisResult
+    return Annotated[Union[tuple(types)], Field(discriminator="media_type")]  # noqa: UP007
+
+
+AnyAnalysis = _any_analysis()
 
 
 class ResultStore:
@@ -64,6 +82,9 @@ class ApiContext:
     settings: Settings
     store: ResultStore
     status: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # ``analyzers[<media>]()`` returns that media's lazily loaded analyzer. Plug-ins
+    # register theirs so ``POST /api/v1/analyze`` shares the models with their routes.
+    analyzers: dict[str, Callable[[], Any]] = field(default_factory=dict)
 
 
 def _thumbnail(data: bytes) -> Image.Image | None:
@@ -175,20 +196,46 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             "edit_detector": edit_info,
         }
 
-    @app.post("/api/v1/analyze", response_model=AnalysisResult, tags=["analysis"])
+    @app.post("/api/v1/analyze", response_model=AnyAnalysis, tags=["analysis"])
     async def analyze(
-        file: Annotated[UploadFile, File(description="Image to analyse (JPEG, PNG, WebP, ...).")],
-        explain: Annotated[bool, Query(description="Also compute the relevance heatmap.")] = True,
-    ) -> AnalysisResult:
-        limit = settings.max_upload_bytes
-        data = await file.read(limit + 1)
-        if len(data) > limit:
+        file: Annotated[
+            UploadFile,
+            File(description="Image, video or audio file; it is routed by its content."),
+        ],
+        explain: Annotated[
+            bool, Query(description="Also compute the relevance heatmap (images only).")
+        ] = True,
+    ) -> Any:
+        limits = {"image": settings.max_upload_bytes}
+        for media in mounted:
+            mb = ctx.status.get(media, {}).get("max_upload_mb")
+            if isinstance(mb, int):
+                limits[media] = mb * 1024 * 1024
+        data = await file.read(max(limits.values()) + 1)
+        name = file.filename or "upload"
+        if len(data) > max(limits.values()):
             raise FileTooLargeError(f"File exceeds the {settings.max_upload_mb} MB limit.")
-        current = _analyzer()
-        result = await run_in_threadpool(current.analyze, data, file.filename or "upload", explain)
-        thumb = await run_in_threadpool(_thumbnail, data)
-        store.put(result, thumb)
-        return result
+        media_type = await run_in_threadpool(route_media, data, name)
+        if media_type is None:
+            raise UnsupportedMediaError(f"{name} is not a supported image, video or audio file.")
+        if len(data) > limits.get(media_type, settings.max_upload_bytes):
+            mb = limits.get(media_type, settings.max_upload_bytes) // (1024 * 1024)
+            raise FileTooLargeError(f"File exceeds the {mb} MB limit.")
+        if media_type == "image":
+            current = _analyzer()
+            result = await run_in_threadpool(current.analyze, data, name, explain)
+            thumb = await run_in_threadpool(_thumbnail, data)
+            store.put(result, thumb)
+            return result
+        getter = ctx.analyzers.get(media_type)
+        if getter is None:
+            raise UnsupportedMediaError(f"{media_type} analysis is not available on this server.")
+        plugin_analyzer = await run_in_threadpool(getter)
+        found, attachment = await run_in_threadpool(
+            analyze_as, media_type, data, name, plugin_analyzer
+        )
+        store.put(found, attachment)
+        return found
 
     def _image_item(analysis_id: str) -> tuple[AnalysisResult, Image.Image | None]:
         item = store.get(analysis_id)

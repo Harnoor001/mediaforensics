@@ -1,0 +1,89 @@
+"""One front door: files are routed to the image, video or audio analyzer by content."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from mediaforensics.analyzer import Analyzer
+from mediaforensics.api.app import create_app
+from mediaforensics.cli import app as cli_app
+from mediaforensics.config import Settings
+from mediaforensics.errors import AnalysisError
+from mediaforensics.routing import UnsupportedMediaError, analyze_any, detect_media_type
+
+from .audio_helpers import speechlike, wav_bytes
+from .helpers import noise_image, png_bytes
+from .test_video_soundtrack import _mp4
+
+runner = CliRunner()
+PDF = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+
+
+@pytest.fixture(autouse=True)
+def _offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MF_VIDEO_FACES", "0")
+    for name in ("MF_LOAD_MODEL", "MF_VIDEO_LOAD_MODEL", "MF_AUDIO_LOAD_MODEL"):
+        monkeypatch.setenv(name, "0")
+    monkeypatch.setenv("MF_DATA_DIR", str(tmp_path / "data"))
+
+
+def test_png_named_mp3_is_image() -> None:
+    data = png_bytes(noise_image())
+    assert detect_media_type(data, "photo.mp3") == "image"
+    assert analyze_any(data, "photo.mp3", no_model=True).media_type == "image"
+
+
+def test_mp4_named_jpg_is_video() -> None:
+    data = _mp4(None)
+    assert detect_media_type(data, "clip.jpg") == "video"
+    assert analyze_any(data, "clip.jpg", no_model=True).media_type == "video"
+
+
+def test_wav_without_extension_is_audio() -> None:
+    data = wav_bytes(speechlike(1.0))
+    assert detect_media_type(data, "recording") == "audio"
+    assert analyze_any(data, "recording", no_model=True).media_type == "audio"
+
+
+def test_pdf_is_unsupported(settings: Settings, analyzer: Analyzer) -> None:
+    assert detect_media_type(PDF, "doc.pdf") is None
+    with pytest.raises(UnsupportedMediaError) as info:
+        analyze_any(PDF, "doc.pdf", no_model=True)
+    assert isinstance(info.value, AnalysisError)
+    assert info.value.status_code == 415
+    with TestClient(create_app(settings, analyzer)) as c:
+        resp = c.post("/api/v1/analyze", files={"file": ("doc.pdf", PDF, "application/pdf")})
+    assert resp.status_code == 415
+
+
+def test_cli_analyze_mixed_folder(tmp_path: Path) -> None:
+    folder = tmp_path / "mixed"
+    folder.mkdir()
+    (folder / "a.png").write_bytes(png_bytes(noise_image()))
+    (folder / "b.wav").write_bytes(wav_bytes(speechlike(1.0)))
+    (folder / "c.mp4").write_bytes(_mp4(None))
+    result = runner.invoke(cli_app, ["analyze", str(folder), "--no-model", "--json"])
+    assert result.exit_code == 0, result.output
+    body = json.loads(result.stdout)
+    kinds = {r["file"]["filename"]: r["media_type"] for r in body}
+    assert kinds == {"a.png": "image", "b.wav": "audio", "c.mp4": "video"}
+
+
+def test_api_routes_video_and_audio(tmp_path: Path) -> None:
+    settings = Settings(weights_dir=tmp_path / "w", data_dir=tmp_path / "d", load_model=False)
+    files = {
+        "clip.bin": (_mp4(None), "video"),
+        "voice.bin": (wav_bytes(speechlike(1.0)), "audio"),
+    }
+    with TestClient(create_app(settings, Analyzer(settings, detector=None))) as c:
+        for name, (data, kind) in files.items():
+            resp = c.post("/api/v1/analyze", files={"file": (name, data)})
+            assert resp.status_code == 200, resp.text
+            body = resp.json()
+            assert body["media_type"] == kind
+            assert c.get(f"/api/v1/{kind}/analyses/{body['id']}/report.pdf").status_code == 200

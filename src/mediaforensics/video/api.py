@@ -60,6 +60,8 @@ def create_router(ctx: ApiContext, analyzer: VideoAnalyzer | None = None) -> API
             )
             return current
 
+    ctx.analyzers["video"] = get_analyzer
+
     @router.get("/ui", include_in_schema=False)
     def ui() -> FileResponse:
         """A small web page for video analysis (uses the image app's stylesheet)."""

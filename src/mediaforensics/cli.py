@@ -57,60 +57,105 @@ def main(
     """MediaForensics command-line interface."""
 
 
+def _build_report(media: str, result: object, data: bytes, attachment: object) -> bytes:
+    if media == "video":
+        from mediaforensics.video.report import build_video_pdf
+
+        return build_video_pdf(result, attachment)  # type: ignore[arg-type]
+    if media == "audio":
+        from mediaforensics.audio.report import build_audio_pdf
+
+        return build_audio_pdf(result)  # type: ignore[arg-type]
+    from mediaforensics.imaging import decode, to_rgb
+    from mediaforensics.report.pdf import build_pdf
+
+    return build_pdf(result, to_rgb(decode(data)))  # type: ignore[arg-type]
+
+
+def _expand(paths: list[Path]) -> list[Path]:
+    """Files as given; a folder stands for the files directly inside it."""
+    files: list[Path] = []
+    for path in paths:
+        files += sorted(p for p in path.iterdir() if p.is_file()) if path.is_dir() else [path]
+    return files
+
+
 @app.command()
 def analyze(
-    paths: Annotated[list[Path], typer.Argument(help="Image files to analyse.", exists=True)],
+    paths: Annotated[
+        list[Path],
+        typer.Argument(help="Image, video or audio files (or folders of them).", exists=True),
+    ],
     as_json: Annotated[bool, typer.Option("--json", help="Print JSON results.")] = False,
     report: Annotated[
         Path | None,
         typer.Option(help="Write a PDF report (single file) or a folder of reports."),
     ] = None,
-    explain: Annotated[bool, typer.Option(help="Compute the relevance heatmap.")] = False,
+    explain: Annotated[
+        bool, typer.Option(help="Compute the relevance heatmap (images only).")
+    ] = False,
     no_model: Annotated[
         bool, typer.Option("--no-model", help="Run file forensics only (no neural network).")
     ] = False,
 ) -> None:
-    """Analyse one or more images."""
-    from mediaforensics.analyzer import Analyzer
-    from mediaforensics.config import Settings
+    """Analyse images, videos and audio files; each file is routed by its content."""
     from mediaforensics.errors import AnalysisError
-    from mediaforensics.imaging import decode, to_rgb
-    from mediaforensics.report.pdf import build_pdf
+    from mediaforensics.routing import (
+        UnsupportedMediaError,
+        analyze_as,
+        make_analyzer,
+        route_media,
+    )
 
-    settings = Settings.from_env()
-    analyzer = Analyzer.from_settings(settings, load_model=not no_model)
+    files = _expand(paths)
+    analyzers: dict[str, object] = {}
     results = []
-    for path in paths:
+    for path in files:
         data = path.read_bytes()
         try:
-            result = analyzer.analyze(data, filename=path.name, explain=explain)
+            media = route_media(data, path.name)
+            if media is None:
+                raise UnsupportedMediaError(
+                    f"{path.name} is not a supported image, video or audio file."
+                )
+            if media not in analyzers:
+                analyzers[media] = make_analyzer(media, no_model=no_model)
+            result, attachment = analyze_as(
+                media, data, path.name, analyzers[media], no_model=no_model, explain=explain
+            )
         except AnalysisError as exc:
             console.print(f"[red]{path.name}: {exc.message}[/]")
             continue
         results.append(result)
         if report is not None:
-            target = report / f"{path.stem}-report.pdf" if len(paths) > 1 else report
+            target = report / f"{path.stem}-report.pdf" if len(files) > 1 else report
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(build_pdf(result, to_rgb(decode(data))))
+            target.write_bytes(_build_report(media, result, data, attachment))
     if not results:
         raise typer.Exit(code=1)
     if as_json:
         payload = [r.model_dump(mode="json", exclude={"heatmap_png"}) for r in results]
         sys.stdout.write(json.dumps(payload if len(payload) > 1 else payload[0], indent=2) + "\n")
         return
+    mixed = len({r.media_type for r in results}) > 1
     table = Table(title="MediaForensics results", show_lines=True)
     table.add_column("File")
+    if mixed:
+        table.add_column("Type")
     table.add_column("Verdict")
     table.add_column("P(AI)", justify="right")
     table.add_column("Key evidence")
     for r in results:
         evidence = "\n".join(e.title for e in r.evidence if e.strength != "info")[:300]
-        table.add_row(
-            r.file.filename,
+        cells = [r.file.filename]
+        if mixed:
+            cells.append(r.media_type)
+        cells += [
             f"[{VERDICT_STYLE[r.verdict.value]}]{r.verdict_label}[/]",
             f"{r.score:.1%}",
             evidence or "-",
-        )
+        ]
+        table.add_row(*cells)
     console.print(table)
     if report is not None:
         console.print(f"Report written to [bold]{report}[/]")

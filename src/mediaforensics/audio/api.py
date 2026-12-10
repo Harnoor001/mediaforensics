@@ -80,6 +80,8 @@ def create_router(ctx: ApiContext) -> APIRouter:
                     status["runtime"] = current.detector.runtime
             return current
 
+    ctx.analyzers["audio"] = get_analyzer
+
     @router.post("/analyze", response_model=AudioAnalysisResult)
     async def analyze(
         file: Annotated[

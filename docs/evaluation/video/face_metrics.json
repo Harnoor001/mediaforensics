@@ -1,0 +1,101 @@
+{
+  "bands": {
+    "threshold": 0.35569998621940613,
+    "low": 0.1299431324005127,
+    "high": 0.7373318672180176
+  },
+  "validation": {
+    "n": 294,
+    "n_real": 194,
+    "n_ai": 100,
+    "roc_auc": 1.0,
+    "average_precision": 1.0,
+    "accuracy": 1.0,
+    "tpr": 1.0,
+    "fpr": 0.0,
+    "balanced_accuracy": 1.0,
+    "tpr_at_fpr_1pct": 1.0,
+    "tpr_at_fpr_5pct": 1.0,
+    "brier": 0.003269782195112783,
+    "ece": 0.012757182856073955,
+    "share_likely_ai": 0.3333333333333333,
+    "share_no_indicators": 0.6462585034013606,
+    "share_inconclusive": 0.020408163265306145,
+    "precision_likely_ai": 1.0,
+    "precision_no_indicators": 1.0
+  },
+  "seen_methods_unseen_identities": {
+    "n_ai": 160,
+    "n_real": 127,
+    "roc_auc": 0.9998523622047244,
+    "tpr": 0.99375,
+    "fpr": 0.015748031496062992,
+    "tpr_at_fpr_5pct": 1.0,
+    "share_likely_ai": 0.554006968641115
+  },
+  "held_out_methods": {
+    "n_ai": 130,
+    "n_real": 127,
+    "roc_auc": 0.9989703210175651,
+    "tpr": 0.9692307692307692,
+    "fpr": 0.015748031496062992,
+    "tpr_at_fpr_5pct": 1.0,
+    "share_likely_ai": 0.4785992217898833
+  },
+  "by_method": {
+    "AniPortraitAudio": {
+      "n": 40,
+      "auc_vs_real": 1.0,
+      "share_likely_manipulated": 1.0
+    },
+    "AniPortraitVideo": {
+      "n": 40,
+      "auc_vs_real": 1.0,
+      "share_likely_manipulated": 1.0
+    },
+    "EmoPortrait": {
+      "n": 40,
+      "auc_vs_real": 0.9992125984251969,
+      "share_likely_manipulated": 0.925
+    },
+    "Hallo": {
+      "n": 40,
+      "auc_vs_real": 0.9994094488188977,
+      "share_likely_manipulated": 0.975
+    },
+    "Hallo2": {
+      "n": 40,
+      "auc_vs_real": 0.9974409448818897,
+      "share_likely_manipulated": 0.9
+    },
+    "Hallo3": {
+      "n": 10,
+      "auc_vs_real": 1.0,
+      "share_likely_manipulated": 1.0
+    },
+    "LivePortrait": {
+      "n": 40,
+      "auc_vs_real": 1.0,
+      "share_likely_manipulated": 1.0
+    },
+    "MAGI-1": {
+      "n": 40,
+      "auc_vs_real": 1.0,
+      "share_likely_manipulated": 1.0
+    }
+  },
+  "in_the_wild_real_faces": {
+    "n": 177,
+    "share_likely_manipulated": 0.0,
+    "share_above_threshold": 0.011299435028248588,
+    "median": 0.0002937444962666545,
+    "auc_held_out_methods_vs_these": 0.9987396784006953,
+    "note": "faces in AIGVDBench real test clips (YouTube scenes); all should be real"
+  },
+  "fully_generated_portraits": {
+    "n": 127,
+    "share_likely_manipulated": 0.0,
+    "median": 0.0015954133357046368,
+    "note": "NFI text-to-video portraits: not face swaps; shown for information"
+  }
+}

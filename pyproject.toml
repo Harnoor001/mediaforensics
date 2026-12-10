@@ -40,7 +40,7 @@ dependencies = [
 [project.optional-dependencies]
 c2pa = ["c2pa-python>=0.6"]
 # Video and audio extras live on separate lines so their branches merge cleanly.
-video = []
+video = ["av>=14", "opencv-python-headless>=4.8"]
 openvino = ["openvino>=2024.4"]
 train = [
   "huggingface_hub>=0.23",

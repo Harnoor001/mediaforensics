@@ -1,0 +1,1128 @@
+clip_id,split,label,family,generator,width,height,fps,duration_s,video_p,image_p
+aigvd-closedsource-causvid_24fps/1917.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99993,0.99993
+aigvd-closedsource-causvid_24fps/1498.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99950,0.99991
+aigvd-closedsource-causvid_24fps/0636.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.98494,0.99995
+aigvd-closedsource-causvid_24fps/1953.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.98817,0.99836
+aigvd-closedsource-causvid_24fps/1312.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.97421,0.99858
+aigvd-closedsource-causvid_24fps/0995.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99818,0.99951
+aigvd-closedsource-causvid_24fps/1284.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99963,0.99635
+aigvd-closedsource-causvid_24fps/0589.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99987,0.87671
+aigvd-closedsource-causvid_24fps/1521.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99992,0.99867
+aigvd-closedsource-causvid_24fps/0357.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99934,0.99786
+aigvd-closedsource-causvid_24fps/1243.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99976,0.99946
+aigvd-closedsource-causvid_24fps/0003.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99849,0.99993
+aigvd-closedsource-causvid_24fps/1875.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,1.00000,0.99437
+aigvd-closedsource-causvid_24fps/0348.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99964,0.99942
+aigvd-closedsource-causvid_24fps/1540.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99996,0.99897
+aigvd-closedsource-causvid_24fps/0004.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99522,0.99663
+aigvd-closedsource-causvid_24fps/0901.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99500,0.99359
+aigvd-closedsource-causvid_24fps/0213.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,1.00000,0.99979
+aigvd-closedsource-causvid_24fps/1002.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99992,0.99718
+aigvd-closedsource-causvid_24fps/1374.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99968,0.99873
+aigvd-closedsource-causvid_24fps/1252.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.97072,0.98925
+aigvd-closedsource-causvid_24fps/1584.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99934,0.99732
+aigvd-closedsource-causvid_24fps/1133.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99951,0.99955
+aigvd-closedsource-causvid_24fps/0718.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99491,0.99893
+aigvd-closedsource-causvid_24fps/0880.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99998,0.99654
+aigvd-closedsource-causvid_24fps/1623.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99995,0.99998
+aigvd-closedsource-causvid_24fps/1195.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99634,0.99952
+aigvd-closedsource-causvid_24fps/1082.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99977,0.99949
+aigvd-closedsource-causvid_24fps/0623.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99996,0.99959
+aigvd-closedsource-causvid_24fps/1553.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.96169,0.98657
+aigvd-closedsource-causvid_24fps/0739.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99933,0.99991
+aigvd-closedsource-causvid_24fps/0223.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99972,0.99993
+aigvd-closedsource-causvid_24fps/0986.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99924,0.99484
+aigvd-closedsource-causvid_24fps/1852.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99973,0.99980
+aigvd-closedsource-causvid_24fps/0088.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99812,0.98787
+aigvd-closedsource-causvid_24fps/1746.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99883,0.99997
+aigvd-closedsource-causvid_24fps/0106.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99848,0.99930
+aigvd-closedsource-causvid_24fps/0621.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99995,0.99958
+aigvd-closedsource-causvid_24fps/0387.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99946,0.99997
+aigvd-closedsource-causvid_24fps/1907.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99150,0.99933
+aigvd-closedsource-causvid_24fps/0626.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99994,0.99866
+aigvd-closedsource-causvid_24fps/1537.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99942,0.99802
+aigvd-closedsource-causvid_24fps/0709.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99821,0.99955
+aigvd-closedsource-sora/1594.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.98379,0.99509
+aigvd-closedsource-kling/0428.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.76742,0.99948
+aigvd-opensource-t2v-wan2.1/-uv5SQXWfVk_4_43to203.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.97338,0.98516
+aigvd-real/yrwn7dQ2sjw_11_29to133.mp4,test,0,real,"real",1920,1080,25.000,3.320,0.09181,0.78280
+aigvd-real/DDxEAw1UmKA_22_0to1256.mp4,test,0,real,"real",1920,1080,29.970,41.909,0.06800,0.23932
+aigvd-real/5wWRP-YvHOo_18_99to221.mp4,test,0,real,"real",1920,1080,25.000,4.040,0.00265,0.17048
+aigvd-closedsource-vidu/1088.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.33965,0.66049
+aigvd-closedsource-sora/0845.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.74216,0.79643
+aigvd-closedsource-wan/1594.mp4,test,1,Wan,"Wan (hosted)",800,1136,30.000,5.367,0.99913,1.00000
+aigvd-closedsource-luma/1953.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99667,0.99807
+aigvd-real/ll4WhuyYRmY_14_0to145.mp4,test,0,real,"real",1920,1080,23.976,6.048,0.00556,0.37358
+aigvd-opensource-t2v-hunyuanvideo/-dEd6uQjSvY_60_0to146.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99660,0.47074
+aigvd-closedsource-kling/0185.mp4,test,1,Kling,"Kling",960,2112,30.000,5.100,0.99778,0.99615
+aigvd-real/pCEF_thSOv8_7_0to295.mp4,test,0,real,"real",1920,1080,29.970,9.843,0.00192,0.48195
+aigvd-real/a_zdsa5GRUk_26_0to416.mp4,test,0,real,"real",1920,1080,25.000,16.640,0.00113,0.84349
+aigvd-opensource-t2v-hunyuanvideo/K1yvvV8WpFU_4_35to144.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.87023,0.99924
+aigvd-opensource-t2v-wan2.1/TykRxJK9TwE_1_93to475.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.97011,0.97494
+aigvd-opensource-t2v-hunyuanvideo/oGWur9G6IfU_84_75to552.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.86123,0.87791
+aigvd-real/Ksh_HbhKVE8_2_391to561.mp4,test,0,real,"real",1920,1080,29.970,4.972,0.04027,0.90897
+aigvd-opensource-t2v-wan2.1/YBkizrOc9x8_3_0to102.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.90200,0.98863
+aigvd-closedsource-sora/0311.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.92352,0.99180
+aigvd-real/2WqIQ7nel0k_103_0to138.mp4,test,0,real,"real",1920,1080,25.000,5.520,0.00002,0.81391
+aigvd-opensource-t2v-wan2.1/rMq6Iv9bqqA_9_0to1506.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.76655,0.94862
+aigvd-opensource-t2v-wan2.1/AupVdYKP3bo_5_0to165.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99541,0.50457
+aigvd-closedsource-vidu/1224.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.72381,0.94497
+aigvd-closedsource-sora/0212.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.82239,0.69338
+aigvd-opensource-t2v-accvideo/kZLS0Ip0VYc_34_0to106.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99936,0.99800
+aigvd-real/KgrTKtOqcA0_6_66to318.mp4,test,0,real,"real",1920,1080,23.976,9.635,0.00394,0.82839
+aigvd-opensource-t2v-accvideo/XWsYajF2dGw_35_0to104.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.95926,0.72090
+aigvd-closedsource-luma/0728.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.90739,0.98638
+aigvd-closedsource-sora/0671.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.89076,0.96183
+aigvd-real/RRXZGS60mqk_58_38to210.mp4,test,0,real,"real",1920,1080,23.976,6.298,0.19441,0.20256
+aigvd-real/Be90QsW4tOc_20_16to273.mp4,test,0,real,"real",1920,1080,30.000,7.867,0.00333,0.86654
+aigvd-opensource-t2v-hunyuanvideo/rfTqRQGTQc0_83_28to146.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.52142,0.77062
+aigvd-closedsource-sora/0176.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.81494,0.87962
+aigvd-real/2qwzLiFtbWY_36_186to537.mp4,test,0,real,"real",1920,1080,25.000,13.200,0.11806,0.47269
+aigvd-real/CBwu5XhnOgk_24_0to145.mp4,test,0,real,"real",1920,1080,29.970,4.137,0.00388,0.63369
+aigvd-closedsource-vidu/0109.mp4,test,1,Vidu,"Vidu",704,1280,32.000,4.031,0.98760,0.99998
+aigvd-opensource-t2v-hunyuanvideo/EU00PNnQ9j4_5_0to141.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.75534,0.52240
+aigvd-closedsource-vidu/0660.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.44559,0.09884
+aigvd-real/FWqkDufkqbU_77_0to124.mp4,test,0,real,"real",1920,1080,23.976,5.172,0.02784,0.25246
+aigvd-closedsource-luma/0807.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.98752,0.98434
+aigvd-real/m7V1i3jhomo_105_0to194.mp4,test,0,real,"real",1920,1080,29.970,6.473,0.00197,0.78059
+aigvd-opensource-t2v-wan2.1/qPL5h-yt8RI_23_0to144.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99375,0.99908
+aigvd-real/i4shXPyithI_134_0to127.mp4,test,0,real,"real",1920,1080,29.970,4.238,0.00056,0.82729
+aigvd-closedsource-kling/0414.mp4,test,1,Kling,"Kling",1216,1632,24.000,5.042,0.99948,0.99959
+aigvd-real/K1yvvV8WpFU_4_35to144.mp4,test,0,real,"real",1920,1080,29.970,2.936,0.00623,0.77018
+aigvd-closedsource-wan/1864.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.99742,0.86360
+aigvd-real/97Ccf8Jihxw_52_0to167.mp4,test,0,real,"real",1920,1080,29.970,5.572,0.00053,0.99384
+aigvd-opensource-t2v-wan2.1/LUfsw_HgfsU_34_57to376.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.72840,0.96878
+aigvd-real/Cz3nSPKFNLM_81_26to293.mp4,test,0,real,"real",1920,1080,29.970,8.208,0.00977,0.91494
+aigvd-real/OCFkZsLNpxY_9_0to125.mp4,test,0,real,"real",1920,1080,25.000,5.000,0.04309,0.10465
+aigvd-closedsource-sora/0674.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.41092,0.95136
+aigvd-opensource-t2v-wan2.1/-X7IwHx9oRw_17_0to864.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.79775,0.99177
+aigvd-closedsource-luma/0207.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99942,0.99895
+aigvd-opensource-t2v-wan2.1/vYZVZpmxCjQ_19_0to118.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98002,0.95432
+aigvd-closedsource-wan/0020.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.99343,0.99783
+aigvd-real/Klru8NfJM3A_388_205to321.mp4,test,0,real,"real",1920,1080,30.000,3.167,0.01998,0.97101
+aigvd-opensource-t2v-hunyuanvideo/Q44uYF7qsj0_23_0to1458.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99967,0.99876
+aigvd-real/wBaKbd6spl4_17_94to259.mp4,test,0,real,"real",1920,1080,29.970,4.805,0.00448,0.03378
+aigvd-real/gVLcGgEx74M_1_0to101.mp4,test,0,real,"real",1920,1080,23.976,3.337,0.00733,0.46020
+aigvd-closedsource-sora/0636.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.83999,0.86156
+aigvd-opensource-t2v-accvideo/tmjVEZcnVxI_21_0to144.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99956,0.16932
+aigvd-closedsource-luma/1213.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99967,0.99013
+aigvd-closedsource-sora/0442.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.94955,0.93719
+aigvd-real/bEJ5ED2H96g_60_24to166.mp4,test,0,real,"real",1920,1080,25.000,4.840,0.00951,0.32667
+aigvd-real/ZQbX18piqKI_28_0to104.mp4,test,0,real,"real",1920,1080,29.970,3.470,0.00170,0.01721
+aigvd-opensource-t2v-accvideo/Ffq-E0WL0Z4_40_80to340.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.97579,0.99085
+aigvd-real/CXlSZ8aG9Bw_33_0to339.mp4,test,0,real,"real",1920,1080,25.000,13.560,0.00175,0.78952
+aigvd-real/Q44uYF7qsj0_23_0to1458.mp4,test,0,real,"real",1920,1080,29.970,48.649,0.00077,0.65701
+aigvd-opensource-t2v-accvideo/k31cyxNrYhY_10_0to146.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.52749,0.70145
+aigvd-closedsource-vidu/1972.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99963,0.68174
+aigvd-real/FcS_xf-f-Lw_40_0to165.mp4,test,0,real,"real",1920,1080,25.000,6.600,0.00944,0.74570
+aigvd-closedsource-kling/0510.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.99311,0.99872
+aigvd-closedsource-luma/0488.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.98825,0.99218
+aigvd-closedsource-kling/1340.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.96059,0.98808
+aigvd-real/02M4tj70Ju0_20_0to116.mp4,test,0,real,"real",1920,1080,25.000,4.640,0.00225,0.70523
+aigvd-real/1_6snv6uJOI_163_24to156.mp4,test,0,real,"real",1920,1080,25.000,4.440,0.90307,0.62882
+aigvd-closedsource-wan/0169.mp4,test,1,Wan,"Wan (hosted)",704,1280,30.000,5.367,0.86982,1.00000
+aigvd-closedsource-sora/1195.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.72151,0.99663
+aigvd-closedsource-kling/1810.mp4,test,1,Kling,"Kling",1440,1440,24.000,5.042,0.80235,0.92152
+aigvd-real/ZWDjK61HcnA_160_18to164.mp4,test,0,real,"real",1920,1080,23.976,5.214,0.09333,0.74467
+aigvd-real/-wRyT0hn7Fg_12_0to206.mp4,test,0,real,"real",1920,1080,25.000,8.240,0.00005,0.62969
+aigvd-real/lHds0D96f24_55_121to325.mp4,test,0,real,"real",1920,1080,30.000,6.100,0.00098,0.38334
+aigvd-real/Mkm0ik46Yws_280_0to228.mp4,test,0,real,"real",1920,1080,25.000,8.280,0.00062,0.92042
+aigvd-real/jZJQMIcb340_2_17to191.mp4,test,0,real,"real",1920,1080,23.976,6.381,0.02553,0.97279
+aigvd-opensource-t2v-wan2.1/T3Levyqu9s4_4_0to305.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.96538,0.99636
+aigvd-opensource-t2v-accvideo/QKL-b0DVRtI_2_0to223.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99818,0.99807
+aigvd-closedsource-kling/1953.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.97004,0.61339
+aigvd-opensource-t2v-accvideo/K07yralwwN0_1_0to1215.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99061,0.99951
+aigvd-closedsource-kling/0486.mp4,test,1,Kling,"Kling",724,1268,24.000,10.042,0.99958,0.99617
+aigvd-opensource-t2v-hunyuanvideo/L9IHK1JRQC8_1_0to274.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.82811,0.97309
+aigvd-opensource-t2v-accvideo/HZtvLF6WZvg_37_0to175.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.54653,0.86653
+aigvd-closedsource-luma/1623.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99784,0.99685
+aigvd-closedsource-sora/0805.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.97072,0.98316
+aigvd-opensource-t2v-wan2.1/_ax0ZLp5mJw_220_0to111.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99248,0.94698
+aigvd-closedsource-sora/1573.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.97064,0.95071
+aigvd-closedsource-sora/0280.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.87913,0.98986
+aigvd-real/kXpRcLYQ0WY_18_0to416.mp4,test,0,real,"real",1920,1080,29.970,13.180,0.00004,0.31996
+aigvd-real/vYZVZpmxCjQ_19_0to118.mp4,test,0,real,"real",1920,1080,25.000,4.720,0.95284,0.10142
+aigvd-closedsource-luma/1420.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99166,0.83601
+aigvd-opensource-t2v-accvideo/vk3nkHHSdog_13_88to560.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.92675,0.98846
+aigvd-closedsource-wan/0510.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.78939,0.98654
+aigvd-real/uuzHJ3yS7Wg_2_0to518.mp4,test,0,real,"real",1920,1080,29.970,17.284,0.00004,0.61938
+aigvd-closedsource-sora/1081.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.88121,0.76165
+aigvd-real/Ejzx-4yVwYw_15_0to118.mp4,test,0,real,"real",1920,1080,25.000,4.720,0.00232,0.12790
+aigvd-real/X2zqiX6yL3I_91_0to114.mp4,test,0,real,"real",1920,1080,23.976,4.755,0.00986,0.30931
+aigvd-real/QaTnQoz2wN0_6_302to541.mp4,test,0,real,"real",1920,1080,29.970,7.274,0.00064,0.47328
+aigvd-real/gIB8efhPKus_0_0to1456.mp4,test,0,real,"real",1920,1080,29.970,48.582,0.00563,0.32183
+aigvd-opensource-t2v-hunyuanvideo/2xqMctrx4xo_34_0to123.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.93343,0.99723
+aigvd-opensource-t2v-accvideo/lLzAdPPJYas_3_24to395.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99573,0.99042
+aigvd-opensource-t2v-hunyuanvideo/BAXMvk0SCH0_81_30to262.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.91546,0.99899
+aigvd-closedsource-vidu/0718.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99128,0.98147
+aigvd-opensource-t2v-accvideo/7pqIy26TnXs_1_0to109.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.97685,0.86707
+aigvd-real/RZReHr1FolQ_32_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.31778,0.66180
+aigvd-real/nk7TEYuzOas_14_1049to1450.mp4,test,0,real,"real",1920,1080,30.000,12.667,0.00014,0.87431
+aigvd-real/bLDk3w3ny1w_111_48to256.mp4,test,0,real,"real",1920,1080,23.976,7.799,0.00022,0.24628
+aigvd-opensource-t2v-hunyuanvideo/ZQbX18piqKI_28_0to104.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.99460,0.60315
+aigvd-real/hwDKEFuZPcc_28_110to236.mp4,test,0,real,"real",1920,1080,29.970,3.504,0.06612,0.03936
+aigvd-opensource-t2v-accvideo/vPZ95_0xRp8_8_0to361.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.79941,0.91796
+aigvd-real/kJ2qJbZyX6Q_7_22to287.mp4,test,0,real,"real",1920,1080,29.970,8.141,0.00005,0.94020
+aigvd-opensource-t2v-hunyuanvideo/TFBoqotTX_g_8_146to247.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.73365,0.93631
+aigvd-opensource-t2v-accvideo/H_-0Z2S1XwQ_4_0to123.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.41642,0.47443
+aigvd-closedsource-causvid_24fps/0671.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99555,0.99993
+aigvd-closedsource-vidu/1521.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99748,0.92605
+aigvd-opensource-t2v-accvideo/oc_t_c8neC4_2_40to143.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.97844,0.99766
+aigvd-opensource-t2v-accvideo/ZuGxN8ARLSI_16_24to165.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99648,0.99997
+aigvd-real/1MCMHvAcrZg_26_0to135.mp4,test,0,real,"real",1920,1080,29.970,3.804,0.04238,0.76843
+aigvd-real/RTEZwFIz1QA_1_0to466.mp4,test,0,real,"real",1920,1080,29.970,15.549,0.00371,0.30926
+aigvd-real/VmbVENUp3IM_48_95to283.mp4,test,0,real,"real",1920,1080,25.000,6.680,0.00274,0.53317
+aigvd-real/n8_2rWB5vRw_26_72to213.mp4,test,0,real,"real",1920,1080,23.976,5.005,0.00320,0.81366
+aigvd-real/eqz2Oiwh5Ec_17_0to313.mp4,test,0,real,"real",1920,1080,25.000,12.520,0.00018,0.52760
+aigvd-opensource-t2v-accvideo/DDxEAw1UmKA_22_0to1256.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.94175,0.48734
+aigvd-real/2OXIk8xiAEE_17_0to153.mp4,test,0,real,"real",1920,1080,24.000,6.375,0.00977,0.98943
+aigvd-closedsource-vidu/1046.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.59009,0.53763
+aigvd-opensource-t2v-wan2.1/_8SMPNI8kFE_41_94to446.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.82178,0.94442
+aigvd-real/vk3nkHHSdog_13_88to560.mp4,test,0,real,"real",1920,1080,29.970,15.048,0.05788,0.95813
+aigvd-closedsource-vidu/1284.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.85243,0.98784
+aigvd-real/j8u3WvWT6HI_31_96to330.mp4,test,0,real,"real",1920,1080,25.000,8.520,0.00021,0.68122
+aigvd-closedsource-vidu/1852.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99470,0.53466
+aigvd-real/D4iNNhBSODA_4_0to115.mp4,test,0,real,"real",1920,1080,25.000,3.760,0.00114,0.67653
+aigvd-closedsource-vidu/0132.mp4,test,1,Vidu,"Vidu",720,1280,32.000,4.031,0.99857,0.99908
+aigvd-real/KTAPAVLQYu8_48_0to127.mp4,test,0,real,"real",1920,1080,29.970,4.238,0.01807,0.11948
+aigvd-real/U4veMzcQWnw_40_0to113.mp4,test,0,real,"real",1920,1080,29.970,3.770,0.00007,0.27565
+aigvd-closedsource-kling/1322.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.73676,0.97215
+aigvd-closedsource-kling/0357.mp4,test,1,Kling,"Kling",800,1088,30.000,5.100,0.97865,0.98730
+aigvd-closedsource-wan/1832.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.99422,0.99366
+aigvd-opensource-t2v-accvideo/Tq2-Z0Uo2CU_92_0to114.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.66364,0.93085
+aigvd-real/Ji-9LmlEACg_13_29to235.mp4,test,0,real,"real",1920,1080,29.970,6.173,0.00697,0.52710
+aigvd-closedsource-wan/1344.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99683,0.63236
+aigvd-opensource-t2v-accvideo/Cf0zGIp-mAQ_34_0to120.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.95462,0.99920
+aigvd-opensource-t2v-hunyuanvideo/2qwzLiFtbWY_36_186to537.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99836,0.99691
+aigvd-closedsource-wan/0797.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.95454,0.99322
+aigvd-opensource-t2v-accvideo/EAFbqyUDfSI_46_0to145.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99897,0.44471
+aigvd-closedsource-sora/1265.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.70106,0.98054
+aigvd-closedsource-wan/0245.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.75824,0.99126
+aigvd-closedsource-wan/1706.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99914,0.96533
+aigvd-closedsource-sora/0363.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.41952,0.91891
+aigvd-opensource-t2v-accvideo/eMkUfGNEioM_14_197to377.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.67633,0.97506
+aigvd-real/qgB7CA8WyNU_3_0to125.mp4,test,0,real,"real",1920,1080,29.970,4.171,0.00443,0.78097
+aigvd-opensource-t2v-wan2.1/I5x7DOOeWsA_28_327to569.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.56442,0.98705
+aigvd-real/YEy9XLv1Zbo_33_270to577.mp4,test,0,real,"real",1920,1080,29.970,9.543,0.08003,0.87722
+aigvd-real/ca3EHj4dL3s_8_0to1182.mp4,test,0,real,"real",1920,1080,29.970,39.439,0.00014,0.79313
+aigvd-opensource-t2v-wan2.1/SbGM9fIYxFg_65_187to469.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.97103,0.93893
+aigvd-real/L9IHK1JRQC8_1_0to274.mp4,test,0,real,"real",1920,1080,30.000,9.133,0.00638,0.96535
+aigvd-real/lSxxvZa-eME_29_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.00035,0.49406
+aigvd-closedsource-vidu/1434.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99623,0.97907
+aigvd-closedsource-vidu/1907.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.70221,0.95598
+aigvd-closedsource-luma/0840.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99391,0.99558
+aigvd-opensource-t2v-hunyuanvideo/rKdwYoEuY-I_31_23to204.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99167,0.99975
+aigvd-opensource-t2v-wan2.1/AFd-S8TQ0wo_14_75to849.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99951,0.98691
+aigvd-real/5wtkqfjzJKk_2_240to487.mp4,test,0,real,"real",1920,1080,29.970,7.541,0.00306,0.90286
+aigvd-opensource-t2v-hunyuanvideo/eMkUfGNEioM_14_197to377.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.64300,0.96402
+aigvd-closedsource-wan/0036.mp4,test,1,Wan,"Wan (hosted)",816,1104,30.000,5.367,0.99650,0.99980
+aigvd-real/ONqFOrOiDgE_34_178to304.mp4,test,0,real,"real",1920,1080,25.000,4.200,0.00317,0.63708
+aigvd-real/IsiHN-BIa5M_56_592to909.mp4,test,0,real,"real",1920,1080,29.970,9.877,0.01154,0.76360
+aigvd-closedsource-wan/0995.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99649,0.79588
+aigvd-closedsource-sora/1746.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99079,0.99706
+aigvd-closedsource-kling/1959.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.99452,0.75674
+aigvd-closedsource-kling/1590.mp4,test,1,Kling,"Kling",720,1280,30.000,5.100,0.98663,0.99922
+aigvd-closedsource-kling/1553.mp4,test,1,Kling,"Kling",676,1356,24.000,5.042,0.99651,0.99921
+aigvd-closedsource-sora/0691.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.64950,0.99954
+aigvd-closedsource-wan/0844.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.81097,0.99722
+aigvd-closedsource-wan/1487.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.71455,0.99794
+aigvd-closedsource-wan/1161.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.93562,0.85006
+aigvd-closedsource-wan/1729.mp4,test,1,Wan,"Wan (hosted)",1024,576,30.000,4.567,0.99990,0.95936
+aigvd-real/Cwv7zcFgVzY_18_0to265.mp4,test,0,real,"real",1920,1080,25.000,10.600,0.00085,0.91038
+aigvd-real/r-DzbTILA-k_15_0to173.mp4,test,0,real,"real",1920,1080,23.976,6.340,0.03583,0.74973
+aigvd-opensource-t2v-wan2.1/vmaoIRE3sEo_2_0to237.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99086,0.98963
+aigvd-opensource-t2v-accvideo/LoUdNi-WuGE_46_0to163.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99820,0.39041
+aigvd-real/TwO3yMuninU_45_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.00251,0.54082
+aigvd-real/vUVwNN47Uv0_7_1227to1461.mp4,test,0,real,"real",1920,1080,30.000,7.100,0.02872,0.38157
+aigvd-opensource-t2v-accvideo/XljDgHBizTs_6_0to283.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.80717,0.97712
+aigvd-closedsource-luma/1358.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99445,0.95933
+aigvd-opensource-t2v-hunyuanvideo/L1dih4az-WI_16_1087to1247.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.58214,0.95207
+aigvd-real/MbQKESplaqA_12_0to142.mp4,test,0,real,"real",1920,1080,25.000,5.680,0.24750,0.18619
+aigvd-real/4gnNJCBpDPM_39_86to196.mp4,test,0,real,"real",1920,1080,25.000,3.560,0.00155,0.82484
+aigvd-closedsource-sora/0310.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.84701,0.99644
+aigvd-opensource-t2v-hunyuanvideo/Ps6SvtuZA_0_1_0to289.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99888,0.99801
+aigvd-real/I5x7DOOeWsA_28_327to569.mp4,test,0,real,"real",1920,1080,23.976,9.218,0.00647,0.55152
+aigvd-closedsource-causvid_24fps/0136.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99999,1.00000
+aigvd-real/iVFHWwdDciA_8_16to159.mp4,test,0,real,"real",1920,1080,29.970,4.071,0.37198,0.63652
+aigvd-opensource-t2v-hunyuanvideo/RZReHr1FolQ_32_0to136.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.73005,0.96477
+aigvd-opensource-t2v-wan2.1/WkwfXb9Z2j8_12_0to182.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.32217,0.95223
+aigvd-closedsource-luma/0801.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99859,0.93432
+aigvd-closedsource-luma/1869.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99894,0.99338
+aigvd-closedsource-sora/0004.mp4,test,1,Sora,"OpenAI Sora",480,480,30.000,5.000,0.57407,0.98856
+aigvd-real/iGzO_ncK8YU_29_112to273.mp4,test,0,real,"real",1920,1080,29.970,4.671,0.25154,0.98120
+aigvd-closedsource-kling/1623.mp4,test,1,Kling,"Kling",960,960,24.000,5.042,0.09662,0.99755
+aigvd-opensource-t2v-hunyuanvideo/tfjms2gI9ro_28_0to297.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.44261,0.64289
+aigvd-real/HQAFxQ53OWI_55_0to194.mp4,test,0,real,"real",1920,1080,29.970,6.473,0.00866,0.26746
+aigvd-closedsource-sora/0608.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.69235,0.80646
+aigvd-closedsource-wan/1803.mp4,test,1,Wan,"Wan (hosted)",720,1280,30.000,5.067,0.99994,0.99545
+aigvd-real/5lqsl8B5n8s_11_0to226.mp4,test,0,real,"real",1920,1080,30.000,6.833,0.00236,0.24676
+aigvd-real/-vlUq6KJBnM_23_89to268.mp4,test,0,real,"real",1920,1080,23.976,6.590,0.00489,0.99562
+aigvd-closedsource-luma/0425.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99100,0.99846
+aigvd-closedsource-wan/1635.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.87878,0.83792
+aigvd-real/p7rc_WUPJNs_19_100to367.mp4,test,0,real,"real",1920,1080,29.970,8.208,0.03169,0.65440
+aigvd-closedsource-wan/0050.mp4,test,1,Wan,"Wan (hosted)",848,1072,30.000,5.367,0.94218,0.99686
+aigvd-real/rfTqRQGTQc0_83_28to146.mp4,test,0,real,"real",1920,1080,29.970,3.237,0.01518,0.13832
+aigvd-opensource-t2v-accvideo/CQnINf4O_I4_32_57to158.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.18686,0.27950
+aigvd-opensource-t2v-wan2.1/MywMxDuHy7I_13_0to198.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99994,0.82511
+aigvd-closedsource-luma/0315.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.98178,0.99745
+aigvd-closedsource-wan/0348.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98588,0.82320
+aigvd-real/o87SsbCZwFM_40_60to239.mp4,test,0,real,"real",1920,1080,23.976,6.590,0.03265,0.50781
+aigvd-closedsource-luma/0636.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99996,0.99772
+aigvd-real/9zu7gHqBkaU_230_0to195.mp4,test,0,real,"real",1920,1080,25.000,7.800,0.05471,0.14977
+aigvd-closedsource-wan/0207.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.99224,0.99865
+aigvd-real/-dEd6uQjSvY_60_0to146.mp4,test,0,real,"real",1920,1080,25.000,5.840,0.34256,0.23207
+aigvd-closedsource-vidu/1553.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.90845,0.93384
+aigvd-closedsource-sora/0223.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99974,0.99996
+aigvd-opensource-t2v-hunyuanvideo/4-IcJmq-KUM_13_617to790.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.74003,0.70540
+aigvd-closedsource-luma/1994.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99989,0.98626
+aigvd-closedsource-sora/1843.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.14762,0.79521
+aigvd-closedsource-sora/0803.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.98038,0.97733
+aigvd-closedsource-vidu/1167.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.96493,0.92531
+aigvd-closedsource-sora/0353.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.24549,0.98505
+aigvd-closedsource-kling/0986.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.83764,0.86562
+aigvd-opensource-t2v-accvideo/6p2KYW76Aeo_33_0to134.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99946,0.35435
+aigvd-real/AuOlZRXpdmY_14_0to138.mp4,test,0,real,"real",1920,1080,24.000,5.750,0.47101,0.26316
+aigvd-closedsource-causvid_24fps/1104.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99945,0.99999
+aigvd-opensource-t2v-accvideo/dbEH9GT86C0_15_22to167.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.97223,0.95648
+aigvd-real/DkqW5Ewgl2A_5_0to183.mp4,test,0,real,"real",1920,1080,29.970,6.106,0.00017,0.07873
+aigvd-opensource-t2v-accvideo/T0OoRkNOFR0_19_89to331.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99282,0.99791
+aigvd-real/UJUjBQcwKRs_1_75to364.mp4,test,0,real,"real",1920,1080,29.970,8.942,0.00338,0.40855
+aigvd-closedsource-wan/0840.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98785,0.99987
+aigvd-opensource-t2v-hunyuanvideo/eqz2Oiwh5Ec_17_0to313.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.35730,0.92996
+aigvd-closedsource-sora/1358.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.30784,0.13548
+aigvd-opensource-t2v-wan2.1/0MGx97YdFg0_68_81to198.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.76017,0.98996
+aigvd-real/6pwJ4cOSdno_20_0to175.mp4,test,0,real,"real",1920,1080,23.976,6.423,0.23737,0.31059
+aigvd-real/EU00PNnQ9j4_5_0to141.mp4,test,0,real,"real",1920,1080,30.000,4.700,0.00650,0.05917
+aigvd-closedsource-vidu/0992.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.49814,0.65015
+aigvd-real/WUYTZYRmXmw_1_0to887.mp4,test,0,real,"real",1920,1080,29.970,29.596,0.00013,0.07301
+aigvd-real/Q1heRrtJv6I_0_0to104.mp4,test,0,real,"real",1920,1080,30.000,3.467,0.03994,0.80113
+aigvd-opensource-t2v-hunyuanvideo/1JPGf29EiWg_23_0to137.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.58217,0.99656
+aigvd-real/vPZ95_0xRp8_8_0to361.mp4,test,0,real,"real",1920,1080,25.000,14.440,0.00042,0.75043
+aigvd-real/A1wRdpAz3oM_9_1072to1530.mp4,test,0,real,"real",1920,1080,29.970,14.581,0.00209,0.12926
+aigvd-closedsource-vidu/1351.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.95524,0.89076
+aigvd-closedsource-vidu/1484.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.75371,0.96054
+aigvd-opensource-t2v-hunyuanvideo/NGX48GXKbDQ_3_0to111.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.99901,0.57362
+aigvd-closedsource-wan/1062.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.83173,0.66396
+aigvd-closedsource-wan/1590.mp4,test,1,Wan,"Wan (hosted)",576,1024,30.000,4.567,0.99894,0.99115
+aigvd-opensource-t2v-accvideo/68hpMUdn5ZE_0_0to115.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99334,0.99918
+aigvd-real/UVI11SO_-Co_11_38to192.mp4,test,0,real,"real",1920,1080,25.000,5.320,0.02126,0.57554
+aigvd-real/nDbgFCWpnNk_3_43to204.mp4,test,0,real,"real",1920,1080,23.976,5.839,0.00691,0.66916
+aigvd-closedsource-kling/1422.mp4,test,1,Kling,"Kling",1920,1076,24.000,5.042,0.97239,0.99957
+aigvd-real/fNtXVL2nHcs_2_38to141.mp4,test,0,real,"real",1920,1080,23.976,3.420,0.01461,0.37684
+aigvd-real/tfjms2gI9ro_28_0to297.mp4,test,0,real,"real",1920,1080,23.976,12.387,0.00043,0.02359
+aigvd-real/h49IMTgtIag_18_68to171.mp4,test,0,real,"real",1920,1080,23.976,3.420,0.00035,0.10943
+aigvd-closedsource-sora/0634.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.96524,0.72661
+aigvd-closedsource-vidu/0176.mp4,test,1,Vidu,"Vidu",784,1176,32.000,4.031,0.97050,0.99972
+aigvd-opensource-t2v-hunyuanvideo/ugcTqnowTRE_5_18to136.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.97262,0.99994
+aigvd-closedsource-sora/0185.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99660,0.91357
+aigvd-closedsource-kling/0036.mp4,test,1,Kling,"Kling",1024,1024,24.000,5.042,0.92593,0.99736
+aigvd-closedsource-vidu/0100.mp4,test,1,Vidu,"Vidu",720,1280,32.000,4.031,0.99987,0.99982
+aigvd-closedsource-sora/1767.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.80293,0.97996
+aigvd-closedsource-kling/0478.mp4,test,1,Kling,"Kling",1248,1632,30.000,5.100,0.99998,0.95029
+aigvd-closedsource-wan/0019.mp4,test,1,Wan,"Wan (hosted)",1280,704,30.000,5.067,0.76348,0.99892
+aigvd-real/a4s6puiZCuY_0_41to161.mp4,test,0,real,"real",1920,1080,23.976,4.129,0.00489,0.78583
+aigvd-closedsource-luma/0952.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.74435,0.99827
+aigvd-closedsource-wan/0608.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.88945,0.87413
+aigvd-closedsource-sora/1690.mp4,test,1,Sora,"OpenAI Sora",1280,720,30.000,20.000,0.84998,0.98253
+aigvd-closedsource-sora/0236.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.56034,0.81965
+aigvd-real/r03AuoH00eM_5_399to542.mp4,test,0,real,"real",1920,1080,30.000,4.067,0.01260,0.40515
+aigvd-closedsource-vidu/1217.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.98809,0.74064
+aigvd-closedsource-sora/1322.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.91164,0.97363
+aigvd-closedsource-kling/0174.mp4,test,1,Kling,"Kling",704,1248,30.000,5.100,0.99598,0.99887
+aigvd-opensource-t2v-hunyuanvideo/SheHMI0Cowo_22_0to519.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.99765,0.75386
+aigvd-real/0rAToWdTxKI_15_0to183.mp4,test,0,real,"real",1920,1080,29.970,6.106,0.58840,0.16382
+aigvd-closedsource-vidu/1517.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99467,0.65504
+aigvd-closedsource-sora/1917.mp4,test,1,Sora,"OpenAI Sora",640,480,30.000,10.000,0.10219,0.02496
+aigvd-closedsource-luma/0928.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99662,0.99640
+aigvd-closedsource-wan/1780.mp4,test,1,Wan,"Wan (hosted)",720,1280,30.000,5.067,0.99996,0.96236
+aigvd-real/HNad9oDp0uY_230_0to141.mp4,test,0,real,"real",1920,1080,25.000,5.640,0.00006,0.90720
+aigvd-closedsource-luma/0277.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99994,1.00000
+aigvd-real/Jbv1sPRgcb8_15_0to220.mp4,test,0,real,"real",1920,1080,23.976,9.176,0.00069,0.74789
+aigvd-real/iD5L_YXATgM_36_0to150.mp4,test,0,real,"real",1920,1080,25.000,6.000,0.00945,0.34131
+aigvd-real/PgDDo_22hT0_54_227to344.mp4,test,0,real,"real",1920,1080,23.976,4.004,0.00267,0.65359
+aigvd-closedsource-kling/1434.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.95929,0.93724
+aigvd-real/l83gNISH_wE_26_46to148.mp4,test,0,real,"real",1920,1080,29.970,2.703,0.04249,0.80651
+aigvd-opensource-t2v-accvideo/o87SsbCZwFM_40_60to239.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.89110,0.98475
+aigvd-closedsource-luma/1428.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99831,0.98343
+aigvd-real/etvI7eOGcBQ_4_0to577.mp4,test,0,real,"real",1920,1080,30.000,18.533,0.00093,0.30865
+aigvd-real/36xeuI0F6Ro_0_0to221.mp4,test,0,real,"real",1920,1080,29.970,7.374,0.00013,0.13363
+aigvd-opensource-t2v-hunyuanvideo/1_6snv6uJOI_163_24to156.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99433,0.93379
+aigvd-opensource-t2v-hunyuanvideo/Eu_Rp3zTaOc_11_0to151.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.77032,0.93456
+aigvd-opensource-t2v-wan2.1/zqKbt4yoncc_2_83to210.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.96120,0.99843
+aigvd-real/_OYmbcW2z0s_67_0to122.mp4,test,0,real,"real",1920,1080,30.000,4.067,0.00559,0.20504
+aigvd-closedsource-kling/0425.mp4,test,1,Kling,"Kling",1144,1808,24.000,5.042,0.98912,0.99910
+aigvd-real/_m7-bE0Vsz8_18_66to401.mp4,test,0,real,"real",1920,1080,29.970,10.477,0.00366,0.39379
+aigvd-closedsource-vidu/1045.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99909,0.94808
+aigvd-opensource-t2v-hunyuanvideo/QyTuEJqEUM4_16_30to190.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.73069,0.99798
+aigvd-real/eW_A1d2GJo8_202_52to233.mp4,test,0,real,"real",1920,1080,25.000,6.400,0.00018,0.87579
+aigvd-opensource-t2v-wan2.1/lHds0D96f24_55_121to325.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.46425,0.93966
+aigvd-closedsource-vidu/0809.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.97732,0.75741
+aigvd-real/nAQKCVY0lKo_12_0to147.mp4,test,0,real,"real",1920,1080,23.976,5.255,0.02590,0.76958
+aigvd-closedsource-luma/0223.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99990,0.99671
+aigvd-real/4-IcJmq-KUM_13_617to790.mp4,test,0,real,"real",1920,1080,23.976,6.340,0.00477,0.26124
+aigvd-opensource-t2v-wan2.1/JWfEmi5NEKQ_7_0to180.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.96221,0.99054
+aigvd-real/QKaQ8AU3evQ_11_306to703.mp4,test,0,real,"real",1920,1080,25.000,15.040,0.00452,0.83322
+aigvd-opensource-t2v-accvideo/vX9Ck0b0FH4_52_18to153.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.98155,0.42889
+aigvd-real/Wv0KnM8sZWs_15_0to169.mp4,test,0,real,"real",1920,1080,23.976,7.049,0.00104,0.44685
+aigvd-real/K07yralwwN0_1_0to1215.mp4,test,0,real,"real",1920,1080,23.976,50.676,0.00002,0.82628
+aigvd-real/eC8DYRtLCW0_30_128to243.mp4,test,0,real,"real",1920,1080,29.970,3.136,0.00015,0.63965
+aigvd-closedsource-luma/1832.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99658,0.98098
+aigvd-real/yrXwXymrTlo_0_1109to1216.mp4,test,0,real,"real",1920,1080,25.000,3.440,0.01711,0.78183
+aigvd-closedsource-wan/0634.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98853,0.96281
+aigvd-real/tUjyXnewJOA_30_82to205.mp4,test,0,real,"real",1920,1080,29.970,3.403,0.10698,0.04550
+aigvd-real/EFaSEk3e5f4_46_19to358.mp4,test,0,real,"real",1920,1080,29.970,10.611,0.03687,0.77140
+aigvd-real/t2e1xOcGpDc_47_24to178.mp4,test,0,real,"real",1920,1080,30.000,4.433,0.01906,0.48000
+aigvd-opensource-t2v-accvideo/Mpni9mNYZqk_1_372to572.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.93209,0.95382
+aigvd-opensource-t2v-accvideo/bHaVJ08aJqU_9_0to391.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99850,0.96696
+aigvd-real/BbXbxwjhjTM_4_34to350.mp4,test,0,real,"real",1920,1080,29.970,9.843,0.03287,0.63360
+aigvd-real/mwOSVS0iPaw_5_0to153.mp4,test,0,real,"real",1920,1080,23.976,6.381,0.26530,0.33282
+aigvd-real/Dm9df7wD2j4_18_0to384.mp4,test,0,real,"real",1920,1080,25.000,15.360,0.00024,0.71501
+aigvd-closedsource-luma/1185.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.81847,0.99724
+aigvd-opensource-t2v-wan2.1/TFBoqotTX_g_8_146to247.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.52176,0.70100
+aigvd-real/XHeFje673g8_0_0to226.mp4,test,0,real,"real",1920,1080,25.000,9.040,0.00496,0.28987
+aigvd-closedsource-wan/0222.mp4,test,1,Wan,"Wan (hosted)",1264,720,30.000,5.367,0.26832,0.99535
+aigvd-real/oWp10b9v9iI_5_0to336.mp4,test,0,real,"real",1920,1080,25.000,13.440,0.05467,0.92934
+aigvd-real/hr2aiw9Ga-A_39_0to204.mp4,test,0,real,"real",1920,1080,25.000,7.320,0.00229,0.66994
+aigvd-real/EAFbqyUDfSI_46_0to145.mp4,test,0,real,"real",1920,1080,23.976,6.048,0.05663,0.68585
+aigvd-closedsource-vidu/1487.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.98093,0.96701
+aigvd-opensource-t2v-accvideo/pa6-ExDVOYM_0_103to277.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.69460,0.94423
+aigvd-opensource-t2v-wan2.1/X2zqiX6yL3I_91_0to114.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.14661,0.96606
+aigvd-closedsource-luma/0510.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.95467,0.99543
+aigvd-real/yB2Lci4jaao_4_151to264.mp4,test,0,real,"real",1920,1080,25.000,3.680,0.20032,0.61573
+aigvd-closedsource-luma/0146.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.97853,0.99933
+aigvd-closedsource-sora/1685.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.74111,0.78125
+aigvd-closedsource-luma/1312.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.96699,0.97928
+aigvd-opensource-t2v-wan2.1/2F3iNVTXozM_35_0to624.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.25090,0.99095
+aigvd-real/GDiDUUGaL28_19_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.03545,0.02773
+aigvd-closedsource-wan/1728.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.99167,0.99395
+aigvd-closedsource-causvid_24fps/0805.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99994,0.99991
+aigvd-opensource-t2v-accvideo/WJXuIJiRE8M_5_0to136.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.86069,0.85405
+aigvd-closedsource-luma/1309.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.92232,0.99934
+aigvd-real/rU0CgWgVPyM_8_0to103.mp4,test,0,real,"real",1920,1080,25.000,3.280,0.02078,0.02056
+aigvd-opensource-t2v-hunyuanvideo/bEHBKSHCTu4_24_0to244.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99418,0.94831
+aigvd-closedsource-wan/1414.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99991,0.30565
+aigvd-closedsource-luma/1208.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99969,0.98627
+aigvd-real/0MGx97YdFg0_68_81to198.mp4,test,0,real,"real",1920,1080,24.000,4.000,0.03084,0.39439
+aigvd-real/U2VWtmO4J3s_5_524to794.mp4,test,0,real,"real",1920,1080,23.976,10.385,0.00044,0.21409
+aigvd-real/dZ8GSH_FC0c_107_117to241.mp4,test,0,real,"real",1920,1080,23.976,4.296,0.00303,0.85936
+aigvd-real/lwblHh_qHRc_8_49to161.mp4,test,0,real,"real",1920,1080,29.970,3.036,0.21149,0.52901
+aigvd-opensource-t2v-accvideo/m7V1i3jhomo_105_0to194.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.92832,0.91376
+aigvd-real/CwS7eKJQ7ss_6_740to852.mp4,test,0,real,"real",1920,1080,29.970,3.036,0.94609,0.14051
+aigvd-closedsource-wan/1049.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.54169,0.96644
+aigvd-real/AumaWl0TNBo_11_637to862.mp4,test,0,real,"real",1920,1080,25.000,8.160,0.00149,0.78524
+aigvd-closedsource-sora/0103.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.97506,0.99107
+aigvd-real/bks19eKkd0Y_14_0to226.mp4,test,0,real,"real",1920,1080,29.970,7.541,0.01542,0.74615
+aigvd-closedsource-sora/0083.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.91288,0.36732
+aigvd-closedsource-wan/1045.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98378,0.85631
+aigvd-real/WJXuIJiRE8M_5_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.31766,0.44208
+aigvd-real/SheHMI0Cowo_22_0to519.mp4,test,0,real,"real",1920,1080,25.000,20.760,0.02221,0.60995
+aigvd-closedsource-vidu/0556.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.28697,0.85724
+aigvd-closedsource-vidu/0019.mp4,test,1,Vidu,"Vidu",384,672,16.000,3.750,0.99997,0.99962
+aigvd-opensource-t2v-wan2.1/Q66yzo2mBBI_1_109to281.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.03345,0.89775
+aigvd-closedsource-wan/0259.mp4,test,1,Wan,"Wan (hosted)",1024,1024,24.000,5.042,0.98310,0.88915
+aigvd-real/3ZHO6Yoq5Rs_22_0to111.mp4,test,0,real,"real",1920,1080,25.000,4.440,0.18090,0.11573
+aigvd-real/XfKW1oVWluY_4_0to131.mp4,test,0,real,"real",1920,1080,23.976,5.464,0.00163,0.00440
+aigvd-opensource-t2v-hunyuanvideo/Tq5e0Lh117c_22_0to117.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.85776,0.97864
+aigvd-closedsource-wan/1820.mp4,test,1,Wan,"Wan (hosted)",832,1088,30.000,5.367,0.99996,0.99997
+aigvd-closedsource-sora/1065.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.98132,0.98312
+aigvd-real/y_XLDi0zDMs_31_0to242.mp4,test,0,real,"real",1920,1080,23.976,10.093,0.08641,0.85734
+aigvd-closedsource-luma/0245.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99969,0.99639
+aigvd-opensource-t2v-accvideo/hr2aiw9Ga-A_39_0to204.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.57075,0.21510
+aigvd-real/SPqgalDvQgU_4_0to337.mp4,test,0,real,"real",1920,1080,29.970,11.245,0.00016,0.26326
+aigvd-closedsource-luma/0610.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99723,0.96843
+aigvd-closedsource-sora/1907.mp4,test,1,Sora,"OpenAI Sora",1920,1080,30.000,17.067,0.63645,0.99752
+aigvd-closedsource-kling/1399.mp4,test,1,Kling,"Kling",1056,1888,30.000,5.100,0.75318,0.99901
+aigvd-closedsource-vidu/0569.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.91855,0.79773
+aigvd-closedsource-sora/1428.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.23268,0.92653
+aigvd-closedsource-sora/0901.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99368,0.91572
+aigvd-closedsource-kling/0158.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.99553,0.96059
+aigvd-real/T3Levyqu9s4_4_0to305.mp4,test,0,real,"real",1920,1080,25.000,12.200,0.00472,0.82750
+aigvd-closedsource-kling/0660.mp4,test,1,Kling,"Kling",1244,1660,24.000,5.042,0.40580,0.99900
+aigvd-real/AWXrTByOT3U_5_0to189.mp4,test,0,real,"real",1920,1080,29.970,6.306,0.00284,0.08468
+aigvd-opensource-t2v-hunyuanvideo/HtwPjT56kPM_30_887to1079.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.95527,0.97902
+aigvd-opensource-t2v-accvideo/6pwJ4cOSdno_20_0to175.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.92707,0.12518
+aigvd-closedsource-wan/0363.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98400,0.80415
+aigvd-real/SGKXbHR2Atg_7_0to104.mp4,test,0,real,"real",1920,1080,29.970,2.769,0.00071,0.61586
+aigvd-closedsource-luma/1553.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.88708,0.99798
+aigvd-closedsource-kling/1161.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.99822,0.97686
+aigvd-closedsource-causvid_24fps/0350.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99252,0.99996
+aigvd-closedsource-wan/0845.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.79097,0.74969
+aigvd-real/v3JcD9Mwg8s_17_0to152.mp4,test,0,real,"real",1920,1080,29.970,5.072,0.00172,0.28302
+aigvd-closedsource-vidu/1428.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99782,0.99910
+aigvd-real/L1dih4az-WI_16_1087to1247.mp4,test,0,real,"real",1920,1080,29.970,4.638,0.00037,0.96053
+aigvd-real/JiMnA1Jos38_54_426to551.mp4,test,0,real,"real",1920,1080,29.588,3.515,0.07560,0.29440
+aigvd-closedsource-luma/0505.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.97980,0.99976
+aigvd-closedsource-wan/1517.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.47484,0.98812
+aigvd-closedsource-vidu/0245.mp4,test,1,Vidu,"Vidu",682,384,16.000,4.062,0.99651,0.99973
+aigvd-closedsource-vidu/0543.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.81988,0.93156
+aigvd-real/tuX--an_4L8_9_24to160.mp4,test,0,real,"real",1920,1080,29.970,3.837,0.00080,0.80746
+aigvd-real/-uv5SQXWfVk_4_43to203.mp4,test,0,real,"real",1920,1080,29.970,4.638,0.00263,0.94441
+aigvd-opensource-t2v-accvideo/x_utZMQCP7U_49_0to217.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.82274,0.26539
+aigvd-real/4yZmiLBKJks_40_25to130.mp4,test,0,real,"real",1920,1080,23.976,3.504,0.00262,0.89648
+aigvd-real/WSy6f881Mn0_20_85to190.mp4,test,0,real,"real",1920,1080,23.976,3.504,0.00028,0.76265
+aigvd-opensource-t2v-wan2.1/hr2aiw9Ga-A_39_0to204.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.45758,0.85250
+aigvd-real/LoUdNi-WuGE_46_0to163.mp4,test,0,real,"real",1920,1080,23.976,6.798,0.01007,0.29198
+aigvd-closedsource-wan/1204.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99039,0.96250
+aigvd-real/QFCHkqBOTNg_6_92to212.mp4,test,0,real,"real",1920,1080,29.970,3.303,0.09620,0.55671
+aigvd-real/ewOnEgAXZc8_20_0to139.mp4,test,0,real,"real",1920,1080,23.976,5.797,0.77553,0.91060
+aigvd-closedsource-luma/0674.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.93728,0.99960
+aigvd-opensource-t2v-wan2.1/68hpMUdn5ZE_0_0to115.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.96702,0.99653
+aigvd-real/0BaVZOa_gi4_3_19to925.mp4,test,0,real,"real",1920,1080,23.976,36.912,0.00199,0.20541
+aigvd-real/omuGEF400DA_6_0to218.mp4,test,0,real,"real",1920,1080,29.970,7.274,0.00926,0.58229
+aigvd-closedsource-kling/1672.mp4,test,1,Kling,"Kling",1088,1888,30.000,5.100,0.56895,0.99976
+aigvd-opensource-t2v-accvideo/Cwv7zcFgVzY_18_0to265.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.78844,0.94571
+aigvd-closedsource-vidu/1793.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.57604,0.90533
+aigvd-opensource-t2v-accvideo/OCFkZsLNpxY_9_0to125.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.97678,0.94696
+aigvd-opensource-t2v-wan2.1/RVy21N52hPc_36_0to204.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98715,0.98341
+aigvd-closedsource-sora/0916.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.10380,0.27107
+aigvd-closedsource-kling/0132.mp4,test,1,Kling,"Kling",784,1176,24.000,5.042,0.99901,0.98745
+aigvd-closedsource-vidu/0916.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99989,0.99944
+aigvd-real/vk3gAunH0mU_8_841to1036.mp4,test,0,real,"real",1920,1080,25.000,6.960,0.00556,0.41064
+aigvd-real/1oCqaJRMe4c_8_0to370.mp4,test,0,real,"real",1920,1080,25.000,14.800,0.00516,0.89269
+aigvd-closedsource-luma/0897.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99972,0.98796
+aigvd-real/4vq2qsTtY2o_295_95to200.mp4,test,0,real,"real",1920,1080,25.000,3.360,0.01740,0.93243
+aigvd-closedsource-wan/0626.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.98638,0.84795
+aigvd-closedsource-kling/0844.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.99500,0.41554
+aigvd-real/ZuGxN8ARLSI_16_24to165.mp4,test,0,real,"real",1920,1080,23.976,5.005,0.90036,0.99624
+aigvd-real/0UE8eLxOZ64_3_0to361.mp4,test,0,real,"real",1920,1080,23.976,15.057,0.02278,0.69856
+aigvd-real/eWRiGgZXQAI_12_0to132.mp4,test,0,real,"real",1920,1080,25.000,5.280,0.02213,0.01333
+aigvd-real/L-YGf6sT4Nc_10_0to109.mp4,test,0,real,"real",1920,1080,23.976,4.546,0.06522,0.61865
+aigvd-closedsource-vidu/0722.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.12228,0.96133
+aigvd-closedsource-luma/1482.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.95999,0.99542
+aigvd-closedsource-sora/1793.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.48262,0.81983
+aigvd-closedsource-vidu/1997.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.96575,0.89897
+aigvd-opensource-t2v-accvideo/5wtkqfjzJKk_2_240to487.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99335,0.98330
+aigvd-closedsource-kling/0156.mp4,test,1,Kling,"Kling",1920,1080,30.000,5.100,0.99347,0.98940
+aigvd-real/WNO-ByTNSww_41_109to220.mp4,test,0,real,"real",1920,1080,29.970,3.003,0.00308,0.63373
+aigvd-real/4Je46AYjnlE_1_882to1077.mp4,test,0,real,"real",1920,1080,23.976,7.257,0.00184,0.22351
+aigvd-closedsource-vidu/0207.mp4,test,1,Vidu,"Vidu",1440,1440,24.000,5.083,0.99664,0.99982
+aigvd-real/c0QGxqA0OJ0_13_0to275.mp4,test,0,real,"real",1920,1080,30.000,8.467,0.00237,0.30430
+aigvd-real/pcpytePfllk_20_0to196.mp4,test,0,real,"real",1920,1080,25.000,7.840,0.00012,0.64973
+aigvd-closedsource-luma/0212.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99948,0.99996
+aigvd-closedsource-luma/0546.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99994,0.99773
+aigvd-real/tfuqP7ay_3Q_229_85to194.mp4,test,0,real,"real",1920,1080,25.000,3.520,0.00439,0.52367
+aigvd-opensource-t2v-hunyuanvideo/gYfDR3tBOl8_5_0to104.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99317,0.97515
+aigvd-real/HtwPjT56kPM_30_887to1079.mp4,test,0,real,"real",1920,1080,29.970,5.706,0.13932,0.30426
+aigvd-opensource-t2v-wan2.1/oANzdCaGXXg_1_0to141.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98741,0.99811
+aigvd-real/1OpeINSyvWk_157_0to112.mp4,test,0,real,"real",1920,1080,25.000,4.480,0.27733,0.00868
+aigvd-real/Fp86Af3zjpo_8_0to152.mp4,test,0,real,"real",1920,1080,23.976,6.340,0.00101,0.94692
+aigvd-real/U4GP8ttQLIw_6_0to156.mp4,test,0,real,"real",1920,1080,29.970,5.205,0.04983,0.19707
+aigvd-closedsource-vidu/1471.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99381,0.98118
+aigvd-closedsource-wan/0077.mp4,test,1,Wan,"Wan (hosted)",576,1024,30.000,4.567,0.99873,0.94053
+aigvd-opensource-t2v-hunyuanvideo/CQnINf4O_I4_32_57to158.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.98888,0.71703
+aigvd-closedsource-kling/1637.mp4,test,1,Kling,"Kling",720,1280,30.000,5.100,0.04801,0.96307
+aigvd-closedsource-vidu/1577.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99357,0.99385
+aigvd-closedsource-sora/1496.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.90870,0.94476
+aigvd-opensource-t2v-wan2.1/hMgK-T2DWWw_3_0to955.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.47929,0.89278
+aigvd-opensource-t2v-wan2.1/K1yvvV8WpFU_4_35to144.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.13275,0.99776
+aigvd-opensource-t2v-accvideo/tfjms2gI9ro_28_0to297.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.76377,0.87533
+aigvd-opensource-t2v-accvideo/lSxxvZa-eME_29_0to136.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99553,0.86140
+aigvd-opensource-t2v-hunyuanvideo/TBJGhhjPZOs_12_0to106.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.43683,0.99335
+aigvd-closedsource-luma/1484.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99858,0.99741
+aigvd-real/x_utZMQCP7U_49_0to217.mp4,test,0,real,"real",1920,1080,25.000,8.680,0.00102,0.69011
+aigvd-real/2wu7ngQv-AQ_19_91to228.mp4,test,0,real,"real",1920,1080,29.970,3.871,0.02145,0.12294
+aigvd-opensource-t2v-hunyuanvideo/WEO_r6H_Qho_93_0to154.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.37715,0.85390
+aigvd-real/yxbayDhqBQc_14_0to156.mp4,test,0,real,"real",1920,1080,25.000,6.240,0.01194,0.10552
+aigvd-closedsource-wan/0704.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.96825,0.86479
+aigvd-closedsource-causvid_24fps/0428.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99969,0.99862
+aigvd-closedsource-kling/1081.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.92658,0.12214
+aigvd-closedsource-sora/0621.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.85923,0.99246
+aigvd-real/zjNqr4VltAc_11_0to109.mp4,test,0,real,"real",1920,1080,29.970,3.637,0.99687,0.67159
+aigvd-closedsource-luma/1159.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.44486,0.94660
+aigvd-closedsource-vidu/1292.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.37538,0.11679
+aigvd-real/y7CzTQPjUf4_24_0to116.mp4,test,0,real,"real",1920,1080,23.976,4.838,0.23710,0.32158
+aigvd-closedsource-sora/0222.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99802,0.99855
+aigvd-real/9j-LJj-OUDU_1_0to440.mp4,test,0,real,"real",1920,1080,30.000,14.667,0.00020,0.56280
+aigvd-opensource-t2v-wan2.1/-wRyT0hn7Fg_12_0to206.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.41289,0.96490
+aigvd-closedsource-kling/0507.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.43979,0.99008
+aigvd-opensource-t2v-hunyuanvideo/Ksh_HbhKVE8_2_391to561.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.85439,0.77229
+aigvd-opensource-t2v-wan2.1/wBaKbd6spl4_17_94to259.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99380,0.31556
+aigvd-closedsource-kling/0845.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.95443,0.90320
+aigvd-closedsource-causvid_24fps/0360.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99981,0.99982
+aigvd-closedsource-vidu/0842.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.96603,0.98246
+aigvd-opensource-t2v-accvideo/hWFbU-uAnSU_2_0to1480.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.98653,0.99201
+aigvd-real/X3atv_gunEg_20_0to130.mp4,test,0,real,"real",1920,1080,29.970,4.338,0.04337,0.35307
+aigvd-real/OPMa5Y-ABaA_14_0to154.mp4,test,0,real,"real",1920,1080,23.976,6.423,0.00036,0.33142
+aigvd-real/JWfEmi5NEKQ_7_0to180.mp4,test,0,real,"real",1920,1080,29.970,6.006,0.03697,0.93384
+aigvd-real/pa6-ExDVOYM_0_103to277.mp4,test,0,real,"real",1920,1080,29.970,5.105,0.01412,0.80985
+aigvd-closedsource-luma/1919.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.93560,0.99939
+aigvd-real/mhC1bh5GnYY_58_38to276.mp4,test,0,real,"real",1920,1080,23.976,9.051,0.00139,0.64185
+aigvd-real/loOVcFRvCeE_32_45to195.mp4,test,0,real,"real",1920,1080,25.000,5.160,0.00087,0.25013
+aigvd-real/d-3m9eVoYEw_69_0to184.mp4,test,0,real,"real",1920,1080,29.970,6.139,0.00161,0.10017
+aigvd-closedsource-vidu/0084.mp4,test,1,Vidu,"Vidu",1280,720,32.000,4.031,0.96946,0.99656
+aigvd-real/CQnINf4O_I4_32_57to158.mp4,test,0,real,"real",1920,1080,25.000,3.200,0.13739,0.01206
+aigvd-closedsource-kling/0236.mp4,test,1,Kling,"Kling",1024,1024,24.000,5.042,0.99654,0.99334
+aigvd-closedsource-wan/1852.mp4,test,1,Wan,"Wan (hosted)",960,960,30.000,5.067,0.98485,0.98187
+aigvd-real/rd-zarq6T8Q_17_0to1180.mp4,test,0,real,"real",1920,1080,23.976,49.216,0.00019,0.09873
+aigvd-real/WjmIke01KqE_15_88to222.mp4,test,0,real,"real",1920,1080,29.970,3.770,0.00015,0.62101
+aigvd-closedsource-wan/0880.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99564,0.93757
+aigvd-closedsource-kling/0169.mp4,test,1,Kling,"Kling",720,1280,30.000,10.433,0.98244,0.99453
+aigvd-closedsource-vidu/0236.mp4,test,1,Vidu,"Vidu",1080,1950,24.000,5.083,0.99926,0.99994
+aigvd-opensource-t2v-wan2.1/yxbayDhqBQc_14_0to156.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.94212,0.70427
+aigvd-closedsource-sora/0428.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.72735,0.98789
+aigvd-opensource-t2v-accvideo/0rAToWdTxKI_15_0to183.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99999,0.83081
+aigvd-real/2F3iNVTXozM_35_0to624.mp4,test,0,real,"real",1920,1080,29.970,20.821,0.00004,0.07907
+aigvd-closedsource-sora/0415.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.96588,0.97232
+aigvd-closedsource-wan/1781.mp4,test,1,Wan,"Wan (hosted)",720,1264,30.000,5.367,0.99754,0.99391
+aigvd-closedsource-sora/1832.mp4,test,1,Sora,"OpenAI Sora",1280,720,30.000,17.333,0.99588,0.69250
+aigvd-real/4SI8YT_xlxI_2_0to109.mp4,test,0,real,"real",1920,1080,23.976,4.546,0.00033,0.47853
+aigvd-opensource-t2v-wan2.1/hwDKEFuZPcc_28_110to236.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.92815,0.78550
+aigvd-opensource-t2v-accvideo/oANzdCaGXXg_1_0to141.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.98681,0.98945
+aigvd-closedsource-wan/1436.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99886,0.13631
+aigvd-real/Xp7Xpe5K4fw_143_0to138.mp4,test,0,real,"real",1920,1080,25.000,5.520,0.02536,0.83435
+aigvd-real/88Ao3jMQy-0_6_365to711.mp4,test,0,real,"real",1920,1080,30.000,10.833,0.00116,0.70272
+aigvd-closedsource-sora/1542.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.62943,0.97149
+aigvd-real/l9tMfBrD3uA_24_0to554.mp4,test,0,real,"real",1920,1080,23.976,23.106,0.15853,0.18522
+aigvd-opensource-t2v-accvideo/L1dih4az-WI_16_1087to1247.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.28002,0.97847
+aigvd-real/ljtZJzp6gh8_25_0to129.mp4,test,0,real,"real",1920,1080,29.970,3.604,0.00007,0.03416
+aigvd-opensource-t2v-wan2.1/uUHONMkD0vM_3_0to135.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.80264,0.96967
+aigvd-real/ehC6Qe9oXuA_9_22to155.mp4,test,0,real,"real",1920,1080,29.970,3.737,0.30111,0.71807
+aigvd-opensource-t2v-hunyuanvideo/9yIVMttdhgQ_33_0to114.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.98223,0.96526
+aigvd-closedsource-kling/1794.mp4,test,1,Kling,"Kling",1088,1904,24.000,5.042,0.99793,0.97201
+aigvd-opensource-t2v-hunyuanvideo/L-YGf6sT4Nc_10_0to109.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.98406,0.97979
+aigvd-real/gXpl7irTA6E_42_323to439.mp4,test,0,real,"real",1920,1080,30.000,3.167,0.02524,0.11268
+aigvd-real/_ax0ZLp5mJw_220_0to111.mp4,test,0,real,"real",1920,1080,25.000,4.440,0.00651,0.74235
+aigvd-opensource-t2v-wan2.1/a5bmgoQeULk_4_516to723.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.82775,0.80776
+aigvd-opensource-t2v-hunyuanvideo/ZuGxN8ARLSI_16_24to165.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.98645,0.99968
+aigvd-closedsource-vidu/0036.mp4,test,1,Vidu,"Vidu",944,2114,24.000,3.750,1.00000,0.99954
+aigvd-closedsource-causvid_24fps/0505.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99991,0.99993
+aigvd-real/wbI4ipw2tCE_41_0to103.mp4,test,0,real,"real",1920,1080,29.970,3.437,0.03111,0.76775
+aigvd-real/yGs8FDmiLZA_12_93to436.mp4,test,0,real,"real",1920,1080,30.000,10.733,0.01043,0.78466
+aigvd-opensource-t2v-accvideo/fzLfxa1GiH8_96_113to346.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.63674,0.89090
+aigvd-closedsource-sora/0709.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.32196,0.99784
+aigvd-real/osIQjf0XHYU_6_0to109.mp4,test,0,real,"real",1920,1080,25.000,4.360,0.00013,0.02706
+aigvd-closedsource-wan/0003.mp4,test,1,Wan,"Wan (hosted)",1280,720,30.000,5.067,0.99977,0.98434
+aigvd-real/0UVdvJpfL0k_96_0to190.mp4,test,0,real,"real",1920,1080,25.000,7.600,0.00709,0.98303
+aigvd-real/-3qzn-niYJY_45_0to206.mp4,test,0,real,"real",1920,1080,29.970,6.874,0.00574,0.75130
+aigvd-closedsource-luma/0608.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99975,0.99994
+aigvd-real/swAIvbeNiV4_15_65to174.mp4,test,0,real,"real",1920,1080,30.000,2.933,0.09816,0.41279
+aigvd-closedsource-wan/1224.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.20835,0.55479
+aigvd-closedsource-sora/0812.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.99810,0.99827
+aigvd-closedsource-sora/1781.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.60650,0.22962
+aigvd-closedsource-kling/1046.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.51414,0.99333
+aigvd-opensource-t2v-wan2.1/Q1heRrtJv6I_0_0to104.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98585,0.99788
+aigvd-opensource-t2v-hunyuanvideo/ugwaByynJhE_42_0to106.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.95135,0.81768
+aigvd-closedsource-vidu/1414.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.96259,0.98591
+aigvd-closedsource-wan/1399.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99327,0.27169
+aigvd-opensource-t2v-hunyuanvideo/0SPv1uY0Yvc_30_266to466.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99468,0.99952
+aigvd-closedsource-luma/0551.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.97263,0.95161
+aigvd-opensource-t2v-accvideo/H4m2NadSdFY_35_0to131.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99427,0.93296
+aigvd-closedsource-sora/1584.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.86265,0.97060
+aigvd-closedsource-kling/0851.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.97908,0.66042
+aigvd-real/NQm3wNSjhl4_6_24to127.mp4,test,0,real,"real",1920,1080,25.000,3.280,0.00153,0.19165
+aigvd-opensource-t2v-accvideo/gVLcGgEx74M_1_0to101.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99316,0.96251
+aigvd-opensource-t2v-accvideo/FcS_xf-f-Lw_40_0to165.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99094,0.99444
+aigvd-opensource-t2v-hunyuanvideo/-3qzn-niYJY_45_0to206.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99325,0.97547
+aigvd-opensource-t2v-accvideo/uUHONMkD0vM_3_0to135.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.81903,0.81365
+aigvd-closedsource-kling/1351.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.98601,0.99275
+aigvd-real/NH1uEU-h8Xc_13_0to359.mp4,test,0,real,"real",1920,1080,30.000,11.967,0.00060,0.58444
+aigvd-opensource-t2v-wan2.1/yXYZcnlxqJo_7_86to215.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.60537,0.99720
+aigvd-real/8RtjVuT0V34_61_0to147.mp4,test,0,real,"real",1920,1080,25.000,5.880,0.03828,0.77622
+aigvd-real/NGX48GXKbDQ_3_0to111.mp4,test,0,real,"real",1920,1080,29.970,3.704,0.00804,0.16142
+aigvd-real/9yIVMttdhgQ_33_0to114.mp4,test,0,real,"real",1920,1080,29.970,3.804,0.00062,0.60690
+aigvd-closedsource-wan/1972.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.91001,0.86187
+aigvd-real/Ffq-E0WL0Z4_40_80to340.mp4,test,0,real,"real",1920,1080,25.000,9.560,0.09591,0.91665
+aigvd-closedsource-wan/1521.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.67667,0.95071
+aigvd-opensource-t2v-wan2.1/EU00PNnQ9j4_5_0to141.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.91811,0.96176
+aigvd-closedsource-luma/1717.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99072,0.99734
+aigvd-closedsource-kling/0259.mp4,test,1,Kling,"Kling",1248,704,24.000,5.042,0.99737,0.98399
+aigvd-closedsource-luma/1002.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99806,0.97763
+aigvd-real/qZ0fN322B4g_35_0to170.mp4,test,0,real,"real",1920,1080,29.970,5.672,0.00009,0.91479
+aigvd-real/2Vx3uzsPbwc_9_33to324.mp4,test,0,real,"real",1920,1080,24.000,11.250,0.42805,0.84802
+aigvd-closedsource-wan/0442.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99998,0.98863
+aigvd-opensource-t2v-wan2.1/J1lBHGzqoQA_13_0to102.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.91550,0.71606
+aigvd-opensource-t2v-hunyuanvideo/ONqFOrOiDgE_34_178to304.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.22315,0.95896
+aigvd-closedsource-vidu/0486.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99107,0.99237
+aigvd-closedsource-vidu/1363.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.93725,0.26990
+aigvd-real/qPKEk3-SATA_7_95to369.mp4,test,0,real,"real",1920,1080,29.970,8.442,0.02656,0.73690
+aigvd-opensource-t2v-hunyuanvideo/1oCqaJRMe4c_8_0to370.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.84692,0.97111
+aigvd-closedsource-luma/0170.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99967,0.99997
+aigvd-opensource-t2v-hunyuanvideo/7pqIy26TnXs_1_0to109.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99631,0.80505
+aigvd-real/CEREXE3AjtA_32_30to144.mp4,test,0,real,"real",1920,1080,29.970,3.103,0.23140,0.90796
+aigvd-closedsource-luma/0135.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99458,0.99975
+aigvd-closedsource-kling/1699.mp4,test,1,Kling,"Kling",768,1152,30.000,5.100,0.99443,0.99959
+aigvd-real/Eu_Rp3zTaOc_11_0to151.mp4,test,0,real,"real",1920,1080,23.976,5.422,0.00066,0.25866
+aigvd-opensource-t2v-hunyuanvideo/l83gNISH_wE_26_46to148.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.98938,0.98700
+aigvd-closedsource-wan/0668.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.54241,0.99965
+aigvd-opensource-t2v-accvideo/jH1hGSCh5b0_36_0to103.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.95030,0.52695
+aigvd-real/Uj6Ca2R5zyY_183_85to194.mp4,test,0,real,"real",1920,1080,25.000,3.520,0.34509,0.96776
+aigvd-opensource-t2v-accvideo/-X7IwHx9oRw_17_0to864.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.96830,0.98363
+aigvd-real/1-5raseVfUE_3_0to340.mp4,test,0,real,"real",1920,1080,23.976,14.181,0.00454,0.86301
+aigvd-real/30jAPhSUDIU_6_0to658.mp4,test,0,real,"real",1920,1080,29.970,21.255,0.01152,0.59590
+aigvd-closedsource-luma/1820.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99988,0.99873
+aigvd-real/aUo5thn2Ci4_41_0to222.mp4,test,0,real,"real",1920,1080,23.976,9.259,0.00079,0.57807
+aigvd-closedsource-sora/0728.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.85540,0.99909
+aigvd-real/TlisK5ilhAQ_53_0to144.mp4,test,0,real,"real",1920,1080,25.000,5.760,0.34189,0.99336
+aigvd-opensource-t2v-hunyuanvideo/tmjVEZcnVxI_21_0to144.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99995,0.72018
+aigvd-closedsource-kling/1852.mp4,test,1,Kling,"Kling",1600,1248,30.000,10.433,0.00091,0.99446
+aigvd-closedsource-vidu/0684.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.99828,0.92910
+aigvd-opensource-t2v-wan2.1/LelIEk3yujQ_16_1251to1471.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98848,0.97073
+aigvd-opensource-t2v-hunyuanvideo/0o1shsC_62U_0_0to267.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.87884,0.58216
+aigvd-closedsource-luma/0899.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99921,0.99503
+aigvd-opensource-t2v-hunyuanvideo/qgB7CA8WyNU_3_0to125.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.65284,0.97761
+aigvd-real/FIhcFZIFgmQ_21_20to137.mp4,test,0,real,"real",1920,1080,29.970,3.203,0.00206,0.05207
+aigvd-closedsource-kling/0361.mp4,test,1,Kling,"Kling",1024,1024,24.000,5.042,0.99857,0.53139
+aigvd-closedsource-kling/0556.mp4,test,1,Kling,"Kling",1024,1024,24.000,5.042,0.62497,0.99951
+aigvd-opensource-t2v-hunyuanvideo/AupVdYKP3bo_5_0to165.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99218,0.90823
+aigvd-closedsource-vidu/0637.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.77403,0.89861
+aigvd-real/yB5f_KE0lWk_20_0to705.mp4,test,0,real,"real",1920,1080,29.970,23.524,0.00018,0.32577
+aigvd-real/fBljahaLMXs_35_0to191.mp4,test,0,real,"real",1920,1080,23.976,7.966,0.00387,0.16912
+aigvd-real/BkJ7bJjtJYM_55_26to679.mp4,test,0,real,"real",1920,1080,29.970,21.088,0.00211,0.15007
+aigvd-closedsource-luma/0109.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99959,0.99168
+aigvd-closedsource-causvid_24fps/1227.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.97224,0.96257
+aigvd-closedsource-wan/1807.mp4,test,1,Wan,"Wan (hosted)",736,1232,30.000,5.367,0.99892,0.99999
+aigvd-real/qymhyJ5E5bI_54_46to293.mp4,test,0,real,"real",1920,1080,29.970,7.541,0.00257,0.27650
+aigvd-closedsource-kling/1505.mp4,test,1,Kling,"Kling",1920,1076,24.000,5.042,0.81901,0.99837
+aigvd-real/QJJkItkIpMw_15_0to167.mp4,test,0,real,"real",1920,1080,23.976,6.965,0.00118,0.05696
+aigvd-real/eMkUfGNEioM_14_197to377.mp4,test,0,real,"real",1920,1080,30.000,5.300,0.04026,0.26247
+aigvd-opensource-t2v-wan2.1/1-5raseVfUE_3_0to340.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.94718,0.94124
+aigvd-opensource-t2v-accvideo/0UVdvJpfL0k_96_0to190.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99547,0.99992
+aigvd-closedsource-causvid_24fps/0759.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99634,0.99602
+aigvd-closedsource-kling/0805.mp4,test,1,Kling,"Kling",1120,1824,30.000,5.100,0.87025,0.99426
+aigvd-real/_8SMPNI8kFE_41_94to446.mp4,test,0,real,"real",1920,1080,29.970,11.044,0.00080,0.09323
+aigvd-real/M3sjD1C4XGY_114_0to111.mp4,test,0,real,"real",1920,1080,25.000,4.440,0.01331,0.25374
+aigvd-real/EwhyDxy5DJ4_11_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.00003,0.27635
+aigvd-real/uUHONMkD0vM_3_0to135.mp4,test,0,real,"real",1920,1080,25.000,5.400,0.02010,0.70653
+aigvd-real/NkpkgbixXXc_5_147to281.mp4,test,0,real,"real",1920,1080,24.000,4.708,0.00249,0.53442
+aigvd-real/BhjqnSpnbB8_3_21to166.mp4,test,0,real,"real",1920,1080,25.000,4.960,0.00173,0.22352
+aigvd-opensource-t2v-wan2.1/Tq5e0Lh117c_22_0to117.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.57949,0.98967
+aigvd-real/XGiQRkrPJbQ_30_16to151.mp4,test,0,real,"real",1920,1080,30.000,3.800,0.01644,0.42485
+aigvd-real/r2teQCZ0OaA_7_280to406.mp4,test,0,real,"real",1920,1080,23.976,4.379,0.00063,0.43131
+aigvd-closedsource-luma/0387.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99998,0.99987
+aigvd-closedsource-vidu/1042.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.54164,0.26984
+aigvd-opensource-t2v-accvideo/AWXrTByOT3U_5_0to189.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.98553,0.98924
+aigvd-closedsource-sora/0550.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.96362,0.68067
+aigvd-opensource-t2v-wan2.1/02M4tj70Ju0_20_0to116.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99177,0.99016
+aigvd-real/_Zq3kvpzRXc_13_1110to1243.mp4,test,0,real,"real",1920,1080,29.970,3.737,0.00112,0.04633
+aigvd-real/7pqIy26TnXs_1_0to109.mp4,test,0,real,"real",1920,1080,29.970,3.637,0.01409,0.05192
+aigvd-closedsource-causvid_24fps/1054.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99998,0.99993
+aigvd-closedsource-causvid_24fps/0928.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99999,0.99996
+aigvd-real/zMk3rUcsdEY_51_990to1504.mp4,test,0,real,"real",1920,1080,29.970,16.450,0.00188,0.23233
+aigvd-opensource-t2v-hunyuanvideo/hMgK-T2DWWw_3_0to955.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.95287,0.99934
+aigvd-real/YStDtHYlJuM_16_0to472.mp4,test,0,real,"real",1920,1080,30.000,15.033,0.00022,0.96292
+aigvd-closedsource-luma/0812.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99800,0.99410
+aigvd-real/af8sNYbdBRo_15_0to187.mp4,test,0,real,"real",1920,1080,23.976,7.799,0.00265,0.23625
+aigvd-closedsource-luma/1521.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.30770,0.67946
+aigvd-opensource-t2v-accvideo/rfTqRQGTQc0_83_28to146.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99856,0.57464
+aigvd-closedsource-vidu/1953.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.21291,0.19969
+aigvd-closedsource-vidu/1635.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.93547,0.28355
+aigvd-closedsource-kling/1999.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.71109,0.30502
+aigvd-real/fq0PVrwwp9M_47_0to424.mp4,test,0,real,"real",1920,1080,30.000,14.133,0.00148,0.35135
+aigvd-closedsource-vidu/1068.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.72822,0.87498
+aigvd-real/YCDznYLigtQ_34_0to115.mp4,test,0,real,"real",1920,1080,25.000,4.600,0.05105,0.10960
+aigvd-closedsource-sora/1042.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.60080,0.81097
+aigvd-real/QRYsvqSzYuE_43_455to1014.mp4,test,0,real,"real",1920,1080,29.970,17.951,0.00298,0.44866
+aigvd-real/PWqmbYdCzRA_63_0to147.mp4,test,0,real,"real",1920,1080,29.970,4.905,0.00830,0.13510
+aigvd-real/bHaVJ08aJqU_9_0to391.mp4,test,0,real,"real",1920,1080,23.976,16.308,0.00198,0.43995
+aigvd-closedsource-kling/0172.mp4,test,1,Kling,"Kling",1088,1888,30.000,5.100,0.99950,0.99999
+aigvd-real/gDAGl6WDY54_36_0to381.mp4,test,0,real,"real",1920,1080,29.970,12.713,0.01138,0.27908
+aigvd-real/rMq6Iv9bqqA_9_0to1506.mp4,test,0,real,"real",1920,1080,29.970,50.250,0.00030,0.18805
+aigvd-real/qPL5h-yt8RI_23_0to144.mp4,test,0,real,"real",1920,1080,25.000,5.760,0.43006,0.97664
+aigvd-real/K3vei5XNW2k_3_0to154.mp4,test,0,real,"real",1920,1080,29.970,5.138,0.00380,0.72080
+aigvd-closedsource-sora/1133.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.03461,0.92690
+aigvd-opensource-t2v-accvideo/0MGx97YdFg0_68_81to198.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.85099,0.98842
+aigvd-opensource-t2v-wan2.1/fzLfxa1GiH8_96_113to346.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.97908,0.99383
+aigvd-real/a-L38GWjOC4_24_0to102.mp4,test,0,real,"real",1920,1080,25.000,4.080,0.02554,0.03487
+aigvd-real/TBJGhhjPZOs_12_0to106.mp4,test,0,real,"real",1920,1080,23.976,4.421,0.08118,0.94696
+aigvd-real/BGBAMf4Jwn0_384_0to306.mp4,test,0,real,"real",1920,1080,25.000,12.240,0.01440,0.46495
+aigvd-real/uip6vW86gVA_19_0to244.mp4,test,0,real,"real",1920,1080,29.970,8.141,0.00255,0.04402
+aigvd-real/UHdkVck06hs_2_145to263.mp4,test,0,real,"real",1920,1080,29.970,3.237,0.04370,0.54089
+aigvd-opensource-t2v-wan2.1/_Zq3kvpzRXc_13_1110to1243.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98314,0.99807
+aigvd-opensource-t2v-hunyuanvideo/fq0PVrwwp9M_47_0to424.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.71814,0.96317
+aigvd-closedsource-kling/0916.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.96902,0.98250
+aigvd-real/IL6OxkJL_XI_34_0to119.mp4,test,0,real,"real",1920,1080,29.970,3.270,0.00574,0.28548
+aigvd-real/MM1788iVsF8_1_0to148.mp4,test,0,real,"real",1920,1080,29.970,4.938,0.00159,0.16253
+aigvd-real/uBG2R9pBWdA_74_0to136.mp4,test,0,real,"real",1920,1080,29.970,4.538,0.00016,0.42244
+aigvd-closedsource-luma/0443.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99914,0.99395
+aigvd-closedsource-sora/0142.mp4,test,1,Sora,"OpenAI Sora",1024,1024,24.000,5.042,0.97911,0.75440
+aigvd-closedsource-wan/1994.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99758,0.30599
+aigvd-real/49sfej4mRIc_29_870to1281.mp4,test,0,real,"real",1920,1080,29.970,13.013,0.03545,0.11733
+aigvd-closedsource-luma/0556.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99903,0.94591
+aigvd-opensource-t2v-hunyuanvideo/QRYsvqSzYuE_43_455to1014.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.98579,0.95937
+aigvd-real/Twqwaglkj0w_18_129to303.mp4,test,0,real,"real",1920,1080,25.000,6.120,0.08677,0.45399
+aigvd-opensource-t2v-hunyuanvideo/l9tMfBrD3uA_24_0to554.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99723,0.97948
+aigvd-real/BAXMvk0SCH0_81_30to262.mp4,test,0,real,"real",1920,1080,23.976,8.800,0.06032,0.53247
+aigvd-opensource-t2v-wan2.1/4acCyN5A-Jw_11_0to124.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.96099,0.24404
+aigvd-closedsource-luma/1699.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99779,0.99543
+aigvd-opensource-t2v-wan2.1/JiMnA1Jos38_54_426to551.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99667,0.99142
+aigvd-closedsource-luma/0799.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99935,0.91316
+aigvd-opensource-t2v-hunyuanvideo/j-d3-XOHqPM_32_0to112.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99232,0.94293
+aigvd-real/O_mFIGbNCyc_49_63to299.mp4,test,0,real,"real",1920,1080,29.970,7.174,0.00218,0.66356
+aigvd-real/OYCujW_Hn8g_14_110to266.mp4,test,0,real,"real",1920,1080,29.970,4.505,0.00045,0.45784
+aigvd-closedsource-vidu/0198.mp4,test,1,Vidu,"Vidu",1830,1080,24.000,4.958,0.99999,0.99412
+aigvd-closedsource-vidu/0414.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.96515,0.99803
+aigvd-closedsource-kling/0442.mp4,test,1,Kling,"Kling",1024,1024,24.000,5.042,0.84654,0.62356
+aigvd-closedsource-causvid_24fps/0036.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99999,0.99985
+aigvd-real/1JPGf29EiWg_23_0to137.mp4,test,0,real,"real",1920,1080,29.970,4.571,0.01056,0.04242
+aigvd-real/yXYZcnlxqJo_7_86to215.mp4,test,0,real,"real",1920,1080,29.970,3.604,0.00912,0.05738
+aigvd-real/rRx_JMvTe9g_2_0to203.mp4,test,0,real,"real",1920,1080,25.000,8.120,0.00618,0.75320
+aigvd-opensource-t2v-hunyuanvideo/cRe9KMvYfWU_54_0to203.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.89690,0.97135
+aigvd-opensource-t2v-hunyuanvideo/iD5L_YXATgM_36_0to150.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.99605,0.89852
+aigvd-closedsource-vidu/0423.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.89901,0.99013
+aigvd-real/T1eDpxDoOMw_24_0to137.mp4,test,0,real,"real",1920,1080,29.970,4.571,0.00442,0.18721
+aigvd-real/-X7IwHx9oRw_17_0to864.mp4,test,0,real,"real",1920,1080,25.000,34.560,0.00033,0.51907
+aigvd-real/iIzVI5j1AUU_1_0to429.mp4,test,0,real,"real",1920,1080,29.970,14.314,0.00171,0.19278
+aigvd-closedsource-wan/1428.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.44588,0.63426
+aigvd-real/HZtvLF6WZvg_37_0to175.mp4,test,0,real,"real",1920,1080,29.970,5.839,0.00807,0.68300
+aigvd-real/dbEH9GT86C0_15_22to167.mp4,test,0,real,"real",1920,1080,25.000,4.960,0.00373,0.97239
+aigvd-closedsource-causvid_24fps/0172.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99997,0.99998
+aigvd-opensource-t2v-hunyuanvideo/y_XLDi0zDMs_31_0to242.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.12637,0.99612
+aigvd-real/QKL-b0DVRtI_2_0to223.mp4,test,0,real,"real",1920,1080,23.976,9.301,0.00027,0.77561
+aigvd-real/n-_FykR2IQg_40_0to415.mp4,test,0,real,"real",1920,1080,23.976,17.309,0.01826,0.67315
+aigvd-opensource-t2v-wan2.1/gIB8efhPKus_0_0to1456.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.95600,0.96329
+aigvd-closedsource-luma/1046.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.97070,0.99833
+aigvd-opensource-t2v-wan2.1/5wWRP-YvHOo_18_99to221.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99797,0.99717
+aigvd-closedsource-sora/1186.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.73896,0.59282
+aigvd-real/0SPv1uY0Yvc_30_266to466.mp4,test,0,real,"real",1920,1080,29.970,5.973,0.01182,0.82994
+aigvd-closedsource-sora/0387.mp4,test,1,Sora,"OpenAI Sora",854,480,30.000,5.000,0.53233,0.53138
+aigvd-opensource-t2v-wan2.1/9zu7gHqBkaU_230_0to195.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.83164,0.95690
+aigvd-closedsource-luma/0156.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.90408,0.99081
+aigvd-real/w-NUjFCZsKM_6_0to101.mp4,test,0,real,"real",1920,1080,23.976,4.213,0.07683,0.74323
+aigvd-closedsource-kling/0423.mp4,test,1,Kling,"Kling",1244,1664,24.000,10.042,0.29201,0.60947
+aigvd-real/gYfDR3tBOl8_5_0to104.mp4,test,0,real,"real",1920,1080,29.970,3.470,0.40322,0.13659
+aigvd-closedsource-vidu/0799.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.92669,0.92900
+aigvd-real/_a9IsEtkEaU_9_41to344.mp4,test,0,real,"real",1920,1080,25.000,11.280,0.06224,0.63296
+aigvd-closedsource-vidu/1358.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99508,0.73815
+aigvd-real/XWsYajF2dGw_35_0to104.mp4,test,0,real,"real",1920,1080,23.976,4.338,0.12862,0.90683
+aigvd-closedsource-wan/0239.mp4,test,1,Wan,"Wan (hosted)",720,1280,30.000,5.367,0.98683,0.99864
+aigvd-opensource-t2v-wan2.1/_a9IsEtkEaU_9_41to344.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.98761,0.99267
+aigvd-closedsource-luma/0974.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99989,0.65685
+aigvd-real/zqKbt4yoncc_2_83to210.mp4,test,0,real,"real",1920,1080,25.000,4.240,0.14107,0.99143
+aigvd-real/TykRxJK9TwE_1_93to475.mp4,test,0,real,"real",1920,1080,25.000,14.440,0.00008,0.70447
+aigvd-closedsource-kling/1287.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.99901,0.96673
+aigvd-real/AkvMMfpXzzc_15_0to470.mp4,test,0,real,"real",1920,1080,23.976,19.603,0.00138,0.67550
+aigvd-opensource-t2v-hunyuanvideo/pcpytePfllk_20_0to196.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.70930,0.75226
+aigvd-real/WY1-kM4SV_g_314_60to163.mp4,test,0,real,"real",1920,1080,25.000,3.280,0.00804,0.86480
+aigvd-closedsource-wan/1434.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.33031,0.94995
+aigvd-opensource-t2v-hunyuanvideo/LoUdNi-WuGE_46_0to163.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,1.375,0.96317,0.98415
+aigvd-real/LelIEk3yujQ_16_1251to1471.mp4,test,0,real,"real",1920,1080,30.000,6.633,0.00215,0.56320
+aigvd-real/zQInOLBFYzI_0_0to170.mp4,test,0,real,"real",1920,1080,29.970,5.672,0.00314,0.44922
+aigvd-real/68hpMUdn5ZE_0_0to115.mp4,test,0,real,"real",1920,1080,25.000,4.600,0.43662,0.80647
+aigvd-real/1SsRvQvzN8Y_9_0to118.mp4,test,0,real,"real",1920,1080,23.976,4.922,0.00981,0.27570
+aigvd-real/AupVdYKP3bo_5_0to165.mp4,test,0,real,"real",1920,1080,23.976,6.882,0.00640,0.49813
+aigvd-real/Mpni9mNYZqk_1_372to572.mp4,test,0,real,"real",1920,1080,29.970,5.973,0.15903,0.44470
+aigvd-opensource-t2v-accvideo/uuzHJ3yS7Wg_2_0to518.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.91603,0.91278
+aigvd-closedsource-vidu/1243.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.99776,0.98497
+aigvd-closedsource-kling/1300.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.99718,0.29824
+aigvd-closedsource-causvid_24fps/0142.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99998,1.00000
+aigvd-closedsource-luma/1444.mp4,test,1,Luma,"Luma Dream Machine",1360,752,24.000,5.042,0.99768,0.95243
+aigvd-closedsource-wan/0546.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.99000,0.93966
+aigvd-closedsource-causvid_24fps/0809.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,1.00000,0.99994
+aigvd-closedsource-kling/1195.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.98442,0.15228
+aigvd-closedsource-kling/0376.mp4,test,1,Kling,"Kling",1096,1888,24.000,5.042,0.99942,0.99969
+aigvd-opensource-t2v-accvideo/I5x7DOOeWsA_28_327to569.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.99614,0.99302
+aigvd-real/j-d3-XOHqPM_32_0to112.mp4,test,0,real,"real",1920,1080,29.970,3.737,0.00016,0.36501
+aigvd-closedsource-vidu/1265.mp4,test,1,Vidu,"Vidu",1280,720,24.000,2.000,0.52292,0.50669
+aigvd-real/lQeVwW6IUH0_81_0to110.mp4,test,0,real,"real",1920,1080,29.970,3.670,0.00071,0.36640
+aigvd-real/-NIP2zgVsRY_43_0to178.mp4,test,0,real,"real",1920,1080,23.976,7.424,0.03160,0.39239
+aigvd-closedsource-kling/1875.mp4,test,1,Kling,"Kling",1080,1920,30.000,5.100,0.98571,0.99850
+aigvd-opensource-t2v-wan2.1/RLnAOn-rxTk_39_0to115.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99980,0.86630
+aigvd-opensource-t2v-wan2.1/zjNqr4VltAc_11_0to109.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99849,0.42891
+aigvd-opensource-t2v-hunyuanvideo/RVy21N52hPc_36_0to204.mp4,test,1,HunyuanVideo,"HunyuanVideo",960,544,24.000,2.042,0.98572,0.84177
+aigvd-real/vX9Ck0b0FH4_52_18to153.mp4,test,0,real,"real",1920,1080,29.970,3.804,0.00623,0.68449
+aigvd-opensource-t2v-wan2.1/vPZ95_0xRp8_8_0to361.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.75757,0.97096
+aigvd-opensource-t2v-wan2.1/AuOlZRXpdmY_14_0to138.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99968,0.99728
+aigvd-real/PagCZxhT2j0_33_0to119.mp4,test,0,real,"real",1920,1080,23.976,4.087,0.00034,0.77616
+aigvd-closedsource-kling/1243.mp4,test,1,Kling,"Kling",1280,720,30.000,5.100,0.87321,0.46096
+aigvd-opensource-t2v-wan2.1/8RtjVuT0V34_61_0to147.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.99987,0.98974
+aigvd-real/33PIQUZPFPA_46_0to164.mp4,test,0,real,"real",1920,1080,25.000,6.560,0.01815,0.05045
+aigvd-closedsource-kling/0360.mp4,test,1,Kling,"Kling",716,1280,24.000,5.042,0.97705,0.99950
+aigvd-opensource-t2v-accvideo/qdAe9E-a_AI_24_0to286.mp4,test,1,HunyuanVideo,"AccVideo",960,544,24.000,1.375,0.94361,0.93854
+aigvd-closedsource-causvid_24fps/0897.mp4,test,1,Wan,"CausVid",640,352,24.000,5.333,0.99943,0.99812
+aigvd-closedsource-vidu/0610.mp4,test,1,Vidu,"Vidu",1280,720,24.000,5.208,0.72275,0.94147
+aigvd-real/lLzAdPPJYas_3_24to395.mp4,test,0,real,"real",1920,1080,29.970,11.678,0.00671,0.79766
+aigvd-real/Fnvs6ckupFk_40_0to182.mp4,test,0,real,"real",1920,1080,25.000,7.280,0.00085,0.40585
+aigvd-real/Ps6SvtuZA_0_1_0to289.mp4,test,0,real,"real",1920,1080,23.976,12.054,0.00022,0.81013
+aigvd-closedsource-kling/0019.mp4,test,1,Kling,"Kling",1924,1076,24.000,5.042,0.99696,0.99834
+aigvd-closedsource-wan/1505.mp4,test,1,Wan,"Wan (hosted)",1280,720,16.000,5.062,0.90906,0.81113
+aigvd-real/H_-0Z2S1XwQ_4_0to123.mp4,test,0,real,"real",1920,1080,25.000,4.920,0.03169,0.50436
+aigvd-opensource-t2v-wan2.1/gXpl7irTA6E_42_323to439.mp4,test,1,Wan,"Wan 2.1",832,480,16.000,5.062,0.91992,0.99805
+aigvd-closedsource-kling/1832.mp4,test,1,Kling,"Kling",1248,1632,30.000,5.100,0.99970,0.99997
+aigvd-real/k31cyxNrYhY_10_0to146.mp4,test,0,real,"real",1920,1080,29.970,4.872,0.29877,0.94481
+ext-gen-videos-veo3/694638aa065a7efc6552a68fde5c5709e5166ad2.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.74613,0.83466
+nfi-pika_syn/13.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.04167,0.80916
+ext-gen-videos-sora2/8faac1c467e4e18b4f5a381a2d107c8713daa4f7.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.83619,0.70303
+ext-gen-videos-veo3/e14aa9869c271213378ff988651dcd95c00f7b2e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.14362,0.24072
+ext-gen-videos-veo3/244da2bf47de44eb69201368b430e0f94a3688e10.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98329,0.83537
+ext-gen-videos-veo3/70860d1929fa64706d8ddf6557c61a5fdad84f63.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99412,0.97910
+ext-gen-videos-sora2/72d71f9a0c70b6883f23f0b4954acada868bd40c.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.97031,0.29629
+ext-gen-videos-sora2/a359ed912c6e2b0dee4f0652e44784583055e3e2.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.87073,0.81397
+ext-gen-videos-sora2/58e7ae166afa2f10a40af454cea4caf4b03632e79.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.05752,0.53579
+nfi-klingai_syn/20.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.98993,0.97813
+ext-gen-videos-sora2/733d0061a45c022ad410ff6af7356d443484392e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00644,0.73812
+nfi-pika_syn/5.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.87318,0.99922
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59453.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.13571,0.06465
+nfi-sora_syn/17.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.79205,0.98639
+nfi-klingai_syn/13.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.49423,0.97339
+nfi-runway_syn/16.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.90237,0.97714
+nfi-pixverse_syn/3.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99685,0.99987
+ext-gen-videos-veo3/25400be0d7ba9f2084cb7453dbbb1d2cae3bb20ac.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.93336,0.92696
+ext-gen-videos-veo3/e66ec7ceb9d05c99df9711b165e9fefa73bf16caa.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.89766,0.99216
+ext-gen-videos-sora2/61e18b4103ce3119add20f5af338f0bce277a858.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.85267,0.17369
+ext-gen-videos-sora2/33b8f4d407d0aaac34b9add387cc1c20321ff8d7.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.72055,0.91191
+ext-gen-videos-veo3/d429e66592a3a6ba09e787d9ef7965318bda0c14.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.83925,0.97257
+ext-gen-videos-sora2/244da2bf47de44eb69201368b430e0f94a3688e14.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.07889,0.72370
+ext-gen-videos-veo3/382112f50c19b3bab6a6db61c57ed2a9f0a7b50e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98766,0.97996
+nfi-pika_syn/17.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.88609,0.99997
+ext-gen-videos-veo3/535d9102895e2729995d0168d47125fd80b116ddb.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.00244,0.98297
+ext-gen-videos-veo3/e66ec7ceb9d05c99df9711b165e9fefa73bf8caa.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99716,0.99920
+nfi-luma_syn/deepfake7.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.99547,0.99847
+nfi-sora_syn/18.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.49437,0.99716
+nfi-sora_syn/26.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.14723,0.78425
+ext-gen-videos-sora2/cd106dc0801d6f2fdb4340dc329fd4da297d9811.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00366,0.02674
+nfi-runway_syn/14.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.97818,0.99092
+nfi-klingai_syn/8.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.90467,0.99486
+ext-gen-videos-veo3/58e7ae166afa2f10a40af454cea4caf4b03632e194.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.93065,0.99820
+ext-gen-videos-sora2/1aa05d33055e5e29dad4edf979440dbc83bee540.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.02436,0.28059
+nfi-pika_syn/1.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.67027,0.99975
+ext-gen-videos-veo3/431b6634928208c8774074ee421b69ba467c29a5.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.14297,0.98278
+nfi-luma_syn/deepfake15.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.99676,0.99038
+nfi-sora_syn/23.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.14050,0.90342
+nfi-pika_syn/19.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.96569,0.99969
+nfi-sora_syn/15.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.16590,0.95562
+nfi-luma_syn/deepfake2.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.84752,0.99021
+ext-gen-videos-veo3/58e7ae166afa2f10a40af454cea4caf4b03632e204.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.81847,0.99056
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59392.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00021,0.21333
+nfi-luma_syn/deepfake14.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.99565,0.99858
+nfi-runway_syn/1.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.84827,0.99942
+ext-gen-videos-veo3/cf3f905ab0101ffe734ca4bb5e1d7d51b9a5fce5.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.24590,0.99405
+ext-gen-videos-veo3/733d0061a45c022ad410ff6af7356d443484336e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.07002,0.76175
+nfi-luma_syn/deepfake8.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.88949,0.99941
+ext-gen-videos-veo3/e5e11da812084fca9ca9a99fa3f65c46d14ab7c5.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98224,0.65459
+nfi-pika_syn/10.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.43909,0.99933
+ext-gen-videos-sora2/10df7b887522411ec5bab8d1bbeab5da9802bc22.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.28353,0.31577
+nfi-runway_syn/17.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.93834,0.99686
+nfi-luma_syn/deepfake16.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.99877,0.99805
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59458.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.72886,0.24913
+nfi-sora_syn/6.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.91257,0.97702
+nfi-pixverse_syn/18.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99632,0.99481
+nfi-luma_syn/deepfake9.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,15.250,0.75882,0.99866
+ext-gen-videos-veo3/60889da8e08fa87de9cd7545d562ec46c6d22b12.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.77913,0.94258
+nfi-luma_syn/deepfake6.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.53534,0.98750
+nfi-pixverse_syn/14.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.94159,0.94104
+ext-gen-videos-sora2/f9edede97cdfa8a1a8e6c63ee8c9f5c1c0195a68.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.78799,0.17575
+nfi-pika_syn/11.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.76542,0.89799
+ext-gen-videos-sora2/733d0061a45c022ad410ff6af7356d443484385e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.14143,0.10680
+ext-gen-videos-veo3/c42e7145ffc814029700f7a03aedaffa9add6bc21.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98251,0.99064
+ext-gen-videos-sora2/38c247c81c803694daf683e7af96f2c560fa0fb0.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.98221,0.19438
+nfi-pixverse_syn/10.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99623,0.99973
+ext-gen-videos-sora2/ad9eea6d91a05b23e7ca73001fc33d627897f166.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.93428,0.51264
+nfi-runway_syn/8.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99868,0.98827
+nfi-runway_syn/6.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.93703,0.99739
+ext-gen-videos-veo3/5599375df2eae218b40218a670cd6b9c0bed9843.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.94550,0.99206
+nfi-pixverse_syn/6.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99316,0.99972
+ext-gen-videos-veo3/10df7b887522411ec5bab8d1bbeab5da9802bc37.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.93773,0.99853
+ext-gen-videos-sora2/3283039785a794254fdc38c4c0ca4b587b531662.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.21383,0.15328
+ext-gen-videos-sora2/88023100c3f2c90763f2ef67d90828588a34604c.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.91040,0.10935
+nfi-klingai_syn/4.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.02814,0.99711
+ext-gen-videos-sora2/55f10498a6c1d338378f6df064c49655b361cb85.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.15526,0.13623
+nfi-runway_syn/5.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.58231,0.98610
+ext-gen-videos-veo3/709827b270c049c4838de2fd1205af4bf9f59409.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.46095,0.65655
+ext-gen-videos-sora2/daaa7b4dd278b007bf0522abbba628c935d8a185.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00626,0.22982
+ext-gen-videos-veo3/6c459a904c444de0e097582141019541c2ff43c4.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.88682,0.84073
+nfi-klingai_syn/19.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.41600,0.99525
+ext-gen-videos-veo3/2f9006852be52906b7f71ccc73c6fac1f5515b86.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.00191,0.44831
+ext-gen-videos-sora2/dcbb384be1af1add5caf4ac901f2a8b298eb7861.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.45337,0.12232
+nfi-runway_syn/13.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.89349,0.99894
+ext-gen-videos-veo3/39691e15c62cb0b9ba072532e82eb91ca1f20d36f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.78988,0.97145
+nfi-pika_syn/4.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.93109,0.96520
+nfi-sora_syn/8.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.40208,0.98453
+nfi-runway_syn/20.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.62632,0.99885
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59412.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.45306,0.09460
+ext-gen-videos-veo3/bb55a7b75c34749ecc3c41ec6092730ea4ab1d0f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.67908,0.80059
+nfi-pika_syn/20.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.91349,0.99971
+nfi-klingai_syn/7.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.50592,0.99580
+ext-gen-videos-sora2/e7fa72716252bd06cfadd6cf117db40611cc3262.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.43739,0.28416
+ext-gen-videos-sora2/fd24ea934a1def3f82e0b8b946fed840c163dcfc.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00960,0.75957
+nfi-pixverse_syn/20.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.75359,0.99551
+ext-gen-videos-veo3/58e7ae166afa2f10a40af454cea4caf4b03632e188.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98336,0.99028
+nfi-pixverse_syn/8.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99708,0.99941
+ext-gen-videos-sora2/6a0e14b2655faeee7128c706760e2b3997722d70.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.88903,0.21717
+ext-gen-videos-sora2/417bc53fda5dc39f3c1a23e7c1b97b4dc22f5383.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.84649,0.55704
+nfi-pika_syn/8.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.04932,0.99879
+nfi-runway_syn/4.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99963,0.99762
+nfi-sora_syn/19.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.64873,0.92816
+nfi-sora_syn/14.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.42489,0.97111
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59427.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.18598,0.16187
+nfi-runway_syn/3.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99870,0.99636
+nfi-sora_syn/5.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.57967,0.99454
+ext-gen-videos-sora2/f1403590da61406d9173d02a38755b41c7a12d5b.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.01010,0.78104
+ext-gen-videos-sora2/c42e7145ffc814029700f7a03aedaffa9add6bc21.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.08628,0.48410
+ext-gen-videos-veo3/535d9102895e2729995d0168d47125fd80b83ddb.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.90790,0.99442
+ext-gen-videos-sora2/32109ae2ece63cd65a49223bb6b13459920b7d79.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.49926,0.21223
+nfi-pixverse_syn/13.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99427,0.99031
+ext-gen-videos-veo3/de45bbde085bffd69e3d11632adbe065bdd250cf.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99228,0.99823
+nfi-klingai_syn/16.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.13587,0.99812
+ext-gen-videos-veo3/10df7b887522411ec5bab8d1bbeab5da9802bc28.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99177,0.95602
+ext-gen-videos-veo3/535d9102895e2729995d0168d47125fd80b78ddb.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.07986,0.96045
+ext-gen-videos-veo3/7bf51f50ffbd550c20fc456abb1c6d4bdfe1103d.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.94396,0.93316
+nfi-klingai_syn/11.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.68404,0.99547
+ext-gen-videos-sora2/46e579a2e425679a485a379123fe719a8221e035.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.66778,0.81696
+nfi-luma_syn/deepfake1.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.98732,0.99975
+nfi-pika_syn/12.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.65179,0.98914
+ext-gen-videos-sora2/25400be0d7ba9f2084cb7453dbbb1d2cae3bb7ac.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.19887,0.03040
+ext-gen-videos-sora2/1b5c49927ea11b2b69f35980a3066c6b9f4ee04b.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.68410,0.15966
+nfi-pika_syn/14.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.31072,0.99806
+ext-gen-videos-veo3/709827b270c049c4838de2fd1205af4bf9f59468.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.43388,0.90085
+ext-gen-videos-sora2/6c459a904c444de0e097582141019541c2ff43c4.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.31008,0.78662
+ext-gen-videos-veo3/ad9eea6d91a05b23e7ca73001fc33d627897f166.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.02469,0.96594
+nfi-sora_syn/24.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.02934,0.99730
+nfi-pika_syn/18.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.09153,0.99882
+nfi-sora_syn/20.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.10882,0.92982
+nfi-pixverse_syn/1.mp4,external,1,PixVerse,"PixVerse (portrait)",640,360,29.993,8.569,0.99981,0.99988
+nfi-runway_syn/7.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.98296,0.97414
+ext-gen-videos-veo3/733d0061a45c022ad410ff6af7356d443484385e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.97906,0.99731
+ext-gen-videos-sora2/91625c740c61d996ca69f7f5944e585e75b383b6.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.95255,0.05126
+nfi-pika_syn/6.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.84043,0.99896
+ext-gen-videos-sora2/25400be0d7ba9f2084cb7453dbbb1d2cae3bb20ac.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.41030,0.59221
+nfi-klingai_syn/15.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.99815,0.97563
+ext-gen-videos-veo3/709827b270c049c4838de2fd1205af4bf9f59467.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99127,0.99791
+nfi-luma_syn/deepfake4.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.99594,0.99957
+nfi-sora_syn/7.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.83401,0.87098
+nfi-luma_syn/deepfake20.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.98934,0.99964
+ext-gen-videos-veo3/12a4ba4bbd8d370fdf2e8dd9322f6f0280bd284b.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.54364,0.97872
+ext-gen-videos-veo3/50a6ebb9ce2d0dc13784713eb1bdb8ab99f90d17.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.10175,0.34289
+ext-gen-videos-sora2/638a03a4b2a406ed09f7ea188792fb37a5ae9574.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.99577,0.05095
+ext-gen-videos-veo3/5c7af14615136a5d5776c53aaf3dc9adc3d90445.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.67068,0.94324
+nfi-luma_syn/deepfake12.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.99941,0.99609
+ext-gen-videos-sora2/58171279a2e2f2ae7974f32d44895d5e380a112f.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.31049,0.06561
+nfi-sora_syn/11.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.01233,0.98221
+ext-gen-videos-veo3/32109ae2ece63cd65a49223bb6b13459920b7d79.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.70698,0.97847
+nfi-sora_syn/22.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.80373,0.99404
+ext-gen-videos-sora2/c42e7145ffc814029700f7a03aedaffa9add6bc81.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.29326,0.31785
+ext-gen-videos-sora2/58e7ae166afa2f10a40af454cea4caf4b03632e197.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.27769,0.08526
+ext-gen-videos-sora2/c42e7145ffc814029700f7a03aedaffa9add6bc72.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.59772,0.92216
+nfi-sora_syn/13.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.14702,0.96719
+ext-gen-videos-sora2/2f9006852be52906b7f71ccc73c6fac1f5515b86.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.01312,0.13837
+ext-gen-videos-veo3/25400be0d7ba9f2084cb7453dbbb1d2cae3bb7ac.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99854,0.97756
+ext-gen-videos-sora2/480345c61c54db1bef58a2fa481acf509f4d9c08.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.98141,0.64888
+nfi-pixverse_syn/11.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.91784,0.99041
+nfi-sora_syn/10.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.01980,0.98230
+nfi-luma_syn/deepfake19.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.99914,0.99299
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59462.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.13049,0.44424
+ext-gen-videos-veo3/58e7ae166afa2f10a40af454cea4caf4b03632e216.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.03582,0.68718
+ext-gen-videos-sora2/d0bc4bd93d32b041cb6b0ec059adefa429e9f7a9.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.03993,0.29334
+ext-gen-videos-veo3/535d9102895e2729995d0168d47125fd80b121ddb.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.05930,0.95958
+nfi-pixverse_syn/19.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99513,0.99728
+ext-gen-videos-veo3/39691e15c62cb0b9ba072532e82eb91ca1f20d29f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99811,0.99858
+nfi-sora_syn/3.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.43554,0.89354
+ext-gen-videos-sora2/58171279a2e2f2ae7974f32d44895d5e380a114f.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.07317,0.84095
+nfi-luma_syn/deepfake3.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.96735,0.99851
+ext-gen-videos-veo3/9053b6f9914f1a9c89b8827db62d1cb00c2201c4.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.56323,0.71849
+ext-gen-videos-veo3/709827b270c049c4838de2fd1205af4bf9f59478.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.80226,0.95204
+ext-gen-videos-sora2/c42e7145ffc814029700f7a03aedaffa9add6bc75.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.68951,0.29655
+nfi-luma_syn/deepfake18.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.91766,0.99313
+nfi-runway_syn/11.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.97582,0.99529
+nfi-luma_syn/deepfake5.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.73384,0.99923
+ext-gen-videos-veo3/bbc57924c2cc6b5d742e33b9ba8d22ad39a8d797.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.29338,0.99897
+ext-gen-videos-veo3/4cdb81ec73059054eaf97340073add3d3c5105b2.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.46152,0.94608
+nfi-runway_syn/2.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.98250,0.99926
+ext-gen-videos-sora2/32469fea04cfec14cead34ad6e7b79bfaef1ff5e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.01005,0.06288
+ext-gen-videos-sora2/e5e11da812084fca9ca9a99fa3f65c46d14ab7c5.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.99329,0.72446
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59454.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.02515,0.47730
+ext-gen-videos-veo3/244da2bf47de44eb69201368b430e0f94a3688e14.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.07196,0.99629
+nfi-sora_syn/9.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.32798,0.99318
+nfi-runway_syn/9.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99627,0.99104
+ext-gen-videos-veo3/39691e15c62cb0b9ba072532e82eb91ca1f20d32f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.87325,0.91998
+nfi-runway_syn/19.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99478,0.99969
+nfi-runway_syn/18.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.96699,0.99744
+ext-gen-videos-veo3/ccd72a82624f3a2391c7b4ff6860e4d1279ebb42.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.86446,0.56139
+ext-gen-videos-veo3/9973eac3781a2e462a109b86d74294d760b619d0.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.24025,0.90131
+nfi-luma_syn/deepfake11.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.99891,0.98208
+ext-gen-videos-veo3/19919d99b78ebec158affc366bd0e5cf282f8cc3.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.78953,0.93261
+nfi-pixverse_syn/2.mp4,external,1,PixVerse,"PixVerse (portrait)",640,360,29.993,8.569,0.99911,0.99946
+ext-gen-videos-sora2/244da2bf47de44eb69201368b430e0f94a3688e16.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.15414,0.58624
+ext-gen-videos-veo3/d0bc4bd93d32b041cb6b0ec059adefa429e9f7a9.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.05354,0.35576
+ext-gen-videos-veo3/5274e4f291972c386d0b6ea3c8302e94ed7075f2.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99270,0.99457
+nfi-sora_syn/16.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.95440,0.99760
+ext-gen-videos-sora2/18c5ac6be53dfbe55752eb7b3dd2e704cec71302.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.78742,0.12280
+nfi-luma_syn/deepfake17.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.98102,0.99361
+ext-gen-videos-sora2/4cc069c1d3a99e3ff3f482ac1002adf66e30759e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.69169,0.57136
+ext-gen-videos-sora2/6ae0c4cd3048fc6e6389f56777b93cf736f47bf6.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.99673,0.30002
+ext-gen-videos-sora2/4cdb81ec73059054eaf97340073add3d3c5105b2.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.16025,0.93832
+ext-gen-videos-sora2/61e18b4103ce3119add20f5af338f0bce277a851.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00598,0.42704
+nfi-luma_syn/deepfake10.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.333,0.99933,0.99921
+nfi-pixverse_syn/17.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99549,0.99942
+nfi-pika_syn/7.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.89641,0.99960
+nfi-klingai_syn/3.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.28633,0.97383
+ext-gen-videos-sora2/733d0061a45c022ad410ff6af7356d443484331e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.66322,0.67055
+ext-gen-videos-veo3/733d0061a45c022ad410ff6af7356d443484391e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.46088,0.97497
+ext-gen-videos-veo3/a801d9a9b9652ee2c99104137d7f84018c910db1.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.89832,0.98900
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59476.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00363,0.10503
+nfi-pixverse_syn/12.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99761,0.99960
+ext-gen-videos-sora2/b532ca231393f7038c5db9586ba2d7358daa8c7d.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.24600,0.62839
+nfi-klingai_syn/2.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.77065,0.99884
+ext-gen-videos-veo3/cc077b81e263ff50cbd081e1e72a14040c635327.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99051,0.99887
+nfi-pika_syn/15.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.90664,0.99697
+nfi-klingai_syn/18.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.20911,0.99382
+ext-gen-videos-sora2/802b9762e66efd255afd20840b4bf4f626acef5c.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.11544,0.70418
+nfi-pixverse_syn/16.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99561,0.99886
+nfi-luma_syn/deepfake13.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,10.250,0.98772,0.99531
+ext-gen-videos-sora2/c476a0b0c06465de0334262c060c4eac3f1e0b08.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.97723,0.48039
+nfi-klingai_syn/17.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.11215,0.99755
+nfi-sora_syn/12.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.03619,0.92612
+nfi-pika_syn/3.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.95318,0.96583
+ext-gen-videos-veo3/733d0061a45c022ad410ff6af7356d443484343e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.91280,0.03581
+nfi-pika_syn/16.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.15553,0.99983
+nfi-klingai_syn/14.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.06049,0.98982
+ext-gen-videos-sora2/c7f72664b68a34c354160cbb671aa3a56c763cae.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.93467,0.18694
+ext-gen-videos-sora2/d429e66592a3a6ba09e787d9ef7965318bda0c14.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.72072,0.28988
+ext-gen-videos-veo3/25400be0d7ba9f2084cb7453dbbb1d2cae3bb23ac.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.11965,0.89027
+ext-gen-videos-veo3/4cc069c1d3a99e3ff3f482ac1002adf66e30759e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.47726,0.99481
+nfi-pika_syn/9.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.21346,0.96699
+nfi-runway_syn/15.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.93237,0.98293
+ext-gen-videos-sora2/b52a9cb40f75b6b30492b9f0d18b6a22e98686d6.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.96946,0.96827
+nfi-sora_syn/1.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.96149,0.98796
+ext-gen-videos-sora2/b83efe82c60b34954b90cd6d7ed56ec611e27557.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.68412,0.69751
+ext-gen-videos-veo3/c42e7145ffc814029700f7a03aedaffa9add6bc10.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.93305,0.99939
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59468.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00138,0.54315
+ext-gen-videos-sora2/e0eb9c0279e7239811d72054b3e9f2e953630b2f.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.06860,0.38327
+ext-gen-videos-veo3/51baeb9bfedb79f0c7519885942627f4da87fbaa.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.59582,0.97469
+ext-gen-videos-veo3/fdb72d8b1912fd6f98dafbae65f411d6a47b19f4.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.86102,0.99722
+ext-gen-videos-sora2/571f45c6127dc57b36da12ecae0e5839e3e1c168.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.91390,0.42967
+ext-gen-videos-sora2/e66ec7ceb9d05c99df9711b165e9fefa73bf21caa.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.98994,0.66515
+ext-gen-videos-sora2/382112f50c19b3bab6a6db61c57ed2a9f0a7b50e.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.55354,0.31334
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59426.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.00462,0.13142
+ext-gen-videos-veo3/39691e15c62cb0b9ba072532e82eb91ca1f20d31f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99953,0.99521
+ext-gen-videos-veo3/c42e7145ffc814029700f7a03aedaffa9add6bc62.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.59172,0.67061
+nfi-runway_syn/10.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.59691,0.99323
+nfi-sora_syn/2.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.80526,0.99716
+nfi-pixverse_syn/7.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.96213,0.99904
+ext-gen-videos-sora2/58e7ae166afa2f10a40af454cea4caf4b03632e86.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.79968,0.71770
+ext-gen-videos-sora2/39691e15c62cb0b9ba072532e82eb91ca1f20d21f.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.88334,0.35892
+ext-gen-videos-veo3/1b5c49927ea11b2b69f35980a3066c6b9f4ee04b.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.97135,0.81164
+ext-gen-videos-veo3/733d0061a45c022ad410ff6af7356d443484353e.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.73124,0.99536
+nfi-sora_syn/21.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.24145,0.98847
+ext-gen-videos-veo3/a359ed912c6e2b0dee4f0652e44784583055e3e2.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.72212,0.95086
+nfi-pixverse_syn/15.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99492,0.99991
+ext-gen-videos-veo3/f2493455941fb8b02c4566b681b9ff04cdd39593.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.71797,0.99610
+nfi-pixverse_syn/9.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99925,0.99685
+ext-gen-videos-veo3/99055d3b4e7fa8737cdfb13d5810b49a9666482b.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.65917,0.78215
+nfi-klingai_syn/12.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.16580,0.99992
+nfi-klingai_syn/6.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.84697,0.99500
+nfi-klingai_syn/1.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.45181,0.99932
+ext-gen-videos-sora2/04855ff836a89f3ed38ccd68886a8f50fd0decc7.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.42073,0.06974
+ext-gen-videos-sora2/d040623c700cfcbde2d78c395a5231603ad14578.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.62210,0.75618
+ext-gen-videos-veo3/ed5a4cbfd0973487375cdf94b7cc8f4807a07b51.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.03868,0.77108
+ext-gen-videos-veo3/6aa6b912bab2d6fa26348b8137d272104dd27532.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.18893,0.99309
+ext-gen-videos-sora2/3be9e5d1a5f2eabbe148366fe08580668d9cd057.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.80533,0.04936
+ext-gen-videos-veo3/571f45c6127dc57b36da12ecae0e5839e3e1c168.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.94553,0.79534
+ext-gen-videos-sora2/d798b1884d2dd10ccbd68d1c30a8eee74c23b333.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.88389,0.30036
+nfi-pixverse_syn/5.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99882,0.99848
+ext-gen-videos-veo3/f9edede97cdfa8a1a8e6c63ee8c9f5c1c0195a68.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.98469,0.71866
+nfi-pixverse_syn/4.mp4,external,1,PixVerse,"PixVerse (portrait)",1280,720,29.993,8.569,0.99960,0.97798
+ext-gen-videos-veo3/c42e7145ffc814029700f7a03aedaffa9add6bc78.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.10126,0.14181
+ext-gen-videos-veo3/e70f0e92c448040777bc44aea660cfe902d6b94a.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.70795,0.99947
+ext-gen-videos-veo3/58e7ae166afa2f10a40af454cea4caf4b03632e86.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.97545,0.99419
+nfi-runway_syn/12.mp4,external,1,Runway,"Runway (portrait)",1280,768,24.000,10.667,0.99122,0.99738
+ext-gen-videos-veo3/1ec1b327076725e662aeddca355799537b449e91.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.46936,0.20453
+nfi-sora_syn/25.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.03798,0.96539
+nfi-klingai_syn/5.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.05329,0.99872
+nfi-pika_syn/2.mp4,external,1,Pika,"Pika (portrait)",1920,1080,24.000,10.042,0.92028,0.99987
+nfi-klingai_syn/9.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.12348,0.99288
+nfi-sora_syn/4.mp4,external,1,Sora,"Sora (portrait)",854,480,30.000,10.000,0.99231,0.95884
+ext-gen-videos-veo3/709827b270c049c4838de2fd1205af4bf9f59458.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.99770,0.91039
+ext-gen-videos-veo3/58171279a2e2f2ae7974f32d44895d5e380a114f.mp4,external,1,Veo,"Google Veo 3",1280,720,24.000,8.000,0.93172,0.34559
+ext-gen-videos-sora2/709827b270c049c4838de2fd1205af4bf9f59467.mp4,external,1,Sora,"OpenAI Sora 2",1280,704,30.000,15.000,0.61377,0.28442
+nfi-luma_syn/deepfake21.mp4,external,1,Luma,"Luma (portrait)",1360,752,24.000,9.250,0.63490,0.99842
+nfi-klingai_syn/10.mp4,external,1,Kling,"Kling (portrait)",1920,1080,24.000,10.042,0.99231,0.99595

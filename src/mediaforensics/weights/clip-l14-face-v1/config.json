@@ -1,0 +1,76 @@
+{
+  "backbone": "openai/clip-vit-large-patch14",
+  "layers": [
+    12,
+    16,
+    20,
+    24
+  ],
+  "feature_dim": 9728,
+  "version": "1.1.0",
+  "created_utc": "2026-11-26T07:46:20+00:00",
+  "platt_a": 2.4420430660247803,
+  "platt_b": 1.1316359043121338,
+  "threshold": 0.35569998621940613,
+  "band_low": 0.1299431324005127,
+  "band_high": 0.7373318672180176,
+  "training": {
+    "fake": "MIT (TalkingHeadBench); identities from FFHQ (CC BY-NC-SA 4.0), motion from CelebV-HQ",
+    "real": "CelebV-HQ (non-commercial research only; clips cut from YouTube), via an unofficial Hugging Face copy without a stated licence; AIGVDBench real clips (CC BY 4.0)",
+    "wild_real": true,
+    "n_train_wild_real": 379,
+    "n_val_real": 194,
+    "n_val_wild_real": 104,
+    "train_methods": [
+      "LivePortrait",
+      "AniPortraitAudio",
+      "AniPortraitVideo",
+      "Hallo"
+    ],
+    "held_out_methods": [
+      "Hallo2",
+      "EmoPortrait",
+      "MAGI-1",
+      "Hallo3"
+    ],
+    "n_train": 1128,
+    "n_train_fake": 280,
+    "n_train_real": 848,
+    "n_val": 294,
+    "max_crops": 8,
+    "classifier": "logistic regression, C=0.0003, class_weight=balanced",
+    "val_auc_by_c": {
+      "0.0003": 1.0,
+      "0.001": 1.0,
+      "0.003": 1.0,
+      "0.01": 1.0,
+      "0.03": 1.0,
+      "0.1": 1.0
+    },
+    "face_detector": "OpenCV YuNet 2023mar (MIT)",
+    "alignment": "5-point similarity transform to the ArcFace template, 62% face, 224 px"
+  },
+  "validation_metrics": {
+    "n": 294,
+    "n_real": 194,
+    "n_ai": 100,
+    "roc_auc": 1.0,
+    "average_precision": 1.0,
+    "accuracy": 1.0,
+    "tpr": 1.0,
+    "fpr": 0.0,
+    "balanced_accuracy": 1.0,
+    "tpr_at_fpr_1pct": 1.0,
+    "tpr_at_fpr_5pct": 1.0,
+    "brier": 0.003269782195112783,
+    "ece": 0.012757182856073955,
+    "share_likely_ai": 0.3333333333333333,
+    "share_no_indicators": 0.6462585034013606,
+    "share_inconclusive": 0.020408163265306145,
+    "precision_likely_ai": 1.0,
+    "precision_no_indicators": 1.0
+  },
+  "input": "face-track-mean-std",
+  "max_side": 0,
+  "max_per_side": 0
+}

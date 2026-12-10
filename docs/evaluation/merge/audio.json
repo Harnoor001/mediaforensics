@@ -1,15 +1,8 @@
 {
-  "decision": "adopt_combined",
+  "decision": "keep_probe",
   "decision_detail": {
-    "decision": "adopt_combined",
-    "combined_beats_both_per_set_decision_half": {
-      "in_the_wild": true,
-      "modern_tts": false,
-      "for_norm": true,
-      "asvspoof_eval": true,
-      "realmix": true
-    },
-    "decision_if_beats_both_read_per_set": "keep_probe",
+    "decision": "keep_probe",
+    "rule": "combined must beat both models on every decision-half set with fakes (per set)",
     "winner_per_set_decision_half": {
       "in_the_wild": "probe",
       "modern_tts": "probe",
@@ -19,19 +12,28 @@
     },
     "v6_beats_probe_on_every_set": false,
     "probe_as_good_or_better_on_every_set": false,
-    "mean_auc_decision_half": {
-      "probe": 0.9648366074455207,
-      "v6": 0.9229882608274844,
-      "combined": 0.9670672329022405
+    "combined_beats_both_per_set_decision_half": {
+      "in_the_wild": true,
+      "modern_tts": false,
+      "for_norm": true,
+      "asvspoof_eval": true
     },
-    "combined_beats_both_on_decision_half": true,
+    "combined_beats_both_on_every_set_decision_half": false,
     "combined_auc_minus_best_single_report_half": {
       "in_the_wild": -0.003611873285108591,
       "modern_tts": -0.009606978222858054,
       "for_norm": 7.862180598905422e-05,
       "asvspoof_eval": 0.02558099202219921
     },
-    "combined_within_0_01_on_report_half": true
+    "combined_within_0_01_on_report_half": true,
+    "informational_not_the_rule": {
+      "mean_auc_decision_half": {
+        "probe": 0.9648366074455207,
+        "v6": 0.9229882608274844,
+        "combined": 0.9670672329022405
+      },
+      "combined_mean_auc_beats_both": true
+    }
   },
   "sets": {
     "in_the_wild": {
@@ -479,17 +481,10 @@
     "kept_clips_without_v6_score": 0
   },
   "sensitivity_brief_exclusions_only": {
-    "decision": "adopt_combined",
+    "decision": "keep_probe",
     "decision_detail": {
-      "decision": "adopt_combined",
-      "combined_beats_both_per_set_decision_half": {
-        "in_the_wild": true,
-        "modern_tts": false,
-        "for_norm": true,
-        "asvspoof_eval": true,
-        "realmix": true
-      },
-      "decision_if_beats_both_read_per_set": "keep_probe",
+      "decision": "keep_probe",
+      "rule": "combined must beat both models on every decision-half set with fakes (per set)",
       "winner_per_set_decision_half": {
         "in_the_wild": "probe",
         "modern_tts": "probe",
@@ -499,19 +494,28 @@
       },
       "v6_beats_probe_on_every_set": false,
       "probe_as_good_or_better_on_every_set": false,
-      "mean_auc_decision_half": {
-        "probe": 0.9658318505131619,
-        "v6": 0.9240933000818449,
-        "combined": 0.9679474007484716
+      "combined_beats_both_per_set_decision_half": {
+        "in_the_wild": true,
+        "modern_tts": false,
+        "for_norm": true,
+        "asvspoof_eval": true
       },
-      "combined_beats_both_on_decision_half": true,
+      "combined_beats_both_on_every_set_decision_half": false,
       "combined_auc_minus_best_single_report_half": {
         "in_the_wild": -0.003611873285108591,
         "modern_tts": -0.009606978222858054,
         "for_norm": 7.862180598905422e-05,
         "asvspoof_eval": 0.02524544179523136
       },
-      "combined_within_0_01_on_report_half": true
+      "combined_within_0_01_on_report_half": true,
+      "informational_not_the_rule": {
+        "mean_auc_decision_half": {
+          "probe": 0.9658318505131619,
+          "v6": 0.9240933000818449,
+          "combined": 0.9679474007484716
+        },
+        "combined_mean_auc_beats_both": true
+      }
     },
     "sets": {
       "in_the_wild": {

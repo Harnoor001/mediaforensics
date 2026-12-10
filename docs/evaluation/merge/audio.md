@@ -1,10 +1,10 @@
 # Audio head-to-head: XLS-R probe vs Ips-Hsk audio v6
 
-Decision: **`adopt_combined`**
+Decision: **`keep_probe`**
 
 - **Probe:** frozen XLS-R 300M + logistic probe (`xlsr300m-speech-probe-v1`), scored here through `AudioAnalyzer.score_samples` (runtime openvino-gpu-f16).
 - **v6:** Ips-Hsk audio v6, a fine-tuned wav2vec2-base; per-clip scores taken from its scores CSV (`audio-wav2vec2-ft-mlaad-real`), not re-run.
-- **Combined:** the mean of the probe's calibrated log-odds and v6's `logit(score)`; nothing fitted. Its threshold for false alarms is the mean of the two thresholds' log-odds (probability 0.424).
+- **Combined:** the mean of the probe's calibrated log-odds and v6's `logit(score)`; nothing fitted. Its threshold for false alarms is the mean of the two thresholds' log-odds (probability 0.424); the brief defines none, and it is used only for the false-alarm figures (the real speech mix), not in the AUC rule.
 - **Clips:** the Ips-Hsk prepared clips (16 kHz, silence-trimmed, 6 s); both models see the same samples. Script: `scripts/compare/audio.py`.
 
 ## Exclusions
@@ -63,8 +63,8 @@ Real clips flagged and fakes caught at each model's own threshold, report half:
 
 ## Decision
 
-**`adopt_combined`.** On the decision half the probe wins on 4 of 5 sets (In-the-Wild, Modern TTS, Fake-or-Real (norm), ASVspoof 2019 LA eval) and v6 on 1 (Real speech mix (test)). Mean AUC over the sets with fakes: probe 0.965, v6 0.923, combined 0.967. Each model wins somewhere; the combined score beats both on the decision half and stays within 0.01 AUC of the better model on every set of the report half, so it is adopted. **Caveat:** the margins are small. The combined score's mean AUC beats the probe's by only 0.002, and set by set it does not beat both on Modern TTS (combined 0.973 vs probe 0.985). Read set by set, the same rule gives `keep_probe`.
+**`keep_probe`.** On the decision half the probe wins on 4 of 5 sets (In-the-Wild, Modern TTS, Fake-or-Real (norm), ASVspoof 2019 LA eval) and v6 on 1 (Real speech mix (test)). Each model wins somewhere, so the combined score was tested, but it does not beat both models on Modern TTS (combined 0.973, probe 0.985, v6 0.923) in the decision half. Adopting it would make the system score worse on that set than the best of its parts, which the design lists as an anti-goal, so the probe is kept and v6 is not ported. (For information only, not the rule: mean AUC over the sets with fakes on the decision half is probe 0.965, v6 0.923, combined 0.967.)
 
-Rules (applied on the decision half, checked on the report half): `adopt_v6` only if v6 beats the probe on every set (higher AUC; on real-only sets fewer false alarms); if each model wins somewhere, `adopt_combined` if the combined score's mean AUC over the sets with fakes beats both models on the decision half and on the report half it is never more than 0.01 AUC below the better model of a set; otherwise `keep_probe`.
+Rules (applied on the decision half, checked on the report half): `adopt_v6` only if v6 beats the probe on every set (higher AUC; on real-only sets fewer false alarms). If each model wins somewhere, `adopt_combined` only if the combined score's AUC beats both models on **every** decision-half set with fakes (read per set, not on the mean) and on the report half it is never more than 0.01 AUC below the better model of a set. Otherwise `keep_probe`. The per-set reading follows the design's anti-goal: "The merged system scores worse on any test set than the best of its parts" is a failure even if it runs.
 
-Sensitivity: with only the brief's exclusions (keeping the ASVspoof 2019 clips the probe saw), the decision is `adopt_combined`.
+Sensitivity: with only the brief's exclusions (keeping the ASVspoof 2019 clips the probe saw), the decision is `keep_probe`.

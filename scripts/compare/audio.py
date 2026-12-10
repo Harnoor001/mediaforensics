@@ -375,13 +375,17 @@ def decide(sets: dict[str, Any]) -> dict[str, Any]:
     """Apply the brief's rules on the decision half; check the report half.
 
     Per set, a model "wins" by higher AUC (sets with fakes) or a lower false-alarm share at its
-    own threshold (real-only sets). Order, following the design spec:
+    own threshold (real-only sets). "Beats both" is read per set, following the design spec's
+    anti-goal ("the merged system scores worse on any test set than the best of its parts").
+    Order, following the design spec:
 
     - ``adopt_v6`` if v6 beats the probe on every set (decision half).
     - Otherwise, if each wins somewhere, the combined score is tested: ``adopt_combined`` if its
-      mean AUC over the sets with fakes beats both models' on the decision half, and on the
-      report half no set's AUC is more than 0.01 below the better of the two models.
+      AUC beats both models on every decision-half set with fakes, and on the report half no
+      set's AUC is more than 0.01 below the better of the two models.
     - Otherwise ``keep_probe`` (also when the probe is as good or better everywhere).
+
+    The mean AUC over sets is kept as an informational figure only; it is not part of the rule.
     """
     fake_sets = [k for k, v in sets.items() if v["kind"] == "fakes"]
     real_sets = [k for k, v in sets.items() if v["kind"] == "real_only"]
@@ -392,11 +396,11 @@ def decide(sets: dict[str, Any]) -> dict[str, Any]:
     for k in real_sets:
         d = sets[k]["decision"]
         wins[k] = "v6" if d["v6"]["false_alarm"] < d["probe"]["false_alarm"] else "probe"
-    mean_auc = {
-        m: float(np.mean([sets[k]["decision"][m]["auc"] for k in fake_sets]))
-        for m in ("probe", "v6", "combined")
+    beats_both = {
+        k: sets[k]["decision"]["combined"]["auc"]
+        > max(sets[k]["decision"]["probe"]["auc"], sets[k]["decision"]["v6"]["auc"])
+        for k in fake_sets
     }
-    combined_beats_both = mean_auc["combined"] > max(mean_auc["probe"], mean_auc["v6"])
     report_gap = {
         k: sets[k]["report"]["combined"]["auc"]
         - max(sets[k]["report"]["probe"]["auc"], sets[k]["report"]["v6"]["auc"])
@@ -407,37 +411,29 @@ def decide(sets: dict[str, Any]) -> dict[str, Any]:
     probe_everywhere = all(w == "probe" for w in wins.values())
     if v6_everywhere:
         decision = "adopt_v6"
-    elif not probe_everywhere and combined_beats_both and report_ok:
+    elif not probe_everywhere and all(beats_both.values()) and report_ok:
         decision = "adopt_combined"
     else:
         decision = "keep_probe"
-    # The same rule with "beats both" read set by set instead of on the mean AUC.
-    per_set: dict[str, bool] = {}
-    for k in fake_sets:
-        d = sets[k]["decision"]
-        per_set[k] = d["combined"]["auc"] > max(d["probe"]["auc"], d["v6"]["auc"])
-    for k in real_sets:
-        d = sets[k]["decision"]
-        per_set[k] = d["combined"]["false_alarm"] <= min(
-            d["probe"]["false_alarm"], d["v6"]["false_alarm"]
-        )
-    if v6_everywhere:
-        per_set_decision = "adopt_v6"
-    elif not probe_everywhere and all(per_set.values()) and report_ok:
-        per_set_decision = "adopt_combined"
-    else:
-        per_set_decision = "keep_probe"
+    mean_auc = {
+        m: float(np.mean([sets[k]["decision"][m]["auc"] for k in fake_sets]))
+        for m in ("probe", "v6", "combined")
+    }
     return {
         "decision": decision,
-        "combined_beats_both_per_set_decision_half": per_set,
-        "decision_if_beats_both_read_per_set": per_set_decision,
+        "rule": "combined must beat both models on every decision-half set with fakes (per set)",
         "winner_per_set_decision_half": wins,
         "v6_beats_probe_on_every_set": v6_everywhere,
         "probe_as_good_or_better_on_every_set": probe_everywhere,
-        "mean_auc_decision_half": mean_auc,
-        "combined_beats_both_on_decision_half": combined_beats_both,
+        "combined_beats_both_per_set_decision_half": beats_both,
+        "combined_beats_both_on_every_set_decision_half": all(beats_both.values()),
         "combined_auc_minus_best_single_report_half": report_gap,
         "combined_within_0_01_on_report_half": report_ok,
+        "informational_not_the_rule": {
+            "mean_auc_decision_half": mean_auc,
+            "combined_mean_auc_beats_both": mean_auc["combined"]
+            > max(mean_auc["probe"], mean_auc["v6"]),
+        },
     }
 
 
@@ -574,12 +570,10 @@ def reasoning(result: dict[str, Any]) -> str:
     wins = d["winner_per_set_decision_half"]
     v6_sets = [sets[k]["name"] for k, w in wins.items() if w == "v6"]
     probe_sets = [sets[k]["name"] for k, w in wins.items() if w == "probe"]
-    mean = d["mean_auc_decision_half"]
     text = (
         f"On the decision half the probe wins on {len(probe_sets)} of {len(wins)} sets"
         f" ({', '.join(probe_sets) or 'none'}) and v6 on {len(v6_sets)}"
-        f" ({', '.join(v6_sets) or 'none'}). Mean AUC over the sets with fakes: probe "
-        f"{mean['probe']:.3f}, v6 {mean['v6']:.3f}, combined {mean['combined']:.3f}. "
+        f" ({', '.join(v6_sets) or 'none'}). "
     )
     if result["decision"] == "adopt_v6":
         text += "v6 beats the probe on every set, so v6 replaces it."
@@ -590,35 +584,35 @@ def reasoning(result: dict[str, Any]) -> str:
         )
     elif result["decision"] == "adopt_combined":
         text += (
-            "Each model wins somewhere; the combined score beats both on the decision half "
-            "and stays within 0.01 AUC of the better model on every set of the report half, "
-            "so it is adopted."
+            "Each model wins somewhere; the combined score beats both models on every "
+            "decision-half set with fakes and stays within 0.01 AUC of the better model on "
+            "every set of the report half, so it is adopted."
         )
     else:
-        worst = min(d["combined_auc_minus_best_single_report_half"].items(), key=lambda kv: kv[1])
-        text += (
-            "Each model wins somewhere, but the combined score "
-            + (
-                "does not beat both on the decision half"
-                if not d["combined_beats_both_on_decision_half"]
-                else f"loses {-worst[1]:.3f} AUC on {sets[worst[0]]['name']} in the report half "
-                "(more than 0.01)"
-            )
-            + ", so the probe is kept and v6 is not ported."
-        )
-    if d["decision_if_beats_both_read_per_set"] != result["decision"]:
         behind = [
-            f"{sets[k]['name']} (combined {sets[k]['decision']['combined']['auc']:.3f} vs "
-            f"probe {sets[k]['decision']['probe']['auc']:.3f})"
+            f"{sets[k]['name']} (combined {sets[k]['decision']['combined']['auc']:.3f}, probe "
+            f"{sets[k]['decision']['probe']['auc']:.3f}, v6 {sets[k]['decision']['v6']['auc']:.3f})"
             for k, ok in d["combined_beats_both_per_set_decision_half"].items()
-            if not ok and sets[k]["kind"] == "fakes"
+            if not ok
         ]
-        text += (
-            " **Caveat:** the margins are small. The combined score's mean AUC beats the probe's "
-            f"by only {mean['combined'] - mean['probe']:.3f}, and set by set it does not beat "
-            f"both on {', '.join(behind) or 'some real-only set'}. Read set by set, the same "
-            f"rule gives `{d['decision_if_beats_both_read_per_set']}`."
+        worst = min(d["combined_auc_minus_best_single_report_half"].items(), key=lambda kv: kv[1])
+        text += "Each model wins somewhere, so the combined score was tested, but it " + (
+            f"does not beat both models on {', '.join(behind)} in the decision half"
+            if behind
+            else f"loses {-worst[1]:.3f} AUC on {sets[worst[0]]['name']} in the report half "
+            "(more than 0.01)"
         )
+        text += (
+            ". Adopting it would make the system score worse on that set than the best of its "
+            "parts, which the design lists as an anti-goal, so the probe is kept and v6 is not "
+            "ported."
+        )
+    mean = d["informational_not_the_rule"]["mean_auc_decision_half"]
+    text += (
+        f" (For information only, not the rule: mean AUC over the sets with fakes on the "
+        f"decision half is probe {mean['probe']:.3f}, v6 {mean['v6']:.3f}, combined "
+        f"{mean['combined']:.3f}.)"
+    )
     return text
 
 
@@ -636,7 +630,9 @@ def write_markdown(result: dict[str, Any], path: Path) -> None:
         "its scores CSV (`audio-wav2vec2-ft-mlaad-real`), not re-run.",
         "- **Combined:** the mean of the probe's calibrated log-odds and v6's `logit(score)`; "
         "nothing fitted. Its threshold for false alarms is the mean of the two thresholds' "
-        "log-odds (probability " + f"{1 / (1 + math.exp(-COMBINED_THRESHOLD_LOGIT)):.3f}).",
+        "log-odds (probability "
+        + f"{1 / (1 + math.exp(-COMBINED_THRESHOLD_LOGIT)):.3f}); the brief defines none, and "
+        "it is used only for the false-alarm figures (the real speech mix), not in the AUC rule.",
         "- **Clips:** the Ips-Hsk prepared clips (16 kHz, silence-trimmed, 6 s); both models "
         "see the same samples. Script: `scripts/compare/audio.py`.",
         "",
@@ -707,10 +703,13 @@ def write_markdown(result: dict[str, Any], path: Path) -> None:
         f"**`{result['decision']}`.** " + reasoning(result),
         "",
         "Rules (applied on the decision half, checked on the report half): `adopt_v6` only if "
-        "v6 beats the probe on every set (higher AUC; on real-only sets fewer false alarms); "
-        "if each model wins somewhere, `adopt_combined` if the combined score's mean AUC over "
-        "the sets with fakes beats both models on the decision half and on the report half it "
-        "is never more than 0.01 AUC below the better model of a set; otherwise `keep_probe`.",
+        "v6 beats the probe on every set (higher AUC; on real-only sets fewer false alarms). "
+        "If each model wins somewhere, `adopt_combined` only if the combined score's AUC beats "
+        "both models on **every** decision-half set with fakes (read per set, not on the mean) "
+        "and on the report half it is never more than 0.01 AUC below the better model of a "
+        "set. Otherwise `keep_probe`. The per-set reading follows the design's anti-goal: "
+        '"The merged system scores worse on any test set than the best of its parts" is a '
+        "failure even if it runs.",
         "",
         "Sensitivity: with only the brief's exclusions (keeping the ASVspoof 2019 clips the "
         f"probe saw), the decision is `{result['sensitivity_brief_exclusions_only']['decision']}`.",

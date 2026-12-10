@@ -1,0 +1,14 @@
+{
+  "backbone": "facebook/wav2vec2-xls-r-300m",
+  "layers": [
+    4,
+    6,
+    8
+  ],
+  "pooling": "mean+std",
+  "window_s": 4.0,
+  "hop_s": 2.0,
+  "sample_rate": 16000,
+  "trim_silence": true,
+  "notes": {}
+}

@@ -11,13 +11,18 @@ import numpy as np
 import pytest
 
 from mediaforensics.audio import analyzer as audio_analyzer
-from mediaforensics.audio.analyzer import WaveformScore
+from mediaforensics.audio.analyzer import AudioAnalyzer, WaveformScore
+from mediaforensics.audio.config import AudioSettings
+from mediaforensics.audio.decode import InvalidAudioError
 from mediaforensics.audio.detector import ClipScore
 from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.config import Settings
 from mediaforensics.errors import ModelUnavailableError
 from mediaforensics.video.analyzer import VideoAnalyzer
 from mediaforensics.video.config import VideoSettings
+from mediaforensics.video.detector import VideoDetector
+from tests.audio_helpers import stub_detector
+from tests.test_video import D, StubBackbone, stub_probe, video_probe
 
 RATE = 16000
 
@@ -51,14 +56,23 @@ def _mp4(audio: np.ndarray | None, seconds: float = 2.0) -> bytes:
     return buf.getvalue()
 
 
-def _analyzer(tmp_path: Path) -> VideoAnalyzer:
+def _settings(tmp_path: Path, **kw: Any) -> VideoSettings:
     base = Settings(weights_dir=tmp_path / "w", data_dir=tmp_path / "d", load_model=False)
-    settings = VideoSettings(base=base, video_weights_dir=tmp_path / "vw", faces=False)
-    return VideoAnalyzer(settings, None)
+    return VideoSettings(base=base, video_weights_dir=tmp_path / "vw", faces=False, **kw)
+
+
+def _analyzer(tmp_path: Path, **kw: Any) -> VideoAnalyzer:
+    """A video analyzer with stub video models (the soundtrack path needs a loaded model)."""
+    detector = VideoDetector(video_probe(bias=3.0), StubBackbone(), stub_probe(D))  # type: ignore[arg-type]
+    return VideoAnalyzer(_settings(tmp_path, **kw), detector)
 
 
 def _fail_if_loaded(*_a: object, **_k: object) -> None:
     raise AssertionError("the audio model must not be loaded")
+
+
+def _tone(seconds: float = 2.0) -> np.ndarray:
+    return 0.3 * np.sin(2 * np.pi * 440 * np.arange(int(seconds * RATE)) / RATE)
 
 
 def test_video_without_audio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -69,11 +83,12 @@ def test_video_without_audio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_video_silent_audio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def too_quiet(samples: np.ndarray, rate: int, analyzer: Any = None) -> WaveformScore:
-        raise ValueError("less than 0.5 s of sound")
-
-    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", too_quiet)
-    result = _analyzer(tmp_path).analyze(_mp4(np.zeros(2 * RATE)), "a.mp4").result
+    # The real score_waveform and silence trimming run; only the model is a stub.
+    shared = AudioAnalyzer(AudioSettings(weights_dir=tmp_path / "aw"), stub_detector())
+    monkeypatch.setattr(audio_analyzer, "_shared", shared)
+    burst = np.zeros(2 * RATE)  # silence with a 0.2 s blip: under 0.5 s of sound
+    burst[14000:17200] = 0.3 * np.sin(np.arange(3200) * 0.1)
+    result = _analyzer(tmp_path).analyze(_mp4(burst), "a.mp4").result
     assert result.soundtrack is None
     assert result.soundtrack_note == "too little sound"
 
@@ -98,17 +113,26 @@ def _audio_score(p: float) -> AudioModelScore:
     )
 
 
+def _fake_scorer(p: float, seen: dict[str, Any] | None = None) -> Any:
+    def fake(samples: np.ndarray, rate: int, analyzer: Any = None) -> WaveformScore:
+        if seen is not None:
+            seen["rate"], seen["n"] = rate, len(samples)
+        return WaveformScore(p, ClipScore(model=_audio_score(p), timeline=[]))
+
+    return fake
+
+
+def _raiser(exc: Exception) -> Any:
+    def boom(samples: np.ndarray, rate: int, analyzer: Any = None) -> WaveformScore:
+        raise exc
+
+    return boom
+
+
 def test_video_with_tone_scored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict[str, Any] = {}
-
-    def fake(samples: np.ndarray, rate: int, analyzer: Any = None) -> WaveformScore:
-        seen["rate"], seen["n"] = rate, len(samples)
-        clip = ClipScore(model=_audio_score(0.9), timeline=[])
-        return WaveformScore(0.9, clip)
-
-    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", fake)
-    tone = 0.3 * np.sin(2 * np.pi * 440 * np.arange(2 * RATE) / RATE)
-    result = _analyzer(tmp_path).analyze(_mp4(tone), "a.mp4").result
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fake_scorer(0.9, seen))
+    result = _analyzer(tmp_path).analyze(_mp4(_tone()), "a.mp4").result
     assert result.soundtrack is not None
     assert result.soundtrack.probability_ai == 0.9
     assert result.soundtrack_note is None
@@ -118,11 +142,78 @@ def test_video_with_tone_scored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 
 
 def test_soundtrack_missing_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def no_weights(samples: np.ndarray, rate: int, analyzer: Any = None) -> WaveformScore:
-        raise ModelUnavailableError("no weights")
-
-    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", no_weights)
-    tone = 0.3 * np.sin(2 * np.pi * 440 * np.arange(2 * RATE) / RATE)
-    result = _analyzer(tmp_path).analyze(_mp4(tone), "a.mp4").result
+    monkeypatch.setattr(
+        "mediaforensics.video.analyzer.score_waveform", _raiser(ModelUnavailableError("none"))
+    )
+    result = _analyzer(tmp_path).analyze(_mp4(_tone()), "a.mp4").result
     assert result.soundtrack is None
     assert result.soundtrack_note == "missing weights"
+
+
+def test_soundtrack_does_not_change_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _mp4(_tone())
+    analyzer = _analyzer(tmp_path)
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fake_scorer(0.99))
+    with_sound = analyzer.analyze(data, "a.mp4").result
+    monkeypatch.setattr(
+        "mediaforensics.video.analyzer.score_waveform", _raiser(ModelUnavailableError("none"))
+    )
+    without = analyzer.analyze(data, "a.mp4").result
+    assert with_sound.soundtrack is not None and without.soundtrack is None
+    assert (with_sound.verdict, with_sound.score, with_sound.summary) == (
+        without.verdict,
+        without.score,
+        without.summary,
+    )
+
+
+def test_soundtrack_decode_failure(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fail_if_loaded)
+    monkeypatch.setattr(
+        "mediaforensics.video.analyzer._decode_av", _raiser_decode(InvalidAudioError("bad"))
+    )
+    result = _analyzer(tmp_path).analyze(_mp4(_tone()), "a.mp4").result
+    assert result.soundtrack is None
+    assert result.soundtrack_note == "audio could not be decoded"
+
+
+def _raiser_decode(exc: Exception) -> Any:
+    def boom(*_a: object, **_k: object) -> None:
+        raise exc
+
+    return boom
+
+
+def test_audio_longer_than_cap_does_not_fail_analysis(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fail_if_loaded)
+    # 2 s of video with 5 s of audio, and a 3 s limit: the decode cap trips.
+    result = _analyzer(tmp_path, max_duration_s=3.0).analyze(_mp4(_tone(5.0)), "a.mp4").result
+    assert result.soundtrack is None
+    assert result.soundtrack_note == "audio could not be decoded"
+    assert result.verdict is not None
+
+
+def test_unexpected_soundtrack_error_is_contained(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "mediaforensics.video.analyzer.score_waveform", _raiser(RuntimeError("torch exploded"))
+    )
+    result = _analyzer(tmp_path).analyze(_mp4(_tone()), "a.mp4").result
+    assert result.soundtrack is None
+    assert result.soundtrack_note == "soundtrack check failed"
+    assert result.model is not None
+
+
+def test_no_model_skips_soundtrack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(audio_analyzer, "shared_analyzer", _fail_if_loaded)
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fail_if_loaded)
+    analyzer = VideoAnalyzer.from_settings(_settings(tmp_path), load_model=False)
+    result = analyzer.analyze(_mp4(_tone()), "a.mp4").result
+    assert result.file.has_audio
+    assert result.soundtrack is None
+    assert result.soundtrack_note == "model not loaded"

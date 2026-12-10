@@ -183,20 +183,25 @@ class VideoAnalyzer:
         """Audio-detector score of the soundtrack, or the reason there is none."""
         if not loaded.probe.has_audio:
             return None, "no audio track"
-        container = sniff_format(loaded.raw)
-        if container is None:
-            return None, "audio could not be decoded"
+        if self.detector is None:  # --no-model: no neural network may run
+            return None, "model not loaded"
         try:
-            samples, _ = _decode_av(loaded.raw, container, self.settings.max_duration_s, 8)
-        except AnalysisError as exc:
-            logger.info("soundtrack not decoded: %s", exc)
-            return None, "audio could not be decoded"
-        try:
+            container = sniff_format(loaded.raw)
+            if container is None:
+                return None, "audio could not be decoded"
+            try:
+                samples, _ = _decode_av(loaded.raw, container, self.settings.max_duration_s, 8)
+            except AnalysisError as exc:
+                logger.info("soundtrack not decoded: %s", exc)
+                return None, "audio could not be decoded"
             return score_waveform(samples, SAMPLE_RATE).clip.model, None
         except ValueError:
             return None, "too little sound"
         except ModelUnavailableError:
             return None, "missing weights"
+        except Exception:  # optional extra: never fail an otherwise successful analysis
+            logger.warning("soundtrack scoring failed", exc_info=True)
+            return None, "soundtrack check failed"
 
     def analyze(self, data: bytes, filename: str = "upload") -> VideoAnalysis:
         s = self.settings

@@ -112,8 +112,8 @@ def analyze(
     results = []
     for path in files:
         data = path.read_bytes()
+        media = route_media(data, path.name)  # optional extras are imported lazily, safely
         try:
-            media = route_media(data, path.name)
             if media is None:
                 raise UnsupportedMediaError(
                     f"{path.name} is not a supported image, video or audio file."
@@ -126,9 +126,15 @@ def analyze(
         except AnalysisError as exc:
             console.print(f"[red]{path.name}: {exc.message}[/]")
             continue
+        except ImportError:  # the media's optional extra (PyAV, soundfile, ...) is missing
+            console.print(
+                f"[red]{path.name}: {media} support is not installed: install the {media} extra[/]"
+            )
+            continue
         results.append(result)
         if report is not None:
-            target = report / f"{path.stem}-report.pdf" if len(files) > 1 else report
+            # The full file name, so clip.mp4 and clip.wav get separate reports.
+            target = report / f"{path.name}-report.pdf" if len(files) > 1 else report
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(_build_report(media, result, data, attachment))
     if not results:

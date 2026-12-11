@@ -127,3 +127,39 @@ def test_image_above_image_limit_names_image_limit(
         resp = c.post("/api/v1/analyze", files={"file": ("a.png", big)})
     assert resp.status_code == 413
     assert "1 MB" in resp.json()["detail"]
+
+
+def test_cli_missing_video_extra_reports_and_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Without the video extra, load_video's `import av` fails; simulate that.
+    from mediaforensics.video import analyzer as video_analyzer
+
+    def no_av(*_a: object, **_k: object) -> None:
+        raise ImportError("No module named 'av'")
+
+    monkeypatch.setattr(video_analyzer, "load_video", no_av)
+    folder = tmp_path / "mixed"
+    folder.mkdir()
+    (folder / "a.png").write_bytes(png_bytes(noise_image()))
+    (folder / "c.mp4").write_bytes(_mp4(None))
+    result = runner.invoke(cli_app, ["analyze", str(folder), "--no-model"])
+    assert result.exception is None or isinstance(result.exception, SystemExit), result.output
+    assert result.exit_code == 0, result.output
+    assert "c.mp4: video support is not installed" in " ".join(result.output.split())
+    assert "a.png" in result.output
+
+
+def test_cli_same_stem_reports_do_not_overwrite(tmp_path: Path) -> None:
+    folder = tmp_path / "same"
+    folder.mkdir()
+    (folder / "clip.mp4").write_bytes(_mp4(None))
+    (folder / "clip.wav").write_bytes(wav_bytes(speechlike(1.0)))
+    reports = tmp_path / "reports"
+    result = runner.invoke(
+        cli_app, ["analyze", str(folder), "--no-model", "--report", str(reports)]
+    )
+    assert result.exit_code == 0, result.output
+    pdfs = sorted(p.name for p in reports.iterdir())
+    assert pdfs == ["clip.mp4-report.pdf", "clip.wav-report.pdf"]
+    assert all((reports / n).read_bytes().startswith(b"%PDF") for n in pdfs)

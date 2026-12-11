@@ -98,7 +98,7 @@ def test_image_no_face_empty(settings: Settings, scorer: FaceSwapScorer) -> None
         threshold = 0.5
         max_faces = 8
 
-        def crop(self, img: Image.Image, box: FaceBox) -> Image.Image:
+        def crop_array(self, rgb: np.ndarray, box: FaceBox) -> Image.Image:
             raise RuntimeError("bad crop")
 
     class OneFace:
@@ -176,3 +176,38 @@ def test_health_reports_missing_weights(tmp_path: Path) -> None:
     with TestClient(create_app(settings, Analyzer(settings, StubDetector(0.9)))) as c:
         body = c.get("/api/health").json()
     assert body["face_swap"] == {"loaded": False, "status": "missing weights"}
+
+
+def test_face_detector_error_disables_photo_face_swap(
+    settings: Settings, swap_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A face detector that cannot be built (e.g. cv2.error) leaves the image detector working."""
+    import mediaforensics.analyzer as analyzer_mod
+    import mediaforensics.video.faces as faces_mod
+
+    from .helpers import FakeBackbone, make_probe
+
+    def broken_detector(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("cv2.error: unsupported YuNet build")
+
+    loads: list[Path] = []
+
+    def spy_load(path: Path) -> FaceSwapScorer | None:
+        loads.append(path)
+        return FaceSwapScorer.from_dir(path)
+
+    monkeypatch.setattr(faces_mod, "FaceDetector", broken_detector)
+    monkeypatch.setattr(analyzer_mod, "load_face_swap", spy_load)
+    monkeypatch.setattr(analyzer_mod, "ClipBackbone", lambda **kw: FakeBackbone())
+    monkeypatch.setattr(analyzer_mod.LinearProbe, "load", staticmethod(lambda d: make_probe()))
+    cfg = Settings(
+        weights_dir=settings.weights_dir,
+        faceswap_weights_dir=swap_dir,
+        edit_detector=False,
+        max_upload_mb=2,
+    )
+    a = Analyzer.from_settings(cfg, load_model=True)
+    assert a.detector is not None
+    assert a.face_detector is None and a.face_swap is None
+    assert loads == []  # the detector is built first, so the 170 MB scorer is never loaded
+    assert a.analyze(jpeg_bytes(noise_image()), "a.jpg").faces == []

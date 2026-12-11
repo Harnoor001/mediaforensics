@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Protocol
 
+import numpy as np
 from PIL import Image
 
 from mediaforensics import __version__
@@ -71,17 +72,20 @@ def load_edit_detector(settings: Settings, backbone: ClipBackbone) -> PatchProbe
 
 def load_photo_faces(settings: Settings) -> tuple[FaceDetector | None, FaceSwapScorer | None]:
     """YuNet and the face-swap scorer, both or neither: faces are only looked for when the
-    face-swap weights are installed."""
+    face-swap weights are installed. Never raises: the image detectors load regardless."""
+    if not FaceSwapScorer.weights_present(settings.faceswap_weights_dir):
+        return None, None
+    try:  # the cheap detector first, so a broken OpenCV never costs the ResNet load
+        from mediaforensics.video.faces import FaceDetector
+
+        detector = FaceDetector()
+    except Exception as exc:  # ImportError, missing model, cv2.error on an unsupported build
+        logger.warning("face-swap scorer disabled: no face detector (%s)", exc)
+        return None, None
     scorer = load_face_swap(settings.faceswap_weights_dir)
     if scorer is None:
         return None, None
-    try:
-        from mediaforensics.video.faces import FaceDetector
-
-        return FaceDetector(), scorer
-    except (ImportError, FileNotFoundError) as exc:
-        logger.warning("face-swap scorer disabled: no face detector (%s)", exc)
-        return None, None
+    return detector, scorer
 
 
 class Analyzer:
@@ -128,7 +132,8 @@ class Analyzer:
             boxes = boxes[: scorer.max_faces]
             if not boxes:
                 return []
-            crops = [scorer.crop(rgb, b) for b in boxes]
+            arr = np.asarray(rgb.convert("RGB"))  # once per image, not once per face
+            crops = [scorer.crop_array(arr, b) for b in boxes]
             probs = scorer.score(crops)
             faces = []
             for box, crop, p in zip(boxes, crops, probs, strict=True):

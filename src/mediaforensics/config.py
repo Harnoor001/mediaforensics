@@ -9,7 +9,7 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
 DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
-# Face-swap ResNet (information only). Its weights (~160 MB) are not committed: put the
+# Face-swap ResNet (information only). Its weights (~171 MB) are not committed: put the
 # exported folder here or point MF_FACESWAP_WEIGHTS_DIR at it (see docs/MODEL_CARD_FACESWAP.md).
 DEFAULT_FACESWAP_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "faceswap-ffpp-r101-v1"
 

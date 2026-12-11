@@ -139,9 +139,12 @@ class FaceSwapScorer:
 
     def crop(self, img: Image.Image, box: FaceBox) -> Image.Image:
         """Square crop around the face, clipped to the frame, resized to ``size`` px."""
+        return self.crop_array(np.asarray(img.convert("RGB")), box)
+
+    def crop_array(self, rgb: np.ndarray, box: FaceBox) -> Image.Image:
+        """:meth:`crop` on an ``(H, W, 3)`` RGB array (convert an image once for many faces)."""
         import cv2
 
-        rgb = np.asarray(img.convert("RGB"))
         h, w = rgb.shape[:2]
         x, y, bw, bh = (round(v) for v in box.box)
         s = int(max(bw, bh) * (1 + self.margin))

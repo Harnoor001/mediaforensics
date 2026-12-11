@@ -1,0 +1,354 @@
+{
+  "native": {
+    "resnet18": {
+      "run": "Ips-Hsk/runs/magicbrush-resnet18",
+      "sets": {
+        "magicbrush": {
+          "auc": 0.9628515625,
+          "eer": 0.09999999999999999,
+          "n": 320
+        },
+        "cocoglide": {
+          "auc": 0.5247840881347656,
+          "eer": 0.484375,
+          "n": 1024
+        },
+        "opensdi_sd15": {
+          "auc": 0.8371059999999999,
+          "eer": 0.2345,
+          "n": 2000
+        },
+        "opensdi_flux": {
+          "auc": 0.769165,
+          "eer": 0.29700000000000004,
+          "n": 2000
+        }
+      },
+      "mean_unseen_auc": 0.7103516960449219
+    },
+    "resnet101": {
+      "run": "Ips-Hsk/runs_gpu/20261209-161520_colab-t4_r101/runs/magicbrush-resnet101",
+      "sets": {
+        "magicbrush": {
+          "auc": 0.9855859375,
+          "eer": 0.05937500000000001,
+          "n": 320
+        },
+        "cocoglide": {
+          "auc": 0.6154327392578125,
+          "eer": 0.41796875,
+          "n": 1024
+        },
+        "opensdi_sd15": {
+          "auc": 0.7787835,
+          "eer": 0.29300000000000004,
+          "n": 2000
+        },
+        "opensdi_flux": {
+          "auc": 0.764745,
+          "eer": 0.29900000000000004,
+          "n": 2000
+        }
+      },
+      "mean_unseen_auc": 0.7196537464192708
+    }
+  },
+  "reproduction": {
+    "tolerance": 0.005,
+    "sets": {
+      "magicbrush": {
+        "ips_hsk": 0.9855859375,
+        "here": 0.9856640624999999,
+        "diff": 7.812499999992895e-05
+      },
+      "cocoglide": {
+        "ips_hsk": 0.6154327392578125,
+        "here": 0.6151962280273438,
+        "diff": -0.00023651123046875
+      },
+      "opensdi_sd15": {
+        "ips_hsk": 0.7787835,
+        "here": 0.778921,
+        "diff": 0.0001375000000000126
+      },
+      "opensdi_flux": {
+        "ips_hsk": 0.764745,
+        "here": 0.764647,
+        "diff": -9.80000000000425e-05
+      }
+    },
+    "ok": true
+  },
+  "sets": {
+    "magicbrush": {
+      "shown": "MagicBrush (DALL-E 2 edits), test 20%",
+      "rows": "test",
+      "n_rows": 320,
+      "n_scored": 320,
+      "kinds": {
+        "edited": 160,
+        "original": 160
+      },
+      "all": {
+        "n": 320,
+        "n_fake": 160,
+        "n_real": 160,
+        "resnet": {
+          "auc": 0.9856640624999999,
+          "eer": 0.05937500000000001
+        },
+        "pipeline": {
+          "auc": 0.7950390625,
+          "eer": 0.26875000000000004
+        },
+        "content": {
+          "auc": 0.793125,
+          "eer": 0.27187500000000003
+        },
+        "edit": {
+          "auc": 0.7574218749999999,
+          "eer": 0.28125
+        },
+        "delta_auc": 0.19062499999999993,
+        "delta_ci95": [
+          0.14295703124999998,
+          0.24125292968749995
+        ]
+      },
+      "edited_only": {
+        "n": 320,
+        "n_fake": 160,
+        "n_real": 160,
+        "resnet": {
+          "auc": 0.9856640624999999,
+          "eer": 0.05937500000000001
+        },
+        "pipeline": {
+          "auc": 0.7950390625,
+          "eer": 0.26875000000000004
+        },
+        "content": {
+          "auc": 0.793125,
+          "eer": 0.27187500000000003
+        },
+        "edit": {
+          "auc": 0.7574218749999999,
+          "eer": 0.28125
+        },
+        "delta_auc": 0.19062499999999993,
+        "delta_ci95": [
+          0.14295703124999998,
+          0.24125292968749995
+        ]
+      }
+    },
+    "cocoglide": {
+      "shown": "CocoGlide (GLIDE inpainting)",
+      "rows": "all",
+      "n_rows": 1024,
+      "n_scored": 1024,
+      "kinds": {
+        "edited": 512,
+        "original": 512
+      },
+      "all": {
+        "n": 1024,
+        "n_fake": 512,
+        "n_real": 512,
+        "resnet": {
+          "auc": 0.6151962280273438,
+          "eer": 0.4208984375
+        },
+        "pipeline": {
+          "auc": 0.6643028259277344,
+          "eer": 0.376953125
+        },
+        "content": {
+          "auc": 0.6648101806640625,
+          "eer": 0.376953125
+        },
+        "edit": {
+          "auc": 0.5704231262207031,
+          "eer": 0.4423828125
+        },
+        "delta_auc": -0.049106597900390625,
+        "delta_ci95": [
+          -0.09267024993896485,
+          -0.004213619232177785
+        ]
+      },
+      "edited_only": {
+        "n": 1024,
+        "n_fake": 512,
+        "n_real": 512,
+        "resnet": {
+          "auc": 0.6151962280273438,
+          "eer": 0.4208984375
+        },
+        "pipeline": {
+          "auc": 0.6643028259277344,
+          "eer": 0.376953125
+        },
+        "content": {
+          "auc": 0.6648101806640625,
+          "eer": 0.376953125
+        },
+        "edit": {
+          "auc": 0.5704231262207031,
+          "eer": 0.4423828125
+        },
+        "delta_auc": -0.049106597900390625,
+        "delta_ci95": [
+          -0.09267024993896485,
+          -0.004213619232177785
+        ]
+      }
+    },
+    "opensdi_sd15": {
+      "shown": "OpenSDI SD1.5",
+      "rows": "all",
+      "n_rows": 2000,
+      "n_scored": 2000,
+      "kinds": {
+        "original": 1000,
+        "unmarked": 1000
+      },
+      "all": {
+        "n": 2000,
+        "n_fake": 1000,
+        "n_real": 1000,
+        "resnet": {
+          "auc": 0.778921,
+          "eer": 0.293
+        },
+        "pipeline": {
+          "auc": 0.982277,
+          "eer": 0.06599999999999995
+        },
+        "content": {
+          "auc": 0.9766180000000001,
+          "eer": 0.08050000000000002
+        },
+        "edit": {
+          "auc": 0.985411,
+          "eer": 0.0595
+        },
+        "delta_auc": -0.20335599999999998,
+        "delta_ci95": [
+          -0.2234264,
+          -0.18274467500000008
+        ]
+      },
+      "unmarked_only": {
+        "n": 2000,
+        "n_fake": 1000,
+        "n_real": 1000,
+        "resnet": {
+          "auc": 0.778921,
+          "eer": 0.293
+        },
+        "pipeline": {
+          "auc": 0.982277,
+          "eer": 0.06599999999999995
+        },
+        "content": {
+          "auc": 0.9766180000000001,
+          "eer": 0.08050000000000002
+        },
+        "edit": {
+          "auc": 0.985411,
+          "eer": 0.0595
+        },
+        "delta_auc": -0.20335599999999998,
+        "delta_ci95": [
+          -0.2234264,
+          -0.18274467500000008
+        ]
+      }
+    },
+    "opensdi_flux": {
+      "shown": "OpenSDI Flux.1",
+      "rows": "all",
+      "n_rows": 2000,
+      "n_scored": 2000,
+      "kinds": {
+        "generated": 1000,
+        "original": 1000
+      },
+      "all": {
+        "n": 2000,
+        "n_fake": 1000,
+        "n_real": 1000,
+        "resnet": {
+          "auc": 0.764647,
+          "eer": 0.2975
+        },
+        "pipeline": {
+          "auc": 0.955886,
+          "eer": 0.119
+        },
+        "content": {
+          "auc": 0.9543750000000001,
+          "eer": 0.12000000000000005
+        },
+        "edit": {
+          "auc": 0.896101,
+          "eer": 0.18200000000000005
+        },
+        "delta_auc": -0.19123900000000005,
+        "delta_ci95": [
+          -0.21287887499999997,
+          -0.16871407499999988
+        ]
+      },
+      "generated_only": {
+        "n": 2000,
+        "n_fake": 1000,
+        "n_real": 1000,
+        "resnet": {
+          "auc": 0.764647,
+          "eer": 0.2975
+        },
+        "pipeline": {
+          "auc": 0.955886,
+          "eer": 0.119
+        },
+        "content": {
+          "auc": 0.9543750000000001,
+          "eer": 0.12000000000000005
+        },
+        "edit": {
+          "auc": 0.896101,
+          "eer": 0.18200000000000005
+        },
+        "delta_auc": -0.19123900000000005,
+        "delta_ci95": [
+          -0.21287887499999997,
+          -0.16871407499999988
+        ]
+      }
+    }
+  },
+  "decision": {
+    "arch": "resnet101",
+    "resnet_wins_on": [
+      "magicbrush"
+    ],
+    "wins_needed": 2,
+    "complete": true,
+    "port": false
+  },
+  "notes": [
+    "Same pixels for both systems: the stored 512 x 512 arrays in `prepared/<set>/images.npy` (shorter side resized to 512 with bicubic, centre crop; MagicBrush edits first resized to their original's size). The pipeline therefore also sees a downsized, cropped image, not the original file; the original full-resolution files in `D:/deepfake-data/raw` were not used. Each array is saved as a lossless PNG before `Analyzer.analyze`.",
+    "Train/test hygiene: the CLIP edit probe trained on Pico-Banana-400K edits (Open Images photos) and OpenFake real photos; the CLIP content probe trained on OpenFake (LAION/Pexels reals and 70 generators, including SD 1.5 and Flux.1 variants). Neither trained on MagicBrush, CocoGlide or OpenSDI images, so no rows are excluded. The content probe has seen the SD 1.5 and Flux.1 generator families (other images), which favours it on OpenSDI. The ResNet trained on the MagicBrush train split; only the test split (by photo) is used here.",
+    "OpenSDI: every Flux.1 fake in the prepared set has an `entire/` key (fully generated) and every real one a `partial/.../real` key, so the Flux.1 set has no local edits. The SD1.5 fakes have plain keys and the raw shard has no masks; they are PNGs at Stable Diffusion generation sizes (512 x 512, 624 x 416, 680 x 384, ...) while the real photos are ~1024 px JPEGs, so they look fully generated too, and are reported as 'unmarked'. Only MagicBrush and CocoGlide hold local edits.",
+    "Face-swap scoring was switched off for this run (empty `MF_FACESWAP_WEIGHTS_DIR`); it does not touch the content or edit scores."
+  ],
+  "sources": {
+    "resnet": "Ips-Hsk/runs_gpu/20261209-161520_colab-t4_r101/runs/magicbrush-resnet101/model.pt",
+    "images": "D:/deepfake-data/prepared/<set>/{images.npy,meta.csv}",
+    "resnet_cache": "D:/deepfake-data/features/merge/edit_resnet_resnet101.jsonl",
+    "pipeline_cache": "D:/deepfake-data/features/merge/edit_pipeline.jsonl"
+  },
+  "generated": "2026-12-11T01:47:46+00:00"
+}

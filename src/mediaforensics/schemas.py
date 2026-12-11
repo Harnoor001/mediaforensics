@@ -84,7 +84,7 @@ class ModelScore(BaseModel):
 
 
 class FaceSwapResult(BaseModel):
-    """One face in a photo, scored by the face-swap detector (information only)."""
+    """One face in a photo, scored by the face-swap detector."""
 
     box: tuple[int, int, int, int] = Field(description="x, y, width, height in image pixels.")
     probability_face_swap: float = Field(
@@ -144,7 +144,7 @@ class AnalysisResult(BaseAnalysis):
         default_factory=list,
         description=(
             "Faces found in the photo (up to 8, largest first) with the face-swap detector's "
-            "score. Information only: it does not change the verdict. Empty when no face was "
-            "found or the face-swap detector is not installed."
+            "score. Part of the verdict only when MF_FACESWAP_IN_VERDICT is on. Empty when no "
+            "face was found or the face-swap detector is not installed."
         ),
     )

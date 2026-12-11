@@ -20,7 +20,14 @@ from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.explain import overlay, to_data_uri
 from mediaforensics.faceswap import FaceSwapScorer, load_face_swap
 from mediaforensics.forensics import inspect_file
-from mediaforensics.fusion import edit_evidence, face_swap_evidence, fuse, model_evidence
+from mediaforensics.fusion import (
+    GatedScore,
+    edit_evidence,
+    face_swap_evidence,
+    face_swap_gated,
+    fuse,
+    model_evidence,
+)
 from mediaforensics.loading import load_image
 from mediaforensics.schemas import AnalysisResult, Evidence, FaceSwapResult, ModelScore
 
@@ -221,16 +228,20 @@ class Analyzer:
                 # a uniformly cool map means no region looks AI-rendered.
                 edit_heatmap_uri = to_data_uri(overlay(loaded.rgb, edit.heatmap))
 
-        fused = fuse(model, evidence, edit_model)
         faces: list[FaceSwapResult] = []
+        gated: list[GatedScore] = []
         if self.face_swap is not None and self.face_detector is not None:
             t2 = time.perf_counter()
             faces = self._score_faces(loaded.rgb)
             timings["face_swap"] = (time.perf_counter() - t2) * 1000
-            if faces:  # after fusion: information only
-                evidence.append(
-                    face_swap_evidence(faces, self.face_swap.threshold, self.face_swap.name)
-                )
+            if faces:
+                in_verdict = self.settings.faceswap_in_verdict
+                swap = self.face_swap
+                evidence.append(face_swap_evidence(faces, swap.threshold, swap.name, in_verdict))
+                if in_verdict:
+                    p_swap = max(f.probability_face_swap for f in faces)
+                    gated.append(face_swap_gated(p_swap, swap.threshold))
+        fused = fuse(model, evidence, edit_model, gated)
         evidence.sort(
             key=lambda e: (_MODEL_ORDER.get(e.code, len(_MODEL_ORDER)), _STRENGTH_ORDER[e.strength])
         )

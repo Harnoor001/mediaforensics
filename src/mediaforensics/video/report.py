@@ -81,6 +81,12 @@ def timeline_chart(
     return img
 
 
+def _gate_note(result: VideoAnalysisResult, code: str) -> str:
+    """Whether a newer score (face swap, soundtrack) fed the verdict, from its evidence item."""
+    fed = any(e.code == code and e.strength != "info" for e in result.evidence)
+    return "part of the verdict" if fed else "information only"
+
+
 def _score_rows(m: VideoModelScore, meaning: str) -> list[tuple[str, str]]:
     return [
         ("Score", f"{m.probability_ai:.1%} {meaning}"),
@@ -229,7 +235,9 @@ def build_video_pdf(result: VideoAnalysisResult, poster: Image.Image | None = No
                 _kv_table(_score_rows(m, meaning), st, (32 * mm, width - 32 * mm)),
             ]
     sound = (
-        f"{result.soundtrack.probability_ai:.0%} likely synthetic (information only)"
+        f"{result.soundtrack.probability_ai:.0%} likely synthetic ("
+        + _gate_note(result, "audio.soundtrack_score")
+        + ")"
         if result.soundtrack is not None
         else f"not scored: {result.soundtrack_note or 'unavailable'}"
     )
@@ -249,7 +257,8 @@ def build_video_pdf(result: VideoAnalysisResult, poster: Image.Image | None = No
                     else ", not scored"
                 )
                 + (
-                    f"; face-swap detector {t.probability_face_swap:.0%} (information only)"
+                    f"; face-swap detector {t.probability_face_swap:.0%} "
+                    f"({_gate_note(result, 'model.face_swap')})"
                     if t.probability_face_swap is not None
                     else ""
                 ),

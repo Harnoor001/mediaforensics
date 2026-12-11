@@ -22,6 +22,7 @@ from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.errors import AnalysisError, ModelUnavailableError
 from mediaforensics.explain import to_data_uri
 from mediaforensics.faceswap import FaceSwapScorer, load_face_swap
+from mediaforensics.fusion import GatedScore, face_swap_gated
 from mediaforensics.schemas import Evidence
 from mediaforensics.video.config import VideoSettings
 from mediaforensics.video.container import inspect_container
@@ -33,6 +34,7 @@ from mediaforensics.video.fusion import (
     face_swap_evidence,
     fuse_video,
     soundtrack_evidence,
+    soundtrack_gated,
     video_evidence,
 )
 from mediaforensics.video.ingest import (
@@ -401,20 +403,28 @@ class VideoAnalyzer:
                 )
             )
 
-        fused = fuse_video(model, evidence, face_model)
-        if self.face_swap is not None and swap_probs:  # after fusion: information only
+        # Newer scores: shown either way, in the verdict only when their setting is on.
+        gated: list[GatedScore] = []
+        if self.face_swap is not None and swap_probs:
             n_crops = sum(len(tr.boxes) for tr in scored if tr.track_id in swap_probs)
+            swap_in = s.base.faceswap_in_verdict
             evidence.append(
                 face_swap_evidence(
                     list(swap_probs.values()),
                     n_crops,
                     self.face_swap.threshold,
                     self.face_swap.name,
+                    swap_in,
                 )
             )
+            if swap_in:
+                gated.append(face_swap_gated(max(swap_probs.values()), self.face_swap.threshold))
         soundtrack, soundtrack_note = self._score_soundtrack(loaded)
-        if soundtrack is not None:  # after fusion: information only
-            evidence.append(soundtrack_evidence(soundtrack))
+        if soundtrack is not None:
+            evidence.append(soundtrack_evidence(soundtrack, s.soundtrack_in_verdict))
+            if s.soundtrack_in_verdict:
+                gated.append(soundtrack_gated(soundtrack))
+        fused = fuse_video(model, evidence, face_model, gated)
         evidence.sort(key=lambda e: (_ORDER.get(e.code, len(_ORDER)), _STRENGTH[e.strength]))
         mid = images[model_idx[len(model_idx) // 2]] if model_idx else images[0]
         timings["total"] = (time.perf_counter() - t0) * 1000

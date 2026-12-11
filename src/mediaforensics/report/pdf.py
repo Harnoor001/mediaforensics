@@ -345,7 +345,8 @@ def build_pdf(result: AnalysisResult, image: Image.Image | None = None) -> bytes
 def _faces_section(
     result: AnalysisResult, st: dict[str, ParagraphStyle], width: float
 ) -> list[Any]:
-    """Faces found in the photo with the face-swap detector's score (information only)."""
+    """Faces found in the photo with the face-swap detector's score."""
+    in_verdict = any(e.code == "model.face_swap" and e.strength != "info" for e in result.evidence)
     rows = [[Paragraph(h, st["cellb"]) for h in ("Face", "Position (x, y, w, h)", "Face swap")]]
     for i, face in enumerate(result.faces, start=1):
         thumb: Any = Paragraph(f"Face {i}", st["cell"])
@@ -376,8 +377,12 @@ def _faces_section(
         Paragraph(
             _safe(
                 "Face-swap detector (ResNet trained on FaceForensics++), largest faces first. "
-                "Shown for information only; it does not change the verdict and is weak on "
-                "face-swap tools it was not trained on."
+                + (
+                    "Its score is part of the verdict"
+                    if in_verdict
+                    else "Shown for information only; it does not change the verdict"
+                )
+                + ". It is weak on face-swap tools it was not trained on."
             ),
             st["small"],
         ),

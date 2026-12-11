@@ -48,6 +48,9 @@ class VideoSettings:
     faces: bool = True
     max_face_tracks: int = 2
     face_crops_per_track: int = 8
+    # Whether the soundtrack's audio score feeds the video verdict. The default is the
+    # verdict gate's result (docs/evaluation/merge/gate.md); the score is shown either way.
+    soundtrack_in_verdict: bool = False
     load_model: bool = True
 
     @classmethod
@@ -67,6 +70,9 @@ class VideoSettings:
                 "MF_VIDEO_TIMELINE_MAX_FRAMES", default.timeline_max_frames
             ),
             faces=_env_bool("MF_VIDEO_FACES", default.faces),
+            soundtrack_in_verdict=_env_bool(
+                "MF_SOUNDTRACK_IN_VERDICT", default.soundtrack_in_verdict
+            ),
             load_model=_env_bool("MF_VIDEO_LOAD_MODEL", base.load_model),
         )
 

@@ -10,7 +10,9 @@ trained in the Ips-Hsk research repo (run
 **Status: information only.** The score shows up as `info` evidence (`model.face_swap`),
 as `AnalysisResult.faces[].probability_face_swap` for photos and as
 `FaceTrack.probability_face_swap` for video face tracks. It does not change any verdict or
-score. A later verdict gate decides whether it ever will.
+score by default: the verdict gate (`docs/evaluation/merge/gate.md`) found it raises the
+share of real files flagged by more than 1 percentage point, so `MF_FACESWAP_IN_VERDICT`
+defaults to off. Setting it on makes the score `moderate` evidence that enters the fusion.
 
 ## Summary
 

@@ -1,0 +1,433 @@
+{
+  "generated": "2026-12-11T03:02:00+00:00",
+  "rule": "a flag is on by default only if every gated set rises <= 1.0 pp",
+  "flagged_verdicts": [
+    "ai_edited",
+    "ai_generated",
+    "likely_ai_edited",
+    "likely_ai_generated"
+  ],
+  "decision": {
+    "MF_FACESWAP_IN_VERDICT": {
+      "default": false,
+      "sets": [
+        "openfake_test_real",
+        "portraits_test",
+        "video_val_real",
+        "celebv_test",
+        "youtube_faces"
+      ],
+      "missing_sets": [
+        "reddit_real"
+      ],
+      "largest_rise_pp": 16.384,
+      "largest_rise_set": "youtube_faces",
+      "rule": "on only if every set rises <= 1.0 percentage point"
+    },
+    "MF_SOUNDTRACK_IN_VERDICT": {
+      "default": false,
+      "sets": [
+        "video_val_real",
+        "celebv_test",
+        "youtube_faces"
+      ],
+      "missing_sets": [],
+      "largest_rise_pp": 2.362,
+      "largest_rise_set": "celebv_test",
+      "rule": "on only if every set rises <= 1.0 percentage point"
+    }
+  },
+  "sets": {
+    "openfake_test_real": {
+      "media": "image",
+      "name": "OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files)",
+      "files_on_disk": 400,
+      "n": 400,
+      "errors": [],
+      "refusion_mismatches": [],
+      "with_face_swap_score": 16,
+      "face_swap_at_threshold": 2,
+      "off": {
+        "flagged": 5,
+        "n": 400,
+        "pct": 1.25
+      },
+      "verdicts_off": {
+        "inconclusive": 31,
+        "likely_ai_generated": 5,
+        "no_ai_indicators": 364
+      },
+      "gates": {
+        "MF_FACESWAP_IN_VERDICT": {
+          "on": {
+            "flagged": 7,
+            "n": 400,
+            "pct": 1.75
+          },
+          "rise_pp": 0.5,
+          "verdicts_on": {
+            "inconclusive": 31,
+            "likely_ai_edited": 2,
+            "likely_ai_generated": 5,
+            "no_ai_indicators": 362
+          },
+          "newly_flagged": [
+            "raw\\openfake-test\\real-imagenet-openfake-1a82ddfa27401029e5710f7277811e9.jpg",
+            "raw\\openfake-test\\real-imagenet-openfake-beaa1c77ca9f83cb487cb4a2aa70c97.jpg"
+          ]
+        }
+      }
+    },
+    "reddit_real": {
+      "media": "image",
+      "name": "OpenFake Reddit, real photos",
+      "missing": "only CLIP features were cached (`features/reddit`); the image files were streamed and never saved, so the face-swap detector has no pixels to score"
+    },
+    "portraits_test": {
+      "media": "image",
+      "name": "Real close-up photos of people (Open Images, held out)",
+      "files_on_disk": 787,
+      "n": 787,
+      "errors": [],
+      "refusion_mismatches": [],
+      "with_face_swap_score": 680,
+      "face_swap_at_threshold": 52,
+      "off": {
+        "flagged": 30,
+        "n": 787,
+        "pct": 3.812
+      },
+      "verdicts_off": {
+        "inconclusive": 148,
+        "likely_ai_edited": 7,
+        "likely_ai_generated": 23,
+        "no_ai_indicators": 609
+      },
+      "gates": {
+        "MF_FACESWAP_IN_VERDICT": {
+          "on": {
+            "flagged": 80,
+            "n": 787,
+            "pct": 10.165
+          },
+          "rise_pp": 6.353,
+          "verdicts_on": {
+            "inconclusive": 137,
+            "likely_ai_edited": 57,
+            "likely_ai_generated": 23,
+            "no_ai_indicators": 570
+          },
+          "newly_flagged": [
+            "portraits\\openimages\\test-028e1a8a114948b2.jpg",
+            "portraits\\openimages\\test-04dee3b39a4c7d57.jpg",
+            "portraits\\openimages\\test-0cd1ba843d638e9f.jpg",
+            "portraits\\openimages\\test-1edfcbcc00bc49fb.jpg",
+            "portraits\\openimages\\test-1fa97cc1ed206edb.jpg",
+            "portraits\\openimages\\test-2db759939265c0a9.jpg",
+            "portraits\\openimages\\test-3227bef588b8c626.jpg",
+            "portraits\\openimages\\test-43e5e38aad5f053e.jpg",
+            "portraits\\openimages\\test-5084b732e04fdb5e.jpg",
+            "portraits\\openimages\\test-586696460ce68dd2.jpg",
+            "portraits\\openimages\\test-5aab3d150bdc797a.jpg",
+            "portraits\\openimages\\test-5b75de75e26d7a00.jpg",
+            "portraits\\openimages\\test-5d579f57ead82296.jpg",
+            "portraits\\openimages\\test-627f008359ce8cbf.jpg",
+            "portraits\\openimages\\test-6b87d0fb63ff109f.jpg",
+            "portraits\\openimages\\test-710a6946859927d9.jpg",
+            "portraits\\openimages\\test-711f7145c9bd315a.jpg",
+            "portraits\\openimages\\test-7331b81111aa40ba.jpg",
+            "portraits\\openimages\\test-7fce3e566a3e1148.jpg",
+            "portraits\\openimages\\test-8494c9aeaf62e778.jpg",
+            "portraits\\openimages\\test-8698b2ea47203c39.jpg",
+            "portraits\\openimages\\test-8a4e2929e55faddc.jpg",
+            "portraits\\openimages\\test-8a5c0c88f150bbbe.jpg",
+            "portraits\\openimages\\test-99ab6e22f8d35a17.jpg",
+            "portraits\\openimages\\test-9db81c0d930ca01a.jpg",
+            "portraits\\openimages\\test-a23f87df02bd903a.jpg",
+            "portraits\\openimages\\test-b225c0a22e4b8e8a.jpg",
+            "portraits\\openimages\\test-b69b4bc6023662cf.jpg",
+            "portraits\\openimages\\test-b76175c1d9193c84.jpg",
+            "portraits\\openimages\\test-bd8990ec9ffcda34.jpg",
+            "portraits\\openimages\\test-bdc46eafd66bd1a5.jpg",
+            "portraits\\openimages\\test-bf142c59f43a1f34.jpg",
+            "portraits\\openimages\\test-d3b8a913d4eb94f3.jpg",
+            "portraits\\openimages\\test-ddc477847835a98b.jpg",
+            "portraits\\openimages\\test-e05368cc900286de.jpg",
+            "portraits\\openimages\\test-ed1cfa494c94940f.jpg",
+            "portraits\\openimages\\test-f7ad27024156e6b4.jpg",
+            "portraits\\openimages\\validation-0a39325e5ad7f5a0.jpg",
+            "portraits\\openimages\\validation-3e3f45d51c4a049e.jpg",
+            "portraits\\openimages\\validation-4554df303db20be6.jpg",
+            "portraits\\openimages\\validation-592d2d4ef783a825.jpg",
+            "portraits\\openimages\\validation-658f5fe426e35ac6.jpg",
+            "portraits\\openimages\\validation-726c3aec2405daa1.jpg",
+            "portraits\\openimages\\validation-80fc17a6b8901997.jpg",
+            "portraits\\openimages\\validation-aaf623151951090a.jpg",
+            "portraits\\openimages\\validation-b05f306fb030ef8a.jpg",
+            "portraits\\openimages\\validation-b882ab13e099cece.jpg",
+            "portraits\\openimages\\validation-b8fc22bbc31b90da.jpg",
+            "portraits\\openimages\\validation-c2c8a1af2b09b65d.jpg",
+            "portraits\\openimages\\validation-fef6d042d3979cc4.jpg"
+          ]
+        }
+      }
+    },
+    "video_val_real": {
+      "media": "video",
+      "name": "Real validation clips (AIGVDBench real, val split, 1080p)",
+      "files_on_disk": 200,
+      "n": 200,
+      "errors": [],
+      "refusion_mismatches": [],
+      "with_face_swap_score": 104,
+      "face_swap_at_threshold": 12,
+      "off": {
+        "flagged": 3,
+        "n": 200,
+        "pct": 1.5
+      },
+      "verdicts_off": {
+        "inconclusive": 16,
+        "likely_ai_generated": 3,
+        "no_ai_indicators": 181
+      },
+      "gates": {
+        "MF_FACESWAP_IN_VERDICT": {
+          "on": {
+            "flagged": 15,
+            "n": 200,
+            "pct": 7.5
+          },
+          "rise_pp": 6.0,
+          "verdicts_on": {
+            "inconclusive": 16,
+            "likely_ai_edited": 12,
+            "likely_ai_generated": 3,
+            "no_ai_indicators": 169
+          },
+          "newly_flagged": [
+            "video\\raw\\aigvd\\aigvd-real\\4411BFoqaR4_17_0to117.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\E-jpOcnawdw_25_0to117.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\eFMhUSiQm20_23_327to468.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\ehSddI6S52Y_21_0to517.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\gcIs5I_h5QQ_9_92to297.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\gkhL8KmQnL4_49_579to864.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\MVsIkE3oeYs_6_0to270.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\oeArHpu1jxc_15_30to829.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\OMGRY68kLDM_43_0to149.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\sGxtnxmBz60_36_33to185.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\tRMSCLnklZk_296_0to145.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\ybCo7AluDnI_38_59to200.mp4"
+          ]
+        },
+        "MF_SOUNDTRACK_IN_VERDICT": {
+          "on": {
+            "flagged": 3,
+            "n": 200,
+            "pct": 1.5
+          },
+          "rise_pp": 0.0,
+          "verdicts_on": {
+            "inconclusive": 16,
+            "likely_ai_generated": 3,
+            "no_ai_indicators": 181
+          },
+          "newly_flagged": []
+        }
+      },
+      "with_soundtrack_score": 0,
+      "soundtrack_notes": {
+        "no audio track": 200
+      }
+    },
+    "celebv_test": {
+      "media": "video",
+      "name": "CelebV-HQ real (test split)",
+      "files_on_disk": 127,
+      "n": 127,
+      "errors": [],
+      "refusion_mismatches": [],
+      "with_face_swap_score": 127,
+      "face_swap_at_threshold": 4,
+      "off": {
+        "flagged": 17,
+        "n": 127,
+        "pct": 13.386
+      },
+      "verdicts_off": {
+        "inconclusive": 54,
+        "likely_ai_generated": 17,
+        "no_ai_indicators": 56
+      },
+      "gates": {
+        "MF_FACESWAP_IN_VERDICT": {
+          "on": {
+            "flagged": 21,
+            "n": 127,
+            "pct": 16.535
+          },
+          "rise_pp": 3.149,
+          "verdicts_on": {
+            "inconclusive": 50,
+            "likely_ai_edited": 4,
+            "likely_ai_generated": 17,
+            "no_ai_indicators": 56
+          },
+          "newly_flagged": [
+            "video\\raw\\faces\\celebv\\b0KSEziycmw_3.mp4",
+            "video\\raw\\faces\\celebv\\cyel18g9q0s_10.mp4",
+            "video\\raw\\faces\\celebv\\gC4rYtR9XCU_30.mp4",
+            "video\\raw\\faces\\celebv\\QffHIpIrxPs_2.mp4"
+          ]
+        },
+        "MF_SOUNDTRACK_IN_VERDICT": {
+          "on": {
+            "flagged": 20,
+            "n": 127,
+            "pct": 15.748
+          },
+          "rise_pp": 2.362,
+          "verdicts_on": {
+            "inconclusive": 54,
+            "likely_ai_edited": 3,
+            "likely_ai_generated": 17,
+            "no_ai_indicators": 53
+          },
+          "newly_flagged": [
+            "video\\raw\\faces\\celebv\\6C1stWCPRfY_21.mp4",
+            "video\\raw\\faces\\celebv\\ozN6nscmwes_1.mp4",
+            "video\\raw\\faces\\celebv\\v4U2mAwO6-4_3.mp4"
+          ]
+        }
+      },
+      "with_soundtrack_score": 127,
+      "soundtrack_notes": {
+        "scored": 127
+      }
+    },
+    "youtube_faces": {
+      "media": "video",
+      "name": "YouTube faces (AIGVDBench real test clips with a face)",
+      "files_on_disk": 300,
+      "n": 177,
+      "errors": [],
+      "refusion_mismatches": [],
+      "with_face_swap_score": 177,
+      "face_swap_at_threshold": 30,
+      "off": {
+        "flagged": 4,
+        "n": 177,
+        "pct": 2.26
+      },
+      "verdicts_off": {
+        "inconclusive": 10,
+        "likely_ai_edited": 1,
+        "likely_ai_generated": 3,
+        "no_ai_indicators": 163
+      },
+      "gates": {
+        "MF_FACESWAP_IN_VERDICT": {
+          "on": {
+            "flagged": 33,
+            "n": 177,
+            "pct": 18.644
+          },
+          "rise_pp": 16.384,
+          "verdicts_on": {
+            "inconclusive": 9,
+            "likely_ai_edited": 30,
+            "likely_ai_generated": 3,
+            "no_ai_indicators": 135
+          },
+          "newly_flagged": [
+            "video\\raw\\aigvd\\aigvd-real\\-vlUq6KJBnM_23_89to268.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\0UVdvJpfL0k_96_0to190.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\1-5raseVfUE_3_0to340.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\2F3iNVTXozM_35_0to624.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\97Ccf8Jihxw_52_0to167.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\BbXbxwjhjTM_4_34to350.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\Be90QsW4tOc_20_16to273.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\BkJ7bJjtJYM_55_26to679.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\etvI7eOGcBQ_4_0to577.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\ewOnEgAXZc8_20_0to139.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\i4shXPyithI_134_0to127.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\IsiHN-BIa5M_56_592to909.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\jZJQMIcb340_2_17to191.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\mhC1bh5GnYY_58_38to276.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\n-_FykR2IQg_40_0to415.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\nk7TEYuzOas_14_1049to1450.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\PgDDo_22hT0_54_227to344.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\Q44uYF7qsj0_23_0to1458.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\qymhyJ5E5bI_54_46to293.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\TBJGhhjPZOs_12_0to106.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\UJUjBQcwKRs_1_75to364.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\uUHONMkD0vM_3_0to135.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\uuzHJ3yS7Wg_2_0to518.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\w-NUjFCZsKM_6_0to101.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\WNO-ByTNSww_41_109to220.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\WUYTZYRmXmw_1_0to887.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\X3atv_gunEg_20_0to130.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\XWsYajF2dGw_35_0to104.mp4",
+            "video\\raw\\aigvd\\aigvd-real\\yXYZcnlxqJo_7_86to215.mp4"
+          ]
+        },
+        "MF_SOUNDTRACK_IN_VERDICT": {
+          "on": {
+            "flagged": 4,
+            "n": 177,
+            "pct": 2.26
+          },
+          "rise_pp": 0.0,
+          "verdicts_on": {
+            "inconclusive": 10,
+            "likely_ai_edited": 1,
+            "likely_ai_generated": 3,
+            "no_ai_indicators": 163
+          },
+          "newly_flagged": []
+        }
+      },
+      "clips_scored": 300,
+      "with_soundtrack_score": 0,
+      "soundtrack_notes": {
+        "no audio track": 177
+      }
+    }
+  },
+  "verify": {
+    "openfake_test_real": {
+      "n": 5,
+      "agree": 5,
+      "disagree": []
+    },
+    "portraits_test": {
+      "n": 5,
+      "agree": 5,
+      "disagree": []
+    },
+    "video_val_real": {
+      "n": 5,
+      "agree": 5,
+      "disagree": []
+    },
+    "celebv_test": {
+      "n": 5,
+      "agree": 5,
+      "disagree": []
+    },
+    "youtube_faces": {
+      "n": 5,
+      "agree": 5,
+      "disagree": []
+    }
+  },
+  "notes": [
+    "Edit ResNet: no `MF_EDIT_RESNET_IN_VERDICT` setting; Task 8 decided not to port the edit ResNet (`edit.md`), so there is no such score to gate.",
+    "Audio (LibriSpeech, People's Speech, realmix test): no gate; Task 2 kept the existing audio probe (`audio.md`), so no new audio score exists.",
+    "Off and on are the same files with the same detector outputs: the on verdict re-runs the fusion with the score as a gated input, exactly as the analyzers do when the setting is on. The off column re-fuses to the cached verdict on every file (see 'refusion mismatches').",
+    "A gated score flags a file when, shifted by the file evidence, it reaches its 'likely' threshold: 0.5 for the face-swap detector (its only threshold), the probe's upper band for the soundtrack. Flagged files are then 'Likely AI-edited'.",
+    "YouTube faces is the AIGVDBench real test set (real clips cut from YouTube) restricted to the clips in which YuNet tracked a face; the face-swap score only exists for those clips.",
+    "OpenFake test reals: the evaluation of the content detector used 1,555 test reals as cached CLIP features; only the 400 saved as original files (`raw/openfake-test`, kept out of every training set) have pixels to run the face-swap detector on, so the gate uses those 400.",
+    "Real validation clips: the 200 AIGVDBench real val clips at their original resolution; the 320-720 px re-encodes of the same clips used in validation are not files on disk."
+  ]
+}

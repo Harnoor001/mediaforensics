@@ -9,7 +9,7 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
 DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
-# Face-swap ResNet (information only). Its weights (~171 MB) are not committed: put the
+# Face-swap ResNet. Its weights (~171 MB) are not committed: put the
 # exported folder here or point MF_FACESWAP_WEIGHTS_DIR at it (see docs/MODEL_CARD_FACESWAP.md).
 DEFAULT_FACESWAP_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "faceswap-ffpp-r101-v1"
 
@@ -43,6 +43,9 @@ class Settings:
     # The pixel-level edit detector runs when its weights exist and this is true.
     edit_detector: bool = True
     faceswap_weights_dir: Path = DEFAULT_FACESWAP_WEIGHTS_DIR
+    # Whether the face-swap score (photos and video) feeds the verdict. The default is the
+    # verdict gate's result (docs/evaluation/merge/gate.md); the score is shown either way.
+    faceswap_in_verdict: bool = False
     device: str = "auto"
     runtime: str = "auto"
     max_upload_mb: int = 25
@@ -67,6 +70,7 @@ class Settings:
             faceswap_weights_dir=(
                 Path(faceswap_weights) if faceswap_weights else base.faceswap_weights_dir
             ),
+            faceswap_in_verdict=_env_bool("MF_FACESWAP_IN_VERDICT", base.faceswap_in_verdict),
             device=os.environ.get("MF_DEVICE", base.device),
             runtime=os.environ.get("MF_RUNTIME", base.runtime),
             max_upload_mb=_env_int("MF_MAX_UPLOAD_MB", base.max_upload_mb),

@@ -82,7 +82,8 @@ class FaceTrack(BaseModel):
         default=None,
         description=(
             "Face-swap detector: mean P(swapped) over the track's scored face crops. "
-            "Information only; null when the detector is not installed or failed."
+            "Part of the verdict only when MF_FACESWAP_IN_VERDICT is on; null when the "
+            "detector is not installed or failed."
         ),
     )
     thumbnail_jpeg: str | None = None
@@ -108,7 +109,10 @@ class VideoAnalysisResult(BaseAnalysis):
     )
     soundtrack: AudioModelScore | None = Field(
         default=None,
-        description="Audio detector on the soundtrack (information only, not in the verdict).",
+        description=(
+            "Audio detector on the soundtrack; part of the verdict only when "
+            "MF_SOUNDTRACK_IN_VERDICT is on."
+        ),
     )
     soundtrack_note: str | None = Field(
         default=None, description="Why the soundtrack was not scored, when it was not."

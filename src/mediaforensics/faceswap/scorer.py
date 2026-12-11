@@ -14,7 +14,8 @@ The weights directory holds ``config.json`` (``arch``, ``crop.margin``, ``crop.s
 loadable with ``torch.load(..., weights_only=True)``). The weights are not shipped with
 the package; when they are missing :meth:`FaceSwapScorer.from_dir` returns ``None``.
 
-The score is information only: it never changes a verdict.
+The score feeds the verdict only when ``MF_FACESWAP_IN_VERDICT`` is on
+(:func:`mediaforensics.fusion.face_swap_gated`); otherwise it is information only.
 """
 
 from __future__ import annotations

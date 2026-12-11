@@ -12,6 +12,7 @@ log-odds, and signed or embedded declarations of AI use decide on their own.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.fusion import (
@@ -19,9 +20,14 @@ from mediaforensics.fusion import (
     DECLARED_GENERATED,
     DECLARED_SCORE_FLOOR,
     EVIDENCE_LOGIT,
+    GATED_IN,
+    GATED_OUT,
     MAX_SHIFT_AI,
     MAX_SHIFT_AUTHENTIC,
     FusionResult,
+    GatedScore,
+    gated_scores,
+    gated_unsure,
 )
 from mediaforensics.schemas import VERDICT_LABELS, Evidence, Verdict
 from mediaforensics.video.schemas import VideoModelScore
@@ -87,8 +93,12 @@ def face_evidence(model: VideoModelScore, tracks: int) -> Evidence:
     )
 
 
-def soundtrack_evidence(score: AudioModelScore) -> Evidence:
-    """The soundtrack's audio-detector score, shown for information (not yet part of fusion)."""
+def soundtrack_evidence(score: AudioModelScore, in_verdict: bool = False) -> Evidence:
+    """The soundtrack's audio-detector score.
+
+    Information only unless ``MF_SOUNDTRACK_IN_VERDICT`` is on (``in_verdict``); then it is
+    moderate evidence and its score enters the fusion (:func:`soundtrack_gated`).
+    """
     p = score.probability_ai
     if p >= score.band_high:
         direction = "ai"
@@ -102,19 +112,38 @@ def soundtrack_evidence(score: AudioModelScore) -> Evidence:
         title=f"Audio detector rates the soundtrack {p:.0%} likely synthetic",
         detail=(
             f"{score.name} v{score.version} on {score.analysed_s:.1f} s of the video's audio. "
-            "Shown for information only; it does not change the video verdict."
+            + (GATED_IN if in_verdict else GATED_OUT)
         ),
         direction=direction,
-        strength="info",
+        strength="moderate" if in_verdict else "info",
+    )
+
+
+def soundtrack_gated(score: AudioModelScore) -> GatedScore:
+    """The soundtrack's audio-detector score as a verdict input."""
+    return GatedScore(
+        label="audio detector on the soundtrack",
+        probability=score.probability_ai,
+        band_low=score.band_low,
+        band_high=score.band_high,
+        verdict=Verdict.LIKELY_AI_EDITED,
+        finding=(
+            f"The audio detector rates the soundtrack {score.probability_ai:.0%} likely "
+            "synthetic speech, while the picture alone does not look generated. This pattern "
+            "fits real footage with a cloned or generated voice dubbed over it. No signed "
+            "provenance confirms it, so treat it as an indication rather than proof."
+        ),
     )
 
 
 def face_swap_evidence(
-    probabilities: list[float], crops: int, threshold: float, name: str
+    probabilities: list[float], crops: int, threshold: float, name: str, in_verdict: bool = False
 ) -> Evidence:
-    """The face-swap detector's most suspicious face track, for information (not in fusion).
+    """The face-swap detector's most suspicious face track.
 
-    ``probabilities`` holds one mean P(swapped) per scored track.
+    ``probabilities`` holds one mean P(swapped) per scored track. Information only unless
+    ``MF_FACESWAP_IN_VERDICT`` is on (``in_verdict``); then it is moderate evidence and its
+    score enters the fusion (:func:`mediaforensics.fusion.face_swap_gated`).
     """
     p = max(probabilities)
     return Evidence(
@@ -125,10 +154,10 @@ def face_swap_evidence(
             f"{name}: a ResNet face classifier trained on FaceForensics++ face swaps and "
             f"re-enactments, averaged over {crops} face crop(s) from {len(probabilities)} "
             f"tracked face(s). Its threshold is {threshold:.0%}; it is weak on face-swap tools "
-            "it was not trained on. Shown for information only; it does not change the verdict."
+            "it was not trained on. " + (GATED_IN if in_verdict else GATED_OUT)
         ),
         direction="ai" if p >= threshold else "neutral",
-        strength="info",
+        strength="moderate" if in_verdict else "info",
     )
 
 
@@ -136,13 +165,17 @@ def fuse_video(
     model: VideoModelScore | None,
     evidence: list[Evidence],
     face_model: VideoModelScore | None = None,
+    gated: Sequence[GatedScore] = (),
 ) -> FusionResult:
-    file_evidence = [e for e in evidence if e.source not in ("model", "video")]
+    """``gated`` holds the newer scores whose ``MF_*_IN_VERDICT`` setting is on."""
+    # Detector items (model, video, and the soundtrack's audio score) never shift the log-odds.
+    file_evidence = [e for e in evidence if e.source not in ("model", "video", "audio")]
     shift = sum(EVIDENCE_LOGIT.get((e.direction, e.strength), 0.0) for e in file_evidence)
     shift = max(MAX_SHIFT_AUTHENTIC, min(MAX_SHIFT_AI, shift))
     score_v = _fused(model, shift)
     score_f = _fused(face_model, shift)
-    scores = [s for s in (score_v, score_f) if s is not None]
+    g_scored = gated_scores(gated, shift)
+    scores = [s for s in (score_v, score_f) if s is not None] + [s for _, s in g_scored]
     score = max(scores) if scores else _sigmoid(shift)
 
     strong = [e for e in file_evidence if e.strength == "strong"]
@@ -157,6 +190,8 @@ def fuse_video(
     f_high = face_model is not None and score_f is not None and score_f >= face_model.band_high
     v_low = model is not None and score_v is not None and score_v <= model.band_low
     f_low = face_model is None or (score_f is not None and score_f <= face_model.band_low)
+    g_high = [g for g, s in g_scored if s >= g.band_high]
+    g_unsure = gated_unsure(g_scored)
 
     if declared_gen:
         verdict = Verdict.AI_GENERATED
@@ -194,7 +229,10 @@ def fuse_video(
             "or lip-sync deepfake of a real person. No signed provenance confirms it, so treat "
             "it as a strong indication rather than proof."
         )
-    elif v_low and f_low:
+    elif g_high:
+        verdict = g_high[0].verdict
+        summary = f"{g_high[0].finding} {detectors}"
+    elif v_low and f_low and not g_unsure:
         verdict = Verdict.NO_AI_INDICATORS
         summary = (
             f"Neither detector found signs of AI generation or face manipulation "
@@ -215,14 +253,17 @@ def fuse_video(
                 f"the face detector is unsure ({pf}, between {face_model.band_low:.0%} and "
                 f"{face_model.band_high:.0%})"
             )
+        parts += g_unsure
         summary = (
             "The evidence is not strong enough either way: "
             + ("; ".join(parts) or detectors)
             + ". Some real videos land here, and so do clips from generators the detector "
             "has not seen."
         )
-    raw_high = (model is not None and model.probability_ai >= model.band_high) or (
-        face_model is not None and face_model.probability_ai >= face_model.band_high
+    raw_high = (
+        (model is not None and model.probability_ai >= model.band_high)
+        or (face_model is not None and face_model.probability_ai >= face_model.band_high)
+        or any(g.probability >= g.band_high for g in gated)
     )
     if supports_real and raw_high:
         summary += " Note: device metadata conflicts with the detector score."

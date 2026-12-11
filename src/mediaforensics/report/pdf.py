@@ -273,6 +273,9 @@ def build_pdf(result: AnalysisResult, image: Image.Image | None = None) -> bytes
             ),
         ]
 
+    if result.faces:
+        story += _faces_section(result, st, width)
+
     story.append(Paragraph("Evidence", st["h2"]))
     rows = [[Paragraph(h, st["cellb"]) for h in ("Source", "Finding", "Weight")]]
     for e in result.evidence:
@@ -337,6 +340,48 @@ def build_pdf(result: AnalysisResult, image: Image.Image | None = None) -> bytes
         onLaterPages=lambda c, d: _footer(c, d, result),
     )
     return buf.getvalue()
+
+
+def _faces_section(
+    result: AnalysisResult, st: dict[str, ParagraphStyle], width: float
+) -> list[Any]:
+    """Faces found in the photo with the face-swap detector's score (information only)."""
+    rows = [[Paragraph(h, st["cellb"]) for h in ("Face", "Position (x, y, w, h)", "Face swap")]]
+    for i, face in enumerate(result.faces, start=1):
+        thumb: Any = Paragraph(f"Face {i}", st["cell"])
+        if face.thumbnail_jpeg:
+            thumb = _rl_image(from_data_uri(face.thumbnail_jpeg), 18 * mm, 18 * mm)
+        rows.append(
+            [
+                thumb,
+                Paragraph(_safe(", ".join(str(v) for v in face.box) + " px"), st["cell"]),
+                Paragraph(_safe(f"{face.probability_face_swap:.0%} likely swapped"), st["cell"]),
+            ]
+        )
+    table = Table(rows, colWidths=(24 * mm, width - 74 * mm, 50 * mm), repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), PANEL),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.4, RULE),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    return [
+        Paragraph("Faces", st["h2"]),
+        table,
+        Paragraph(
+            _safe(
+                "Face-swap detector (ResNet trained on FaceForensics++), largest faces first. "
+                "Shown for information only; it does not change the verdict and is weak on "
+                "face-swap tools it was not trained on."
+            ),
+            st["small"],
+        ),
+    ]
 
 
 def _metadata_rows(meta: dict[str, Any]) -> list[tuple[str, str]]:

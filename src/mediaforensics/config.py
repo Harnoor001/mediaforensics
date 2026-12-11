@@ -9,6 +9,9 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
 DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
+# Face-swap ResNet (information only). Its weights (~160 MB) are not committed: put the
+# exported folder here or point MF_FACESWAP_WEIGHTS_DIR at it (see docs/MODEL_CARD_FACESWAP.md).
+DEFAULT_FACESWAP_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "faceswap-ffpp-r101-v1"
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -39,6 +42,7 @@ class Settings:
     edit_weights_dir: Path = DEFAULT_EDIT_WEIGHTS_DIR
     # The pixel-level edit detector runs when its weights exist and this is true.
     edit_detector: bool = True
+    faceswap_weights_dir: Path = DEFAULT_FACESWAP_WEIGHTS_DIR
     device: str = "auto"
     runtime: str = "auto"
     max_upload_mb: int = 25
@@ -54,11 +58,15 @@ class Settings:
         base = cls()
         weights = os.environ.get("MF_WEIGHTS_DIR")
         edit_weights = os.environ.get("MF_EDIT_WEIGHTS_DIR")
+        faceswap_weights = os.environ.get("MF_FACESWAP_WEIGHTS_DIR")
         data = os.environ.get("MF_DATA_DIR")
         return cls(
             weights_dir=Path(weights) if weights else base.weights_dir,
             edit_weights_dir=Path(edit_weights) if edit_weights else base.edit_weights_dir,
             edit_detector=_env_bool("MF_EDIT_DETECTOR", base.edit_detector),
+            faceswap_weights_dir=(
+                Path(faceswap_weights) if faceswap_weights else base.faceswap_weights_dir
+            ),
             device=os.environ.get("MF_DEVICE", base.device),
             runtime=os.environ.get("MF_RUNTIME", base.runtime),
             max_upload_mb=_env_int("MF_MAX_UPLOAD_MB", base.max_upload_mb),

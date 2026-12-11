@@ -247,6 +247,11 @@ def build_video_pdf(result: VideoAnalysisResult, poster: Image.Image | None = No
                     f", {t.probability_manipulated:.0%} likely manipulated"
                     if t.probability_manipulated is not None
                     else ", not scored"
+                )
+                + (
+                    f"; face-swap detector {t.probability_face_swap:.0%} (information only)"
+                    if t.probability_face_swap is not None
+                    else ""
                 ),
             )
             for t in result.faces

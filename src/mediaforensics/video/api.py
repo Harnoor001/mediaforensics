@@ -55,6 +55,7 @@ def create_router(ctx: ApiContext, analyzer: VideoAnalyzer | None = None) -> API
                     "loaded": current.detector is not None,
                     "face_detector": current.face_detector is not None,
                     "face_probe": current.face_scorer is not None,
+                    "face_swap": current.face_swap is not None,
                     "model_error": state["error"],
                 }
             )

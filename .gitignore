@@ -31,3 +31,6 @@ Thumbs.db
 
 # Logs written by scripts/compare
 /logs/
+
+# Face-swap weights (~170 MB, research-only data): never committed, see docs/MODEL_CARD_FACESWAP.md
+src/mediaforensics/weights/faceswap-*/

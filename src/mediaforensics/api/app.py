@@ -22,6 +22,7 @@ from mediaforensics import __version__, plugins
 from mediaforensics.analyzer import Analyzer
 from mediaforensics.config import Settings
 from mediaforensics.errors import AnalysisError, FileTooLargeError
+from mediaforensics.faceswap import FaceSwapScorer
 from mediaforensics.imaging import decode, to_rgb
 from mediaforensics.report.pdf import build_pdf
 from mediaforensics.routing import UnsupportedMediaError, analyze_as, route_media
@@ -146,6 +147,16 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             raise HTTPException(status_code=503, detail="The model is still loading.")
         return current  # type: ignore[no-any-return]
 
+    def face_swap_status(current: Analyzer | None) -> dict[str, Any]:
+        loaded = bool(current and current.face_swap and current.face_detector)
+        if loaded:
+            status = "loaded"
+        elif not FaceSwapScorer.weights_present(settings.faceswap_weights_dir):
+            status = "missing weights"
+        else:
+            status = "not loaded"
+        return {"loaded": loaded, "status": status}
+
     @app.get("/api/health", tags=["service"])
     def health() -> dict[str, Any]:
         current = state["analyzer"]
@@ -154,6 +165,7 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
             "version": __version__,
             "model_loaded": bool(current and current.detector),
             "edit_detector_loaded": bool(current and current.edit_detector),
+            "face_swap": face_swap_status(current),
             "model_error": state["error"],
             "max_upload_mb": settings.max_upload_mb,
             "media": {"image": True, **{m: ctx.status.get(m, {}) for m in mounted}},

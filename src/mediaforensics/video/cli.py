@@ -81,6 +81,11 @@ def analyze(
                 console.print(
                     f"Face {t.track_id + 1}: {t.frames} frames, ~{t.mean_size_px:.0f}px"
                     + (f", {p:.1%} manipulated" if p is not None else ", not scored")
+                    + (
+                        f", face swap {t.probability_face_swap:.1%} (info)"
+                        if t.probability_face_swap is not None
+                        else ""
+                    )
                 )
         for e in result.evidence:
             console.print(f"  [{e.direction}/{e.strength}] {e.title}")

@@ -109,6 +109,29 @@ def soundtrack_evidence(score: AudioModelScore) -> Evidence:
     )
 
 
+def face_swap_evidence(
+    probabilities: list[float], crops: int, threshold: float, name: str
+) -> Evidence:
+    """The face-swap detector's most suspicious face track, for information (not in fusion).
+
+    ``probabilities`` holds one mean P(swapped) per scored track.
+    """
+    p = max(probabilities)
+    return Evidence(
+        source="model",
+        code="model.face_swap",
+        title=f"Face-swap detector rates the most suspicious face {p:.0%} likely swapped",
+        detail=(
+            f"{name}: a ResNet face classifier trained on FaceForensics++ face swaps and "
+            f"re-enactments, averaged over {crops} face crop(s) from {len(probabilities)} "
+            f"tracked face(s). Its threshold is {threshold:.0%}; it is weak on face-swap tools "
+            "it was not trained on. Shown for information only; it does not change the verdict."
+        ),
+        direction="ai" if p >= threshold else "neutral",
+        strength="info",
+    )
+
+
 def fuse_video(
     model: VideoModelScore | None,
     evidence: list[Evidence],

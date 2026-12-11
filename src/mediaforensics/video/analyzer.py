@@ -21,6 +21,7 @@ from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.errors import AnalysisError, ModelUnavailableError
 from mediaforensics.explain import to_data_uri
+from mediaforensics.faceswap import FaceSwapScorer, load_face_swap
 from mediaforensics.schemas import Evidence
 from mediaforensics.video.config import VideoSettings
 from mediaforensics.video.container import inspect_container
@@ -29,6 +30,7 @@ from mediaforensics.video.faces import FaceDetector, Track, detect_tracks, track
 from mediaforensics.video.frames import model_crops, to_batch
 from mediaforensics.video.fusion import (
     face_evidence,
+    face_swap_evidence,
     fuse_video,
     soundtrack_evidence,
     video_evidence,
@@ -134,11 +136,13 @@ class VideoAnalyzer:
         detector: VideoDetector | None,
         face_detector: FaceDetector | None = None,
         face_scorer: FaceScorer | None = None,
+        face_swap: FaceSwapScorer | None = None,
     ) -> None:
         self.settings = settings
         self.detector = detector
         self.face_detector = face_detector
         self.face_scorer = face_scorer
+        self.face_swap = face_swap
 
     @classmethod
     def from_settings(cls, settings: VideoSettings, load_model: bool = True) -> VideoAnalyzer:
@@ -165,7 +169,10 @@ class VideoAnalyzer:
             runtime=base.runtime,
         )
         detector = VideoDetector(probe, backbone, image_probe)
-        return cls(settings, detector, face_detector, load_face_scorer(settings, backbone))
+        face_swap = load_face_swap(base.faceswap_weights_dir) if face_detector else None
+        return cls(
+            settings, detector, face_detector, load_face_scorer(settings, backbone), face_swap
+        )
 
     def _times(self, duration: float) -> tuple[list[float], list[int]]:
         """All frame times to decode, and the indices of the video probe's frames."""
@@ -209,6 +216,24 @@ class VideoAnalyzer:
         except Exception:  # optional extra: never fail an otherwise successful analysis
             logger.warning("soundtrack scoring failed", exc_info=True)
             return None, "soundtrack check failed"
+
+    def _score_face_swap(self, frames: list[Image.Image], tracks: list[Track]) -> dict[int, float]:
+        """Mean face-swap P(fake) per track (largest tracks first, at most ``max_faces``),
+        over the same crops' frames as the face probe. Never raises."""
+        scorer = self.face_swap
+        if scorer is None or not tracks:
+            return {}
+        try:
+            chosen = sorted(tracks, key=lambda t: t.mean_size, reverse=True)[: scorer.max_faces]
+            out: dict[int, float] = {}
+            for track in chosen:
+                crops = [scorer.crop(frames[b.frame], b) for b in track.boxes]
+                if crops:
+                    out[track.track_id] = float(np.mean(scorer.score(crops)))
+            return out
+        except Exception:  # information only: never fail an analysis that worked
+            logger.warning("face-swap scoring failed", exc_info=True)
+            return {}
 
     def analyze(self, data: bytes, filename: str = "upload") -> VideoAnalysis:
         s = self.settings
@@ -339,6 +364,11 @@ class VideoAnalyzer:
                     )
                     evidence.insert(1, face_evidence(face_model, len(spans)))
 
+        swap_probs: dict[int, float] = {}
+        if self.face_swap is not None and scored:
+            t = time.perf_counter()
+            swap_probs = self._score_face_swap([images[i] for i in model_idx], scored)
+            timings["face_swap"] = (time.perf_counter() - t) * 1000
         faces = [
             FaceTrack(
                 track_id=tr.track_id,
@@ -349,6 +379,9 @@ class VideoAnalyzer:
                 detector_confidence=round(tr.mean_score, 3),
                 probability_manipulated=(
                     round(face_probs[tr.track_id], 4) if tr.track_id in face_probs else None
+                ),
+                probability_face_swap=(
+                    round(swap_probs[tr.track_id], 4) if tr.track_id in swap_probs else None
                 ),
                 thumbnail_jpeg=_thumb(
                     _face_thumb([images[i] for i in model_idx], tr), FACE_THUMB_SIDE
@@ -369,6 +402,16 @@ class VideoAnalyzer:
             )
 
         fused = fuse_video(model, evidence, face_model)
+        if self.face_swap is not None and swap_probs:  # after fusion: information only
+            n_crops = sum(len(tr.boxes) for tr in scored if tr.track_id in swap_probs)
+            evidence.append(
+                face_swap_evidence(
+                    list(swap_probs.values()),
+                    n_crops,
+                    self.face_swap.threshold,
+                    self.face_swap.name,
+                )
+            )
         soundtrack, soundtrack_note = self._score_soundtrack(loaded)
         if soundtrack is not None:  # after fusion: information only
             evidence.append(soundtrack_evidence(soundtrack))

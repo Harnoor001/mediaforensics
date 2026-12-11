@@ -6,7 +6,7 @@ import logging
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from PIL import Image
 
@@ -17,10 +17,14 @@ from mediaforensics.detectors.edit import EditDetection, PatchProbeDetector
 from mediaforensics.detectors.image import ClipProbeDetector, Detector
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.explain import overlay, to_data_uri
+from mediaforensics.faceswap import FaceSwapScorer, load_face_swap
 from mediaforensics.forensics import inspect_file
-from mediaforensics.fusion import edit_evidence, fuse, model_evidence
+from mediaforensics.fusion import edit_evidence, face_swap_evidence, fuse, model_evidence
 from mediaforensics.loading import load_image
-from mediaforensics.schemas import AnalysisResult, Evidence, ModelScore
+from mediaforensics.schemas import AnalysisResult, Evidence, FaceSwapResult, ModelScore
+
+if TYPE_CHECKING:
+    from mediaforensics.video.faces import FaceDetector
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +43,7 @@ LIMITATIONS = [
 _STRENGTH_ORDER = {"strong": 0, "moderate": 1, "weak": 2, "info": 3}
 # Detector evidence first, always in this order; file evidence after, strongest first.
 _MODEL_ORDER = {"model.score": 0, "model.edit_score": 1}
+FACE_THUMB_SIDE = 112
 
 
 class EditDetector(Protocol):
@@ -64,16 +69,35 @@ def load_edit_detector(settings: Settings, backbone: ClipBackbone) -> PatchProbe
     return PatchProbeDetector(probe, backbone)
 
 
+def load_photo_faces(settings: Settings) -> tuple[FaceDetector | None, FaceSwapScorer | None]:
+    """YuNet and the face-swap scorer, both or neither: faces are only looked for when the
+    face-swap weights are installed."""
+    scorer = load_face_swap(settings.faceswap_weights_dir)
+    if scorer is None:
+        return None, None
+    try:
+        from mediaforensics.video.faces import FaceDetector
+
+        return FaceDetector(), scorer
+    except (ImportError, FileNotFoundError) as exc:
+        logger.warning("face-swap scorer disabled: no face detector (%s)", exc)
+        return None, None
+
+
 class Analyzer:
     def __init__(
         self,
         settings: Settings,
         detector: Detector | None,
         edit_detector: EditDetector | None = None,
+        face_detector: FaceDetector | None = None,
+        face_swap: FaceSwapScorer | None = None,
     ) -> None:
         self.settings = settings
         self.detector = detector
         self.edit_detector = edit_detector
+        self.face_detector = face_detector
+        self.face_swap = face_swap
 
     @classmethod
     def from_settings(cls, settings: Settings, load_model: bool = True) -> Analyzer:
@@ -88,7 +112,44 @@ class Analyzer:
             runtime=settings.runtime,
         )
         detector = ClipProbeDetector(probe, backbone, max_crops=settings.max_crops)
-        return cls(settings, detector, load_edit_detector(settings, backbone))
+        face_detector, face_swap = load_photo_faces(settings)
+        return cls(
+            settings, detector, load_edit_detector(settings, backbone), face_detector, face_swap
+        )
+
+    def _score_faces(self, rgb: Image.Image) -> list[FaceSwapResult]:
+        """Face-swap score of each face (largest first, at most ``max_faces``); never raises."""
+        if self.face_detector is None or self.face_swap is None:
+            return []
+        scorer = self.face_swap
+        try:
+            boxes = self.face_detector.detect(rgb)
+            boxes = sorted(boxes, key=lambda b: b.box[2] * b.box[3], reverse=True)
+            boxes = boxes[: scorer.max_faces]
+            if not boxes:
+                return []
+            crops = [scorer.crop(rgb, b) for b in boxes]
+            probs = scorer.score(crops)
+            faces = []
+            for box, crop, p in zip(boxes, crops, probs, strict=True):
+                thumb = crop.copy()
+                thumb.thumbnail((FACE_THUMB_SIDE, FACE_THUMB_SIDE))
+                faces.append(
+                    FaceSwapResult(
+                        box=(
+                            round(box.box[0]),
+                            round(box.box[1]),
+                            round(box.box[2]),
+                            round(box.box[3]),
+                        ),
+                        probability_face_swap=round(float(p), 4),
+                        thumbnail_jpeg=to_data_uri(thumb.convert("RGB"), fmt="JPEG"),
+                    )
+                )
+            return faces
+        except Exception:  # information only: never fail an analysis that worked
+            logger.warning("face-swap scoring failed", exc_info=True)
+            return []
 
     def analyze(
         self, data: bytes, filename: str = "upload", explain: bool = False
@@ -156,6 +217,15 @@ class Analyzer:
                 edit_heatmap_uri = to_data_uri(overlay(loaded.rgb, edit.heatmap))
 
         fused = fuse(model, evidence, edit_model)
+        faces: list[FaceSwapResult] = []
+        if self.face_swap is not None and self.face_detector is not None:
+            t2 = time.perf_counter()
+            faces = self._score_faces(loaded.rgb)
+            timings["face_swap"] = (time.perf_counter() - t2) * 1000
+            if faces:  # after fusion: information only
+                evidence.append(
+                    face_swap_evidence(faces, self.face_swap.threshold, self.face_swap.name)
+                )
         evidence.sort(
             key=lambda e: (_MODEL_ORDER.get(e.code, len(_MODEL_ORDER)), _STRENGTH_ORDER[e.strength])
         )
@@ -175,6 +245,7 @@ class Analyzer:
             metadata=report.fields,
             heatmap_png=heatmap_uri,
             edit_heatmap_png=edit_heatmap_uri,
+            faces=faces,
             timings_ms={k: round(v, 1) for k, v in timings.items()},
             limitations=LIMITATIONS,
         )

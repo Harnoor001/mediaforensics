@@ -78,6 +78,13 @@ class FaceTrack(BaseModel):
         default=None,
         description="Face-manipulation probe (face swap, lip-sync); null when not trained.",
     )
+    probability_face_swap: float | None = Field(
+        default=None,
+        description=(
+            "Face-swap detector: mean P(swapped) over the track's scored face crops. "
+            "Information only; null when the detector is not installed or failed."
+        ),
+    )
     thumbnail_jpeg: str | None = None
 
 

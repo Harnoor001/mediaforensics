@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from mediaforensics.schemas import VERDICT_LABELS, Evidence, ModelScore, Verdict
+from mediaforensics.schemas import VERDICT_LABELS, Evidence, FaceSwapResult, ModelScore, Verdict
 
 EVIDENCE_LOGIT: dict[tuple[str, str], float] = {
     ("ai", "strong"): 5.0,
@@ -96,6 +96,24 @@ def edit_evidence(model: ModelScore) -> Evidence:
         ),
         direction=direction,
         strength=strength,
+    )
+
+
+def face_swap_evidence(faces: list[FaceSwapResult], threshold: float, name: str) -> Evidence:
+    """The face-swap detector's most suspicious face, for information (not part of fusion)."""
+    p = max(f.probability_face_swap for f in faces)
+    return Evidence(
+        source="model",
+        code="model.face_swap",
+        title=f"Face-swap detector rates the most suspicious face {p:.0%} likely swapped",
+        detail=(
+            f"{name}: a ResNet face classifier trained on FaceForensics++ face swaps and "
+            f"re-enactments, run on {len(faces)} face(s) found in the photo. Its threshold is "
+            f"{threshold:.0%}; it is weak on face-swap tools it was not trained on. Shown for "
+            "information only; it does not change the verdict."
+        ),
+        direction="ai" if p >= threshold else "neutral",
+        strength="info",
     )
 
 

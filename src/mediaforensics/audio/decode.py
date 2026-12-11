@@ -63,6 +63,7 @@ FORMAT_NAMES: dict[str, str] = {
     "webm": "WebM/Matroska",
     "amr": "AMR",
     "asf": "ASF/WMA",
+    "avi": "AVI",
 }
 SOUNDFILE_FORMATS = {"wav", "flac", "ogg", "aiff"}
 # FFmpeg demuxer names for each container, so FFmpeg never has to guess.
@@ -77,6 +78,7 @@ AV_DEMUXERS: dict[str, str] = {
     "webm": "matroska,webm",
     "amr": "amr",
     "asf": "asf",
+    "avi": "avi",  # soundtracks of AVI videos only; audio uploads never sniff as AVI
 }
 LOSSLESS_CODECS = {"pcm", "flac", "alac", "wavpack", "ape", "tta", "mlp", "truehd"}
 

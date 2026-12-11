@@ -15,7 +15,7 @@ from PIL import Image
 from mediaforensics import __version__
 from mediaforensics.audio import SAMPLE_RATE
 from mediaforensics.audio.analyzer import score_waveform
-from mediaforensics.audio.decode import AudioTooLongError, _decode_av, sniff_format
+from mediaforensics.audio.decode import AudioTooLongError, _decode_av
 from mediaforensics.audio.preprocess import find_trim
 from mediaforensics.audio.schemas import AudioModelScore
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
@@ -54,6 +54,16 @@ from mediaforensics.video.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Video container label -> audio decoder container key (see audio.decode.AV_DEMUXERS).
+SOUNDTRACK_CONTAINERS: dict[str, str] = {
+    "mp4": "mp4",
+    "mov": "mp4",
+    "3gp": "mp4",
+    "webm": "webm",
+    "mkv": "webm",
+    "avi": "avi",
+}
 
 LIMITATIONS = [
     "Scores are probabilistic. The video detector was trained on public datasets of "
@@ -196,7 +206,9 @@ class VideoAnalyzer:
         if self.detector is None:  # --no-model: no neural network may run
             return None, "model not loaded"
         try:
-            container = sniff_format(loaded.raw)
+            # Demux with the container the video probe identified (AVI, and MOVs
+            # that do not start with ftyp, have no audio magic bytes).
+            container = SOUNDTRACK_CONTAINERS.get(loaded.probe.container.label)
             if container is None:
                 return None, "audio could not be decoded"
             try:

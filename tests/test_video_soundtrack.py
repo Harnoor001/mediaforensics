@@ -237,3 +237,60 @@ def test_no_model_skips_soundtrack(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert result.file.has_audio
     assert result.soundtrack is None
     assert result.soundtrack_note == "model not loaded"
+
+
+def _avi(audio: np.ndarray, seconds: float = 2.0) -> bytes:
+    """An AVI (MPEG-4 video, PCM audio): sniffed as RIFF...AVI, not as an audio format."""
+    buf = io.BytesIO()
+    out = av.open(buf, "w", format="avi")
+    vs: Any = out.add_stream("mpeg4", rate=12)
+    vs.width, vs.height, vs.pix_fmt = 160, 120, "yuv420p"
+    as_: Any = out.add_stream("pcm_s16le", rate=RATE)
+    as_.layout = "mono"
+    rng = np.random.default_rng(0)
+    base = rng.integers(0, 255, size=(120, 160, 3), dtype=np.uint8)
+    for i in range(int(seconds * 12)):
+        frame = av.VideoFrame.from_ndarray(np.roll(base, i * 3, axis=1), format="rgb24")
+        for p in vs.encode(frame):
+            out.mux(p)
+    for p in vs.encode():
+        out.mux(p)
+    pcm = (np.clip(audio, -1, 1) * 32767).astype(np.int16).reshape(1, -1)
+    for start in range(0, pcm.shape[1], 1024):
+        chunk = np.ascontiguousarray(pcm[:, start : start + 1024])
+        af = av.AudioFrame.from_ndarray(chunk, format="s16", layout="mono")
+        af.sample_rate = RATE
+        af.pts = start
+        for p in as_.encode(af):
+            out.mux(p)
+    for p in as_.encode():
+        out.mux(p)
+    out.close()
+    return buf.getvalue()
+
+
+def test_avi_soundtrack_scored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fake_scorer(0.9, seen))
+    data = _avi(_tone())
+    assert data[:4] == b"RIFF" and data[8:12] == b"AVI "
+    result = _analyzer(tmp_path).analyze(data, "a.avi").result
+    assert result.soundtrack_note is None
+    assert result.soundtrack is not None and result.soundtrack.probability_ai == 0.9
+    assert seen["rate"] == RATE and seen["n"] > RATE
+
+
+def test_mov_without_leading_ftyp_soundtrack_scored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A QuickTime file whose first box is not ftyp (older encoders): turn the
+    # ftyp box into a same-size free box, so every chunk offset stays valid.
+    data = bytearray(_mp4(_tone()))
+    assert data[4:8] == b"ftyp"
+    data[4:8] = b"free"
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr("mediaforensics.video.analyzer.score_waveform", _fake_scorer(0.9, seen))
+    result = _analyzer(tmp_path).analyze(bytes(data), "a.mov").result
+    assert result.soundtrack_note is None
+    assert result.soundtrack is not None and result.soundtrack.probability_ai == 0.9
+    assert seen["rate"] == RATE and seen["n"] > RATE

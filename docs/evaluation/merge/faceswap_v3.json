@@ -1,0 +1,185 @@
+{
+  "question": "Which face-swap weights should mediaforensics load: v1 (ffpp_large), v2 (ffpp_video16) or v3 (ffpp_video16_hn)?",
+  "chosen": "v3",
+  "weights": {
+    "v1": "faceswap-ffpp-r101-v1",
+    "v2": "faceswap-ffpp-r101-v2",
+    "v3": "faceswap-ffpp-r101-v3"
+  },
+  "v3_weights_sha256": "979296b641aefa52f95b4a5819138651cda0b33872719049644991a750efdb3a",
+  "v3_source_run": "runs_gpu/20261211-211517_colab-t4_ffpp_video_hn/runs/ffpp_video16_hn-resnet101",
+  "eval_rows": {
+    "ffpp_video16_hn": 21870,
+    "celebdf_v1": 1928,
+    "uadfv": 3099,
+    "dfdcp": 1584
+  },
+  "results": {
+    "v1": {
+      "ffpp_video16_hn": {
+        "video_auc": 0.8540028011204481,
+        "frame_auc": 0.7991920783645656,
+        "frame_eer": 0.2756944207836457,
+        "per_method_acc": {
+          "Deepfakes": 0.7465625,
+          "Face2Face": 0.7753125,
+          "FaceShifter": 0.135625,
+          "FaceSwap": 0.6890625,
+          "NeuralTextures": 0.4934375,
+          "real": 0.87,
+          "real_aigvd": 0.9172413793103448,
+          "real_celebv": 0.8852573018080667,
+          "real_photo": 0.9585635359116023
+        }
+      },
+      "celebdf_v1": {
+        "video_auc": 0.8105022831050228,
+        "frame_auc": 0.7481003852739727,
+        "frame_eer": 0.31761660143509457,
+        "per_method_acc": {
+          "Celeb-synthesis": 0.5188356164383562,
+          "real": 0.8177083333333334
+        }
+      },
+      "uadfv": {
+        "video_auc": 0.8408996251561849,
+        "frame_auc": 0.8077915473388011,
+        "frame_eer": 0.27202317584554103,
+        "per_method_acc": {
+          "fake": 0.4771115409413282,
+          "real": 0.8617571059431525
+        }
+      },
+      "dfdcp": {
+        "video_auc": 0.8153750000000001,
+        "frame_auc": 0.7715373210470937,
+        "frame_eer": 0.30681694990912856,
+        "per_method_acc": {
+          "method_A": 0.47733333333333333,
+          "method_B": 0.4318181818181818,
+          "real": 0.889873417721519
+        }
+      }
+    },
+    "v2": {
+      "ffpp_video16_hn": {
+        "video_auc": 0.9633424369747899,
+        "frame_auc": 0.9725006388415672,
+        "frame_eer": 0.0822663969335605,
+        "per_method_acc": {
+          "Deepfakes": 0.9328125,
+          "Face2Face": 0.92375,
+          "FaceShifter": 0.9371875,
+          "FaceSwap": 0.9446875,
+          "NeuralTextures": 0.7671875,
+          "real": 0.9546875,
+          "real_aigvd": 0.9344827586206896,
+          "real_celebv": 0.9401947148817803,
+          "real_photo": 0.8093922651933702
+        }
+      },
+      "celebdf_v1": {
+        "video_auc": 0.8514350945857796,
+        "frame_auc": 0.8001429488747553,
+        "frame_eer": 0.28338021852576645,
+        "per_method_acc": {
+          "Celeb-synthesis": 0.8236301369863014,
+          "real": 0.6101190476190477
+        }
+      },
+      "uadfv": {
+        "video_auc": 0.9804248229904207,
+        "frame_auc": 0.9550844083253782,
+        "frame_eer": 0.11907046716546962,
+        "per_method_acc": {
+          "fake": 0.9323017408123792,
+          "real": 0.8229974160206718
+        }
+      },
+      "dfdcp": {
+        "video_auc": 0.8578250000000001,
+        "frame_auc": 0.8271203328763193,
+        "frame_eer": 0.25568185441443736,
+        "per_method_acc": {
+          "method_A": 0.6853333333333333,
+          "method_B": 0.6590909090909091,
+          "real": 0.7835443037974683
+        }
+      }
+    },
+    "v3": {
+      "ffpp_video16_hn": {
+        "video_auc": 0.9935350140056022,
+        "frame_auc": 0.9775522306218059,
+        "frame_eer": 0.0708719122657581,
+        "per_method_acc": {
+          "Deepfakes": 0.9415625,
+          "Face2Face": 0.9328125,
+          "FaceShifter": 0.9109375,
+          "FaceSwap": 0.935625,
+          "NeuralTextures": 0.774375,
+          "real": 0.9271875,
+          "real_aigvd": 0.996551724137931,
+          "real_celebv": 0.9944367176634215,
+          "real_photo": 1.0
+        }
+      },
+      "celebdf_v1": {
+        "video_auc": 0.8131115459882583,
+        "frame_auc": 0.7664951789791259,
+        "frame_eer": 0.2958098907371168,
+        "per_method_acc": {
+          "Celeb-synthesis": 0.6061643835616438,
+          "real": 0.7805059523809523
+        }
+      },
+      "uadfv": {
+        "video_auc": 0.8854643898375676,
+        "frame_auc": 0.8496589680409572,
+        "frame_eer": 0.2278156378230599,
+        "per_method_acc": {
+          "fake": 0.723404255319149,
+          "real": 0.8449612403100775
+        }
+      },
+      "dfdcp": {
+        "video_auc": 0.8572500000000001,
+        "frame_auc": 0.8164580875553997,
+        "frame_eer": 0.26767847463571726,
+        "per_method_acc": {
+          "method_A": 0.352,
+          "method_B": 0.5,
+          "real": 0.9696202531645569
+        }
+      }
+    }
+  },
+  "gate_rise_pp_faceswap_in_verdict": {
+    "v1": {
+      "openfake_test_real": 0.5,
+      "portraits_test": 6.4,
+      "video_val_real": 6.0,
+      "celebv_test": 3.1,
+      "youtube_faces": 16.4
+    },
+    "v2": {
+      "openfake_test_real": 1.5,
+      "portraits_test": 22.4,
+      "video_val_real": 14.5,
+      "celebv_test": 2.4,
+      "youtube_faces": 27.7
+    },
+    "v3": {
+      "openfake_test_real": 0.0,
+      "portraits_test": 0.1,
+      "video_val_real": 0.0,
+      "celebv_test": 0.0,
+      "youtube_faces": 4.0
+    }
+  },
+  "gate_rule": "MF_FACESWAP_IN_VERDICT may default on only if every real set rises <= 1.0 pp",
+  "sources": [
+    "Ips-Hsk runs_gpu/20261211-211517_colab-t4_ffpp_video_hn/runs/compare/ffpp_video16_hn.json",
+    "gate.json (v3); v1 and v2 rises from the gate runs with those weights (v1: commit ca143e0 gate.json)"
+  ]
+}

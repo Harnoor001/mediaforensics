@@ -11,7 +11,7 @@ in the pages below is generated from the JSON next to it; do not edit them by ha
 | 3 | Port the audio score. | - | - | **Skipped**, because Task 2 kept the probe. |
 | 4 | Face swap: do the Ips-Hsk ResNet-101 models keep their AUC on YuNet crops, and which one? | [faceswap.md](faceswap.md) | [faceswap.json](faceswap.json) | **Port `ffpp_large-resnet101`.** On the FF++ test videos it scores 0.876 with YuNet crops against 0.862 native (bar 0.832). Ported in Task 7. |
 | 8 | Edit: is the Ips-Hsk MagicBrush ResNet-101 better than the image pipeline? | [edit.md](edit.md) | [edit.json](edit.json) | **Not ported.** It wins on 1 of 4 sets (MagicBrush); the rule needs 2. |
-| 9 | Should the face-swap score or the video soundtrack score feed the verdict? | [gate.md](gate.md) | [gate.json](gate.json) | **No, both default off.** Face swap raises real-file flags by up to +16.4 percentage points; the soundtrack by up to +2.4. The rule allows +1.0. |
+| 9 | Should the face-swap score or the video soundtrack score feed the verdict? | [gate.md](gate.md) | [gate.json](gate.json) | **No, both default off.** Face swap (v3) passes on four sets but raises real YouTube face-clip flags by +4.0 percentage points (v1: up to +16.4); the soundtrack by up to +2.4. The rule allows +1.0. |
 
 Tasks 1, 5, 6 and 7 (setup, the soundtrack score in video results, routing, and the
 face-swap port) have no head-to-head, so they have no page here.
@@ -24,11 +24,13 @@ face-swap port) have no head-to-head, so they have no page here.
   0.907 / 0.923 / 0.982 / 0.879 (In-the-Wild, Modern TTS, Fake-or-Real, ASVspoof 2019 LA
   eval; decision half). Only clips neither model trained on count.
 - **Face swap.** `src/mediaforensics/faceswap/` scores YuNet face crops with the
-  FF++-trained ResNet-101. The score is shown, not fused (see below). Model card:
+  ResNet-101 trained on FF++ videos plus real faces from outside FF++ (v3, which replaced
+  v1; comparison of v1, v2 and v3 in `faceswap_v3.md` / `faceswap_v3.json`). The score is
+  shown, not fused (see below). Model card:
   [MODEL_CARD_FACESWAP.md](../../MODEL_CARD_FACESWAP.md). Weights are not committed:
-  `Ips-Hsk/scripts/export_to_mediaforensics.py --what faceswap` writes them to
-  `D:/deepfake-data/mf-weights/faceswap-ffpp-r101-v1/`, and `MF_FACESWAP_WEIGHTS_DIR`
-  points at that folder.
+  `Ips-Hsk/scripts/export_faceswap_run.py` writes them to
+  `D:/deepfake-data/mf-weights/faceswap-ffpp-r101-v3/`, and `MF_FACESWAP_WEIGHTS_DIR`
+  points at that folder. `faceswap.md` / `faceswap.json` record the v1 crop check.
 - **Edit.** The image pipeline keeps its own edit detector (CLIP probe on native-resolution
   patches). Ips-Hsk's ResNet-101 reaches AUC 0.986 on MagicBrush against 0.795 for the
   pipeline, but loses on CocoGlide (0.615 against 0.664), OpenSDI SD1.5 (0.779 against
@@ -41,30 +43,29 @@ face-swap port) have no head-to-head, so they have no page here.
 
 ## Read the face-swap score with care
 
-On its own the face-swap detector rates a large share of **real** faces at or above its
-0.5 threshold ("50% likely swapped"). On the real files of the gate evaluation
-([gate.md](gate.md)):
+v3 rates few **real** faces at or above its 0.5 threshold ("50% likely swapped"), far
+fewer than v1. On the real files of the gate evaluation ([gate.md](gate.md)):
 
-| Real files | Face-swap score at or above 0.5 |
-|---|---|
-| YouTube face clips (AIGVDBench real, with a tracked face) | 30 of 177 (16.9%, about 17%) |
-| Real close-up photos of people (Open Images, held out) | 52 of 787 (6.6%, about 7%) |
+| Real files | v1 at or above 0.5 | v3 at or above 0.5 |
+|---|---|---|
+| YouTube face clips (AIGVDBench real, with a tracked face) | 30 of 177 (16.9%) | 7 of 177 (4.0%) |
+| Real close-up photos of people (Open Images, held out) | 52 of 787 (6.6%) | 1 of 787 (0.1%) |
 
-The score is uncalibrated outside FaceForensics++, where it was trained. Do not read it
-as proof that a face was swapped, even as information; that is also why it does not feed
-the verdict by default.
+The score is uncalibrated, and on face-swap sources it was not trained on it misses many
+fakes (see the model card). Do not read it as proof either way; the YouTube clips are also
+why it does not feed the verdict by default.
 
 ## Limits of the gate
 
 - The OpenFake Reddit real photos could not be gated: only their CLIP features were
   cached, the image files were never saved. The face-swap switch was left off on the sets
-  that were scored, which already break the rule.
+  that were scored, where YouTube faces already break the rule.
 - The soundtrack switch was in effect tested on one set. Of the three real video sets,
   only CelebV-HQ has soundtracks (127 of 127 scored). The AIGVDBench validation clips and
   the YouTube face clips have no audio track, so they show +0.0 pp trivially. On CelebV-HQ
   the soundtrack score raised real flags from 13.4% to 15.7% (+2.4 pp), which fails the rule.
 - Off and on are the same files with the same detector outputs: the on verdict re-runs the
-  fusion with the score as a gated input. A live re-analysis of 5 files per set with both
+  fusion with the score as a gated input. A live re-analysis of 3 files per set with both
   switches on matched the re-fused verdict every time.
 
 ## Reproducing

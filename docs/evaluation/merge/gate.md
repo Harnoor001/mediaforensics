@@ -10,19 +10,19 @@ The face-swap score (photos and video face tracks) and the video soundtrack's au
 
 | Setting | Set | Real files | Flagged, off | Flagged, on | Difference (pp) | Within 1.0 pp |
 |---|---|---|---|---|---|---|
-| `MF_FACESWAP_IN_VERDICT` | OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) | 400 | 1.2% (5) | 1.8% (7) | +0.5 | yes |
+| `MF_FACESWAP_IN_VERDICT` | OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) | 400 | 1.2% (5) | 1.2% (5) | +0.0 | yes |
 | `MF_FACESWAP_IN_VERDICT` | OpenFake Reddit, real photos | not on disk | - | - | - | - |
-| `MF_FACESWAP_IN_VERDICT` | Real close-up photos of people (Open Images, held out) | 787 | 3.8% (30) | 10.2% (80) | +6.4 | **no** |
-| `MF_FACESWAP_IN_VERDICT` | Real validation clips (AIGVDBench real, val split, 1080p) | 200 | 1.5% (3) | 7.5% (15) | +6.0 | **no** |
-| `MF_FACESWAP_IN_VERDICT` | CelebV-HQ real (test split) | 127 | 13.4% (17) | 16.5% (21) | +3.1 | **no** |
-| `MF_FACESWAP_IN_VERDICT` | YouTube faces (AIGVDBench real test clips with a face) | 177 | 2.3% (4) | 18.6% (33) | +16.4 | **no** |
+| `MF_FACESWAP_IN_VERDICT` | Real close-up photos of people (Open Images, held out) | 787 | 3.8% (30) | 3.9% (31) | +0.1 | yes |
+| `MF_FACESWAP_IN_VERDICT` | Real validation clips (AIGVDBench real, val split, 1080p) | 200 | 1.5% (3) | 1.5% (3) | +0.0 | yes |
+| `MF_FACESWAP_IN_VERDICT` | CelebV-HQ real (test split) | 127 | 13.4% (17) | 13.4% (17) | +0.0 | yes |
+| `MF_FACESWAP_IN_VERDICT` | YouTube faces (AIGVDBench real test clips with a face) | 177 | 2.3% (4) | 6.2% (11) | +4.0 | **no** |
 | `MF_SOUNDTRACK_IN_VERDICT` | Real validation clips (AIGVDBench real, val split, 1080p) | 200 | 1.5% (3) | 1.5% (3) | +0.0 | yes |
 | `MF_SOUNDTRACK_IN_VERDICT` | CelebV-HQ real (test split) | 127 | 13.4% (17) | 15.7% (20) | +2.4 | **no** |
 | `MF_SOUNDTRACK_IN_VERDICT` | YouTube faces (AIGVDBench real test clips with a face) | 177 | 2.3% (4) | 2.3% (4) | +0.0 | yes |
 
 ## Decision
 
-- `MF_FACESWAP_IN_VERDICT` default **off**: largest rise +16.4 pp on YouTube faces (AIGVDBench real test clips with a face). Not gated (no files on disk): reddit_real; the sets that were scored already keep it off, so these cannot change it.
+- `MF_FACESWAP_IN_VERDICT` default **off**: largest rise +4.0 pp on YouTube faces (AIGVDBench real test clips with a face). Not gated (no files on disk): reddit_real; the sets that were scored already keep it off, so these cannot change it.
 - `MF_SOUNDTRACK_IN_VERDICT` default **off**: largest rise +2.4 pp on CelebV-HQ real (test split).
 - `MF_EDIT_RESNET_IN_VERDICT`: not added; the edit ResNet was not ported (Task 8).
 - Either way every score stays visible in the JSON result and the PDF report; with the setting off its evidence item is `info`, with it on `moderate`.
@@ -31,14 +31,14 @@ The face-swap score (photos and video face tracks) and the video soundtrack's au
 
 | Set | Files on disk | Scored | Errors | Face-swap scored | Face swap >= threshold | Soundtrack scored | Re-fusion mismatches |
 |---|---|---|---|---|---|---|---|
-| OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) | 400 | 400 | 0 | 16 | 2 | - | 0 |
+| OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) | 400 | 400 | 0 | 16 | 0 | - | 0 |
 | OpenFake Reddit, real photos | 0 (only CLIP features were cached (`features/reddit`); the image files were streamed and never saved, so the face-swap detector has no pixels to score) | - | - | - | - | - | - |
-| Real close-up photos of people (Open Images, held out) | 787 | 787 | 0 | 680 | 52 | - | 0 |
-| Real validation clips (AIGVDBench real, val split, 1080p) | 200 | 200 | 0 | 104 | 12 | 0 | 0 |
-| CelebV-HQ real (test split) | 127 | 127 | 0 | 127 | 4 | 127 | 0 |
-| YouTube faces (AIGVDBench real test clips with a face) | 300 | 177 with a face, of 300 clips | 0 | 177 | 30 | 0 | 0 |
+| Real close-up photos of people (Open Images, held out) | 787 | 787 | 0 | 680 | 1 | - | 0 |
+| Real validation clips (AIGVDBench real, val split, 1080p) | 200 | 200 | 0 | 104 | 0 | 0 | 0 |
+| CelebV-HQ real (test split) | 127 | 127 | 0 | 127 | 0 | 127 | 0 |
+| YouTube faces (AIGVDBench real test clips with a face) | 300 | 177 with a face, of 300 clips | 0 | 177 | 7 | 0 | 0 |
 
-Live check: files re-analysed with both settings on, against the re-fused verdict: OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) 5/5; Real close-up photos of people (Open Images, held out) 5/5; Real validation clips (AIGVDBench real, val split, 1080p) 5/5; CelebV-HQ real (test split) 5/5; YouTube faces (AIGVDBench real test clips with a face) 5/5.
+Live check: files re-analysed with both settings on, against the re-fused verdict: OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files) 3/3; Real close-up photos of people (Open Images, held out) 3/3; Real validation clips (AIGVDBench real, val split, 1080p) 3/3; CelebV-HQ real (test split) 3/3; YouTube faces (AIGVDBench real test clips with a face) 3/3.
 
 ## Notes
 

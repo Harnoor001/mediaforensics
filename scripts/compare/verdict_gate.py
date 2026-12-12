@@ -39,10 +39,10 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path("D:/deepfake-data")
-CACHE_DIR = DATA / "features/merge"
+CACHE_DIR = DATA / "features/merge-faceswap-v3"
 OUT_DIR = ROOT / "docs/evaluation/merge"
 LOG = ROOT / "logs/verdict_gate-scoring.log"
-FACESWAP_WEIGHTS = DATA / "mf-weights/faceswap-ffpp-r101-v1"
+FACESWAP_WEIGHTS = DATA / "mf-weights/faceswap-ffpp-r101-v3"
 MAX_RISE_PP = 1.0
 FLAGGED = {"ai_generated", "ai_edited", "likely_ai_generated", "likely_ai_edited"}
 

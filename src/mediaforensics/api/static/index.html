@@ -4,116 +4,107 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MediaForensics</title>
-  <meta name="description" content="Detect AI-generated images with explainable evidence.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a78d6'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Check an image, video or audio file for signs of AI generation, with evidence and a PDF report.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141414'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='white' stroke-width='2.6'/%3E%3Cpath d='M19 19l6 6' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><circle cx="14" cy="14" r="7"/><path d="M19 19l6 6"/></svg>
-      <div>
-        <h1>MediaForensics</h1>
-        <p class="tagline">Detects AI-generated and AI-edited images, with explainable evidence</p>
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><circle cx="14" cy="14" r="6.5"/><path d="M19 19l6 6"/></svg>
+        <span>MediaForensics</span>
+      </a>
+      <div id="status" class="status" role="status" aria-live="polite">
+        <span class="dot"></span><span class="status-text">Connecting</span>
       </div>
-    </div>
-    <div id="model-status" class="status-pill" role="status" aria-live="polite">
-      <span class="dot"></span><span class="text">Connecting…</span>
     </div>
   </header>
 
-  <main class="layout">
-    <section class="card upload-card" aria-labelledby="upload-title">
-      <h2 id="upload-title" class="card-title">Image</h2>
+  <main class="wrap">
+    <section id="intro" class="intro">
+      <h1>Was this made by AI?</h1>
+      <p class="lede">Upload an image, a video or an audio clip. Each file is checked by the detectors for its type and by its file metadata, then given a verdict you can trace back to the evidence.</p>
+
       <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
-        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/tiff" hidden>
-        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-        <span class="drop-title">Drop an image here or <u>browse</u></span>
-        <span class="drop-hint">JPEG, PNG, WebP, GIF, BMP or TIFF · up to <span id="max-mb">25</span> MB</span>
+        <input id="file-input" type="file" hidden
+          accept="image/*,video/*,audio/*,.mkv,.avi,.wmv,.flac,.opus,.amr">
+        <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+        <span class="drop-title">Drop a file here, or <span class="link">choose one</span></span>
+        <span class="drop-kinds">
+          <span class="kind"><b>Image</b> JPEG, PNG, WebP, HEIC · <span data-limit="image">25</span> MB</span>
+          <span class="kind"><b>Video</b> MP4, MOV, WebM, MKV · <span data-limit="video">200</span> MB</span>
+          <span class="kind"><b>Audio</b> WAV, MP3, FLAC, M4A · <span data-limit="audio">50</span> MB</span>
+        </span>
       </label>
-
-      <div id="preview" class="preview" hidden>
-        <div class="preview-frame">
-          <img id="preview-img" alt="Uploaded image">
-          <img id="heatmap-img" alt="Content detector heatmap over the image" hidden>
-          <img id="editmap-img" alt="Pixel-level edit detector map over the image" hidden>
-        </div>
-        <div class="preview-controls">
-          <div class="segmented" role="group" aria-label="Image view">
-            <button type="button" id="view-original" class="seg active" aria-pressed="true">Original</button>
-            <button type="button" id="view-heatmap" class="seg" aria-pressed="false" disabled>Content</button>
-            <button type="button" id="view-editmap" class="seg" aria-pressed="false" disabled>Pixels</button>
-          </div>
-          <button type="button" id="reset" class="btn ghost">Analyze another</button>
-        </div>
-        <p id="heatmap-note" class="note" hidden>Warmer areas influenced the content detector's score most. This is an attribution map, not a precise map of edited pixels.</p>
-        <p id="editmap-note" class="note" hidden>Each region shows how AI-rendered the nearby pixels look to the edit detector (blue: camera-like, red: AI-like). Patches are sampled across the image, so the map is coarse.</p>
-        <dl id="file-facts" class="facts"></dl>
-      </div>
-
-      <label class="toggle">
-        <input id="explain" type="checkbox" checked>
-        <span>Compute heatmaps (adds a few seconds on CPU)</span>
-      </label>
+      <p class="fineprint">Files are analysed in memory and are not stored. The last results are kept briefly so their reports can be downloaded.</p>
     </section>
 
-    <section class="card result-card" aria-labelledby="result-title" aria-live="polite">
-      <h2 id="result-title" class="card-title">Analysis</h2>
-
-      <div id="empty" class="empty">
-        <ol class="steps">
-          <li><strong>File forensics.</strong> Reads C2PA Content Credentials, IPTC/XMP source type, EXIF and embedded generator parameters.</li>
-          <li><strong>Content detector.</strong> A CLIP ViT-L/14 probe looks at the whole image and flags scenes invented by a generator.</li>
-          <li><strong>Pixel-level edit detector.</strong> The same backbone scores patches at full resolution and flags real photos re-rendered by AI editors such as Gemini or ChatGPT.</li>
-          <li><strong>Verdict.</strong> Evidence is combined with documented weights into a verdict you can audit, plus a PDF report.</li>
-        </ol>
-        <p class="note">Images are analysed in memory and are not written to disk. Recent results are kept in memory so their reports can be downloaded.</p>
+    <section id="workspace" class="workspace" hidden>
+      <div class="pane media-pane">
+        <div class="pane-head">
+          <span id="media-kind" class="eyebrow">File</span>
+          <button type="button" id="reset" class="btn ghost small">New file</button>
+        </div>
+        <div id="media" class="media"></div>
+        <div id="view-switch" class="segmented" role="group" aria-label="Image view" hidden>
+          <button type="button" data-view="original" class="seg active" aria-pressed="true">Original</button>
+          <button type="button" data-view="heatmap" class="seg" aria-pressed="false">Content map</button>
+          <button type="button" data-view="editmap" class="seg" aria-pressed="false">Pixel map</button>
+        </div>
+        <p id="view-note" class="note" hidden></p>
+        <dl id="facts" class="facts"></dl>
       </div>
 
-      <div id="loading" class="loading" hidden>
-        <div class="spinner" aria-hidden="true"></div>
-        <p>Analysing… the first request can take a little longer while the model warms up.</p>
-      </div>
-
-      <div id="error" class="alert" role="alert" hidden></div>
-
-      <div id="result" hidden>
-        <div id="verdict" class="verdict">
-          <div class="verdict-label" id="verdict-label"></div>
-          <div class="verdict-score"><span id="verdict-score"></span><small id="verdict-caption">highest of the two detector scores</small></div>
-        </div>
-        <p id="summary" class="summary"></p>
-
-        <div id="meters"></div>
-        <div id="meter-legend" class="meter-legend" hidden>
-          <span><i class="sw sw-real"></i>No indication</span>
-          <span><i class="sw sw-mid"></i>Inconclusive</span>
-          <span><i class="sw sw-ai"></i>Likely AI</span>
+      <div class="pane result-pane" aria-live="polite">
+        <div id="loading" class="loading" hidden>
+          <div class="bar-loader"><span></span></div>
+          <p><span id="loading-text">Analysing</span> <span id="elapsed" class="mono muted"></span></p>
+          <p id="loading-note" class="note" hidden>Video can take a minute: frames, faces and the soundtrack are each checked.</p>
         </div>
 
-        <h3 class="section-title">Evidence</h3>
-        <ul id="evidence" class="evidence"></ul>
+        <div id="error" class="alert" role="alert" hidden></div>
 
-        <details class="details">
-          <summary>Metadata</summary>
-          <dl id="metadata" class="facts"></dl>
-        </details>
-        <details class="details">
-          <summary>Raw JSON</summary>
-          <pre id="raw-json"></pre>
-        </details>
+        <div id="result" hidden>
+          <div class="verdict" id="verdict">
+            <div>
+              <span class="eyebrow">Verdict</span>
+              <div id="verdict-label" class="verdict-label"></div>
+            </div>
+            <div class="verdict-score">
+              <span id="verdict-score" class="mono"></span>
+              <span class="eyebrow">score</span>
+            </div>
+          </div>
+          <div id="overall-scale"></div>
+          <p id="summary" class="summary"></p>
 
-        <div class="actions">
-          <a id="report-link" class="btn primary" href="#" download>Download PDF report</a>
-          <span id="timing" class="note"></span>
+          <h2 class="section">Detectors</h2>
+          <div id="detectors" class="detectors"></div>
+
+          <div id="extra"></div>
+
+          <h2 class="section">Evidence</h2>
+          <ul id="evidence" class="evidence"></ul>
+
+          <details id="limits-box" class="details" hidden>
+            <summary>Limitations</summary>
+            <ul id="limitations" class="plain-list"></ul>
+          </details>
+
+          <div class="actions">
+            <a id="report-link" class="btn primary" href="#" download>Download PDF report</a>
+            <button type="button" id="json-link" class="btn">Download JSON</button>
+            <span id="timing" class="note mono"></span>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>Results are probabilistic and can be wrong, especially for generators newer than the training data.</span>
-    <a href="/docs">API documentation</a>
+  <footer class="wrap footer">
+    <span>Research tool. Scores are statistical and can be wrong, especially for generators newer than the training data. Do not use a result as the sole basis for a decision about a person.</span>
+    <a href="/docs">API</a>
   </footer>
 
   <script src="/static/app.js" defer></script>

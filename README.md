@@ -203,7 +203,7 @@ Settings come from environment variables. Weights live in the package by default
 | `MF_EDIT_WEIGHTS_DIR` | `weights/clip-l14-edit-v1` | Edit probe; `MF_EDIT_DETECTOR=0` turns the edit detector off |
 | `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-l14-video-v1`, `weights/clip-l14-face-v1` | Video probe and face-track probe |
 | `MF_AUDIO_WEIGHTS_DIR` | `weights/xlsr300m-speech-probe-v1` | Audio probe |
-| `MF_FACESWAP_WEIGHTS_DIR` | `weights/faceswap-ffpp-r101-v3` | Face-swap ResNet-101 (171 MB, **not committed**); without it the face-swap score is skipped and everything else runs. Create it with `python Ips-Hsk/scripts/export_faceswap_run.py` (see docs/MODEL_CARD_FACESWAP.md) |
+| `MF_FACESWAP_WEIGHTS_DIR` | `weights/faceswap-ffpp-r101-v4` | Face-swap ResNet-101 (171 MB, **not committed**); without it the face-swap score is skipped and everything else runs. Create it with `python Ips-Hsk/scripts/export_faceswap_run.py` (see docs/MODEL_CARD_FACESWAP.md) |
 | `MF_FACESWAP_IN_VERDICT` | `0` | `1` makes the face-swap score `moderate` evidence in the verdict |
 | `MF_SOUNDTRACK_IN_VERDICT` | `0` | `1` makes the soundtrack's audio score part of the video verdict |
 | `MF_DEVICE`, `MF_RUNTIME`, `MF_NUM_THREADS` | `auto` | Torch device and runtime (`torch` or `openvino`) |

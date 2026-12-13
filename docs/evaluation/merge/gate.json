@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T23:14:41+00:00",
+  "generated": "2026-12-13T00:00:15+00:00",
   "rule": "a flag is on by default only if every gated set rises <= 1.0 pp",
   "flagged_verdicts": [
     "ai_edited",
@@ -9,7 +9,7 @@
   ],
   "decision": {
     "MF_FACESWAP_IN_VERDICT": {
-      "default": false,
+      "default": true,
       "sets": [
         "openfake_test_real",
         "portraits_test",
@@ -20,7 +20,7 @@
       "missing_sets": [
         "reddit_real"
       ],
-      "largest_rise_pp": 3.955,
+      "largest_rise_pp": 0.565,
       "largest_rise_set": "youtube_faces",
       "rule": "on only if every set rises <= 1.0 percentage point"
     },
@@ -87,7 +87,7 @@
       "errors": [],
       "refusion_mismatches": [],
       "with_face_swap_score": 680,
-      "face_swap_at_threshold": 1,
+      "face_swap_at_threshold": 0,
       "off": {
         "flagged": 30,
         "n": 787,
@@ -102,20 +102,18 @@
       "gates": {
         "MF_FACESWAP_IN_VERDICT": {
           "on": {
-            "flagged": 31,
+            "flagged": 30,
             "n": 787,
-            "pct": 3.939
+            "pct": 3.812
           },
-          "rise_pp": 0.127,
+          "rise_pp": 0.0,
           "verdicts_on": {
             "inconclusive": 148,
-            "likely_ai_edited": 8,
+            "likely_ai_edited": 7,
             "likely_ai_generated": 23,
-            "no_ai_indicators": 608
+            "no_ai_indicators": 609
           },
-          "newly_flagged": [
-            "portraits\\openimages\\test-7fce3e566a3e1148.jpg"
-          ]
+          "newly_flagged": []
         }
       }
     },
@@ -127,7 +125,7 @@
       "errors": [],
       "refusion_mismatches": [],
       "with_face_swap_score": 104,
-      "face_swap_at_threshold": 0,
+      "face_swap_at_threshold": 1,
       "off": {
         "flagged": 3,
         "n": 200,
@@ -141,17 +139,20 @@
       "gates": {
         "MF_FACESWAP_IN_VERDICT": {
           "on": {
-            "flagged": 3,
+            "flagged": 4,
             "n": 200,
-            "pct": 1.5
+            "pct": 2.0
           },
-          "rise_pp": 0.0,
+          "rise_pp": 0.5,
           "verdicts_on": {
             "inconclusive": 16,
+            "likely_ai_edited": 1,
             "likely_ai_generated": 3,
-            "no_ai_indicators": 181
+            "no_ai_indicators": 180
           },
-          "newly_flagged": []
+          "newly_flagged": [
+            "video\\raw\\aigvd\\aigvd-real\\yjMb9zT_oqk_37_0to110.mp4"
+          ]
         },
         "MF_SOUNDTRACK_IN_VERDICT": {
           "on": {
@@ -240,7 +241,7 @@
       "errors": [],
       "refusion_mismatches": [],
       "with_face_swap_score": 177,
-      "face_swap_at_threshold": 7,
+      "face_swap_at_threshold": 1,
       "off": {
         "flagged": 4,
         "n": 177,
@@ -255,24 +256,18 @@
       "gates": {
         "MF_FACESWAP_IN_VERDICT": {
           "on": {
-            "flagged": 11,
+            "flagged": 5,
             "n": 177,
-            "pct": 6.215
+            "pct": 2.825
           },
-          "rise_pp": 3.955,
+          "rise_pp": 0.565,
           "verdicts_on": {
             "inconclusive": 10,
-            "likely_ai_edited": 8,
+            "likely_ai_edited": 2,
             "likely_ai_generated": 3,
-            "no_ai_indicators": 156
+            "no_ai_indicators": 162
           },
           "newly_flagged": [
-            "video\\raw\\aigvd\\aigvd-real\\2qwzLiFtbWY_36_186to537.mp4",
-            "video\\raw\\aigvd\\aigvd-real\\97Ccf8Jihxw_52_0to167.mp4",
-            "video\\raw\\aigvd\\aigvd-real\\BkJ7bJjtJYM_55_26to679.mp4",
-            "video\\raw\\aigvd\\aigvd-real\\fNtXVL2nHcs_2_38to141.mp4",
-            "video\\raw\\aigvd\\aigvd-real\\Ksh_HbhKVE8_2_391to561.mp4",
-            "video\\raw\\aigvd\\aigvd-real\\qymhyJ5E5bI_54_46to293.mp4",
             "video\\raw\\aigvd\\aigvd-real\\yXYZcnlxqJo_7_86to215.mp4"
           ]
         },

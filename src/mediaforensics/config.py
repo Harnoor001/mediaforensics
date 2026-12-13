@@ -11,7 +11,7 @@ DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
 DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
 # Face-swap ResNet. Its weights (~171 MB) are not committed: put the
 # exported folder here or point MF_FACESWAP_WEIGHTS_DIR at it (see docs/MODEL_CARD_FACESWAP.md).
-DEFAULT_FACESWAP_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "faceswap-ffpp-r101-v3"
+DEFAULT_FACESWAP_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "faceswap-ffpp-r101-v4"
 
 
 def _env_bool(name: str, default: bool) -> bool:

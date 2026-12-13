@@ -1,0 +1,157 @@
+{
+  "weights": {
+    "v3": "faceswap-ffpp-r101-v3",
+    "v4": "faceswap-ffpp-r101-v4"
+  },
+  "v4_sha256": "6ab074f01b27e3d18b14bd21eaf84d0714f8c70ed66039f7568dc9889973d3cc",
+  "source_run": "runs_gpu/20261212-220142_colab-t4_ffpp_video_v4/runs/ffpp_video16_p1024_hn-resnet101",
+  "training": "v3 fine-tuned 4 epochs on ffpp_video16_p1024_hn: FF++ c23 face crops cut from frames downscaled to the pipeline's 1024 px longest side, plus non-FF++ real faces (Open Images portraits, CelebV-HQ train, AIGVDBench real train), balanced per real and fake method, with random down-then-up resizing (p 0.5, 48-224 px) on every class.",
+  "video_auc_same_rows": {
+    "v3": {
+      "ffpp_video16_p1024_hn": 0.9921994382022471,
+      "celebdf_v1": 0.8131115459882583,
+      "uadfv": 0.8854643898375676,
+      "dfdcp": 0.8572500000000001
+    },
+    "v4": {
+      "ffpp_video16_p1024_hn": 0.9908609550561798,
+      "celebdf_v1": 0.8181669928245271,
+      "uadfv": 0.8775510204081632,
+      "dfdcp": 0.847825
+    }
+  },
+  "validation_auc_by_epoch_v4": [
+    0.9367,
+    0.9604,
+    0.9682,
+    0.9709
+  ],
+  "heldout_by_face_size": {
+    "note": "Ips-Hsk ffpp_video16_p1024_hn test split (crops cut from frames downscaled to 1024 px, as the video pipeline does); share of crops with P(face swap) >= 0.5",
+    "real_aigvd_youtube": {
+      "64-96px": [
+        0.194,
+        0.102
+      ],
+      "96-128px": [
+        0.123,
+        0.028
+      ],
+      "128-192px": [
+        0.014,
+        0.0
+      ],
+      "192px+": [
+        0.008,
+        0.0
+      ]
+    },
+    "real_ffpp": {
+      "64-96px": [
+        0.164,
+        0.137
+      ],
+      "96-128px": [
+        0.111,
+        0.09
+      ],
+      "128-192px": [
+        0.118,
+        0.08
+      ],
+      "192px+": [
+        0.077,
+        0.057
+      ]
+    },
+    "fake_recall": {
+      "64-96px": [
+        0.908,
+        0.801
+      ],
+      "96-128px": [
+        0.9,
+        0.864
+      ],
+      "128-192px": [
+        0.943,
+        0.912
+      ],
+      "192px+": [
+        0.887,
+        0.855
+      ]
+    },
+    "order": [
+      "v3",
+      "v4"
+    ]
+  },
+  "gate_faceswap": {
+    "openfake_test_real": {
+      "name": "OpenFake test, real photos (ImageNet + DOCCI; the 400 kept as original files)",
+      "n": 400,
+      "v3": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      },
+      "v4": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      }
+    },
+    "portraits_test": {
+      "name": "Real close-up photos of people (Open Images, held out)",
+      "n": 787,
+      "v3": {
+        "rise_pp": 0.127,
+        "face_swap_at_threshold": 1
+      },
+      "v4": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      }
+    },
+    "video_val_real": {
+      "name": "Real validation clips (AIGVDBench real, val split, 1080p)",
+      "n": 200,
+      "v3": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      },
+      "v4": {
+        "rise_pp": 0.5,
+        "face_swap_at_threshold": 1
+      }
+    },
+    "celebv_test": {
+      "name": "CelebV-HQ real (test split)",
+      "n": 127,
+      "v3": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      },
+      "v4": {
+        "rise_pp": 0.0,
+        "face_swap_at_threshold": 0
+      }
+    },
+    "youtube_faces": {
+      "name": "YouTube faces (AIGVDBench real test clips with a face)",
+      "n": 177,
+      "v3": {
+        "rise_pp": 3.955,
+        "face_swap_at_threshold": 7
+      },
+      "v4": {
+        "rise_pp": 0.565,
+        "face_swap_at_threshold": 1
+      }
+    }
+  },
+  "decision": {
+    "default_weights": "faceswap-ffpp-r101-v4",
+    "MF_FACESWAP_IN_VERDICT_default": false,
+    "reason": "v4 passes the gate (largest rise +0.565 pp); turning the score into the verdict is left to the project owner"
+  }
+}

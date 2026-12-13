@@ -844,7 +844,7 @@
     }
   },
   "sources": {
-    "v6_scores": "C:\\Users\\sharn\\OneDrive\\Desktop\\Ips-Hsk\\runs_gpu\\20261210-042347_kaggle-t4_audio_v6_scores\\runs\\audio-wav2vec2-ft-mlaad-real\\scores.csv.gz",
+    "v6_scores": "~/OneDrive/Desktop/Ips-Hsk/runs_gpu/20261210-042347_kaggle-t4_audio_v6_scores/runs/audio-wav2vec2-ft-mlaad-real/scores.csv.gz",
     "clips": "D:\\deepfake-data\\prepared_audio",
     "probe_cache": "D:\\deepfake-data\\features\\merge\\probe_audio.parquet"
   }

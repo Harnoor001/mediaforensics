@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -176,10 +177,26 @@ class FaceSwapScorer:
         return np.asarray(out, dtype=np.float64)
 
 
+_LOADED: dict[Path, FaceSwapScorer] = {}
+_LOAD_LOCK = threading.Lock()
+
+
 def load_face_swap(path: Path) -> FaceSwapScorer | None:
-    """:meth:`FaceSwapScorer.from_dir`, but a broken install only logs a warning."""
+    """:meth:`FaceSwapScorer.from_dir`, but a broken install only logs a warning.
+
+    A loaded scorer is shared per weights folder, so the image and the video analyzer hold
+    one ResNet copy between them (inference only, no per-call state). A missing or broken
+    folder is not cached: installing the weights later takes effect on the next load.
+    """
+    key = Path(path).resolve()
     try:
-        return FaceSwapScorer.from_dir(path)
+        with _LOAD_LOCK:
+            if key not in _LOADED:
+                scorer = FaceSwapScorer.from_dir(path)
+                if scorer is None:
+                    return None
+                _LOADED[key] = scorer
+            return _LOADED[key]
     except Exception:  # optional extra: never stop the main detectors from loading
         logger.warning("face-swap scorer disabled: could not load %s", path, exc_info=True)
         return None

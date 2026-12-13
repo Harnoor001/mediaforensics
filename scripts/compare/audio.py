@@ -45,9 +45,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = Path("D:/deepfake-data/prepared_audio")
-V6_SCORES = Path(
-    "C:/Users/sharn/OneDrive/Desktop/Ips-Hsk/runs_gpu/20261210-042347_kaggle-t4_audio_v6_scores/"
-    "runs/audio-wav2vec2-ft-mlaad-real/scores.csv.gz"
+V6_SCORES = (
+    Path.home()
+    / "OneDrive/Desktop/Ips-Hsk/runs_gpu/20261210-042347_kaggle-t4_audio_v6_scores"
+    / "runs/audio-wav2vec2-ft-mlaad-real/scores.csv.gz"
 )
 CACHE = Path("D:/deepfake-data/features/merge/probe_audio.parquet")
 PROBE_CONFIG = ROOT / "src/mediaforensics/weights/xlsr300m-speech-probe-v1/config.json"
@@ -62,6 +63,16 @@ OUT_DIR = ROOT / "docs/evaluation/merge"
 LOG = ROOT / "logs/audio-scoring.log"
 
 SEED = 0
+
+
+def _home_relative(path: Path) -> str:
+    """Show a path under the home folder as ~/..., so reports carry no user name."""
+    try:
+        return "~/" + path.resolve().relative_to(Path.home().resolve()).as_posix()
+    except ValueError:
+        return str(path)
+
+
 PROBE_THRESHOLD = 0.351
 V6_THRESHOLD = 0.5
 AUC_MARGIN = 0.01
@@ -786,7 +797,7 @@ def main(argv: list[str] | None = None) -> int:
             "sets": sens_sets,
         },
         "sources": {
-            "v6_scores": str(args.v6_scores),
+            "v6_scores": _home_relative(args.v6_scores),
             "clips": str(args.data_root),
             "probe_cache": str(args.cache),
         },

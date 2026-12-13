@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
@@ -163,3 +165,33 @@ def test_cli_same_stem_reports_do_not_overwrite(tmp_path: Path) -> None:
     pdfs = sorted(p.name for p in reports.iterdir())
     assert pdfs == ["clip.mp4-report.pdf", "clip.wav-report.pdf"]
     assert all((reports / n).read_bytes().startswith(b"%PDF") for n in pdfs)
+
+
+def test_ogg_with_video_stream_is_video() -> None:
+    import av
+
+    buf = io.BytesIO()
+    with av.open(buf, "w", format="ogg") as out:
+        stream = out.add_stream("libvpx", rate=10)
+        stream.width, stream.height, stream.pix_fmt = 64, 48, "yuv420p"
+        for i in range(5):
+            frame = av.VideoFrame.from_ndarray(
+                np.full((48, 64, 3), i * 40, np.uint8), format="rgb24"
+            )
+            for packet in stream.encode(frame):
+                out.mux(packet)
+        for packet in stream.encode():
+            out.mux(packet)
+    assert detect_media_type(buf.getvalue(), "clip.ogv") == "video"
+
+
+def test_cli_missing_package_names_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from mediaforensics.video import analyzer as video_analyzer
+
+    def no_av(*_a: object, **_k: object) -> None:
+        raise ImportError("No module named 'av'", name="av")
+
+    monkeypatch.setattr(video_analyzer, "load_video", no_av)
+    (tmp_path / "c.mp4").write_bytes(_mp4(None))
+    result = runner.invoke(cli_app, ["analyze", str(tmp_path / "c.mp4"), "--no-model"])
+    assert "missing package 'av'" in " ".join(result.output.split())

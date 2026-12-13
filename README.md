@@ -182,20 +182,24 @@ curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
 | Soundtrack | video with audio | Audio detector run on the video's soundtrack (`soundtrack` in the result) | the audio probe | **no, information only** (`MF_SOUNDTRACK_IN_VERDICT`, off) | [video](docs/VIDEO.md) |
 
 The face-swap and soundtrack scores are in the JSON and the PDF report whether or not
-they feed the verdict. They were tested against the existing real sets
-([docs/evaluation/merge/](docs/evaluation/merge/README.md)): either one raised the share
-of real files flagged by more than the 1.0 percentage point allowed, so both are off
-by default. The Ips-Hsk audio v6 and edit ResNet were also tested head-to-head and not
-adopted; the same page has the numbers.
+they feed the verdict. Both were tested against the existing real sets
+([docs/evaluation/merge/](docs/evaluation/merge/README.md)), with the rule that a score
+may enter the verdict only if no real set's share of flagged files rises by more than
+1.0 percentage point. The face-swap score (v4) passes, at +0.6 points at most, but stays
+off by default until the project owner decides to turn it on. The soundtrack score fails
+(+2.4 points on CelebV-HQ) and stays off. The Ips-Hsk audio v6 and edit ResNet were also
+tested head-to-head and not adopted; the same page has the numbers.
 
-**Read the face-swap score with care.** On its own it rates about 17% of real YouTube
-face clips (30 of 177) and about 7% of real close-up photos of people (52 of 787) as
-50% or more likely swapped. It is uncalibrated outside the data it was trained on, so
-do not treat it as proof, even as information.
+**Read the face-swap score with care.** On its own it rates 1 of 177 real YouTube face
+clips (0.6%) and none of 787 real close-up photos of people as 50% or more likely
+swapped. It catches FaceForensics++-style swaps well (video AUC 0.99 on the FF++ test),
+but it is weaker on swap methods it was not trained on: video AUC 0.82 on Celeb-DF v1, 0.85
+on the DFDC preview and 0.88 on UADFV. Do not treat it as proof either way.
 
 ## Configuration
 
-Settings come from environment variables. Weights live in the package by default.
+Settings come from environment variables. Weights live in the package by default, except
+the face-swap weights, which are not committed (see `MF_FACESWAP_WEIGHTS_DIR` below).
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -340,15 +344,18 @@ docs/evaluation/merge/   head-to-head results from merging the Ips-Hsk prototype
   and AI filters re-render pixels too and can trigger it; small edits pasted
   into an otherwise untouched photo (classic inpainting in Photoshop) may be
   missed.
-- The face-swap score is information only and is not calibrated outside its
-  training data: about 17% of real YouTube face clips and about 7% of real
-  close-up photos get 50% or more. Do not read it as proof of a swap.
+- The face-swap score is information only by default and is not calibrated
+  outside its training data. It rarely flags real faces (0.6% of real YouTube
+  face clips, none of 787 real close-ups), but it misses many swaps made with
+  methods outside FaceForensics++ (video AUC 0.82 on Celeb-DF v1, 0.85 on the DFDC
+  preview). A low score does not mean a face is genuine.
 - Do not use the output as the sole basis for decisions about people.
 
 ## Roadmap
 
-- A calibrated face-swap score that is safe to use in the verdict (the current one
-  flags too many real faces; see [docs/evaluation/merge/](docs/evaluation/merge/README.md)).
+- A face-swap score that generalises beyond FaceForensics++: train on more swap
+  methods and test on a method held out of training (the current v4 already passes
+  the real-file gate; see [docs/evaluation/merge/](docs/evaluation/merge/README.md)).
 - Audio: wav2vec2/WavLM front end + AASIST (ASVspoof 5, In-the-Wild) as an alternative
   to the current probe.
 - Evaluation on Deepfake-Eval-2024 (gated; needs the authors' approval).

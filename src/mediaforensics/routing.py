@@ -30,7 +30,7 @@ IMAGE_EXTENSIONS = frozenset(
     {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".avif"}
 )
 # Containers that can hold either kind, so a stream check decides.
-_AMBIGUOUS = frozenset({"mp4", "webm", "asf"})
+_AMBIGUOUS = frozenset({"mp4", "webm", "asf", "ogg"})
 
 
 class UnsupportedMediaError(AnalysisError):

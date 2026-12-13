@@ -126,9 +126,11 @@ def analyze(
         except AnalysisError as exc:
             console.print(f"[red]{path.name}: {exc.message}[/]")
             continue
-        except ImportError:  # the media's optional extra (PyAV, soundfile, ...) is missing
+        except ImportError as exc:  # the media's optional extra (PyAV, soundfile, ...) is missing
+            missing = f" (missing package '{exc.name}')" if exc.name else f" ({exc})"
             console.print(
-                f"[red]{path.name}: {media} support is not installed: install the {media} extra[/]"
+                f"[red]{path.name}: {media} support is not installed{missing}: "
+                f"install the {media} extra[/]"
             )
             continue
         results.append(result)

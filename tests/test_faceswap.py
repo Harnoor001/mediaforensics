@@ -211,3 +211,10 @@ def test_face_detector_error_disables_photo_face_swap(
     assert a.face_detector is None and a.face_swap is None
     assert loads == []  # the detector is built first, so the 170 MB scorer is never loaded
     assert a.analyze(jpeg_bytes(noise_image()), "a.jpg").faces == []
+
+
+def test_load_face_swap_shares_one_model_per_folder(swap_dir: Path) -> None:
+    from mediaforensics.faceswap.scorer import load_face_swap
+
+    # The image and the video analyzer both call this; one 170 MB ResNet-101 must serve both.
+    assert load_face_swap(swap_dir) is load_face_swap(swap_dir)

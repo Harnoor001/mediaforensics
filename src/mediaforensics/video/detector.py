@@ -3,6 +3,9 @@
 * :class:`VideoDetector`: the video probe (a calibrated logistic regression
   on aggregated frame features) and, for comparison, the bundled still-image
   probe averaged over the same frames.
+* :class:`FusedVideoDetector`: the video probe fused with the fine-tuned Community
+  Forensics frame model (:mod:`mediaforensics.video.commfor`); used when the video
+  weights directory holds a ``fusion.json``.
 * :class:`FaceScorer`: the face-manipulation probe on aligned face crops of
   each tracked face.
 
@@ -11,11 +14,14 @@ Both share one :class:`~mediaforensics.detectors.backbone.ClipBackbone`.
 
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
+from PIL import Image
 
 from mediaforensics.detectors.probe import LinearProbe
 from mediaforensics.video.aggregate import DEFAULT_BLOCKS, aggregate, block_dims, frame_logits
@@ -104,6 +110,103 @@ class VideoDetector:
             baseline_logit=base_logit,
             image_frame_probabilities=image_frames,
         )
+
+
+FUSION_FILE = "fusion.json"
+
+
+class FrameModel(Protocol):
+    arch: str
+
+    def logits(self, crops: list[Image.Image], batch_size: int = 8) -> np.ndarray: ...
+
+
+@dataclass(frozen=True)
+class FusionParams:
+    """Fused logit = w_clip * probe decision + w_commfor * mean frame logit + bias.
+
+    The probe config's Platt scaling, threshold and bands apply to the fused logit.
+    """
+
+    w_clip: float
+    w_commfor: float
+    bias: float
+    commfor_file: str = "commfor.safetensors"
+
+    @classmethod
+    def load(cls, directory: Path) -> FusionParams:
+        raw = json.loads((directory / FUSION_FILE).read_text(encoding="utf-8"))
+        return cls(
+            w_clip=float(raw["w_clip"]),
+            w_commfor=float(raw["w_commfor"]),
+            bias=float(raw["bias"]),
+            commfor_file=str(raw.get("commfor_file", cls.commfor_file)),
+        )
+
+
+class FusedVideoDetector(VideoDetector):
+    name = "clip-commfor-video-fusion"
+
+    def __init__(
+        self,
+        probe: LinearProbe,
+        backbone: Backbone,
+        commfor: FrameModel,
+        fusion: FusionParams,
+        image_probe: LinearProbe | None = None,
+    ) -> None:
+        super().__init__(probe, backbone, image_probe)
+        self.commfor = commfor
+        self.fusion = fusion
+
+    def score_fused(
+        self, model_feats: np.ndarray, timeline_feats: np.ndarray, commfor_logits: np.ndarray
+    ) -> VideoScores:
+        """Score from CLIP features of the model frames and their Community Forensics logits.
+
+        Timeline frames get the CLIP probe's per-frame logits plus the clip's mean Community
+        Forensics logit, so their log-odds still average back to the clip's.
+        """
+        base = self.score(model_feats, timeline_feats)
+        f = self.fusion
+        c = float(np.mean(commfor_logits))
+        logit = f.w_clip * base.logit + f.w_commfor * c + f.bias
+        vec = aggregate(model_feats, self.blocks)
+        frame = frame_logits(
+            timeline_feats,
+            vec,
+            self.probe.mean,
+            self.probe.scale,
+            self.probe.coef,
+            self.probe.intercept,
+            self.blocks,
+        )
+        frame = f.w_clip * frame + f.w_commfor * c + f.bias
+        return VideoScores(
+            probability=float(self.probe.calibrate(logit)),
+            logit=logit,
+            frame_probabilities=np.asarray(self.probe.calibrate(frame)),
+            baseline_probability=base.baseline_probability,
+            baseline_logit=base.baseline_logit,
+            image_frame_probabilities=base.image_frame_probabilities,
+        )
+
+
+def load_video_detector(
+    directory: Path,
+    backbone: Backbone,
+    image_probe: LinearProbe | None = None,
+    num_threads: int | None = None,
+) -> VideoDetector:
+    """The video detector in ``directory``: fused if it holds a ``fusion.json``."""
+    probe = LinearProbe.load(directory)
+    if not (directory / FUSION_FILE).is_file():
+        return VideoDetector(probe, backbone, image_probe)
+    from mediaforensics.video.commfor import CommForModel
+
+    fusion = FusionParams.load(directory)
+    commfor = CommForModel(directory / fusion.commfor_file, num_threads=num_threads)
+    return FusedVideoDetector(probe, backbone, commfor, fusion, image_probe)
 
 
 class FaceScorer:

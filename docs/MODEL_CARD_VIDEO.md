@@ -1,4 +1,51 @@
-# Model card: clip-l14-video v1.1 and clip-l14-face v1.1
+# Model card: video detector v1.3 (default), clip-l14-video v1.1 and clip-l14-face v1.1
+
+## Video detector v1.3: CLIP probe fused with fine-tuned Community Forensics (default)
+
+Shipped in `src/mediaforensics/weights/clip-commfor-video-v1/` (`config.json` and
+`probe.safetensors` for the CLIP probe, `commfor.safetensors`, `fusion.json`). v1.1 is kept in
+`clip-l14-video-v1/`; set `MF_VIDEO_WEIGHTS_DIR` to it to switch back. Research record:
+Ips-Hsk `research/2026-12-14-shortcuts-and-generalisation.md`, sections 4-11.
+
+**Why it replaced v1.1.** v1.1 partly judged encoding quality instead of content: every real
+training clip was a low-bitrate YouTube re-encode, so clean, high-bitrate real footage looked AI
+(28% of real YouTube-UGC clips flagged, 14% of real clips after a heavy re-encode).
+
+| | |
+|---|---|
+| Models | (1) linear probe on frozen CLIP ViT-L/14 features (mean+std over 8 frames, 9,728 features, C = 0.003); (2) Community Forensics ViT-S/16 (MIT, trained on 4,803 generators), fine-tuned end to end for 4 epochs on our data |
+| Input | 8 evenly spaced frames decoded at native resolution, letterbox trimmed. CLIP: 256 px short side, then centred 224 px crop. Community Forensics: centred 384 px crop of the unresized frame (frames under 512 px are upscaled to 512 first) |
+| Fusion | fused logit = 1.055 x probe decision + 0.512 x mean Community Forensics logit + 0.068; Platt-calibrated |
+| Decision | threshold 0.5 (fixed in advance, no search); bands: no indicators <= 0.297 < inconclusive < 0.760 <= likely AI |
+| Training data | 2,670 clips, every one re-encoded with a random codec, quality and size for both classes: 1,540 AI (12 AIGVDBench families), 700 AIGVDBench real, 430 YouTube-UGC real (CC BY 3.0). 231 of them held back to fit the fusion, calibration and bands |
+| Licence | code MIT; Community Forensics base weights MIT (see `NOTICE.md`); weights non-commercial, as v1.1 |
+
+**Results** (research run; 8 frames, same clips for every model; v1.1 at its shipped threshold):
+
+| | v1.1 | v1.3 |
+|---|---|---|
+| Held-out families AUC (540 AI / 300 real) | 0.986 | 0.984 |
+| External AUC (Sora 2, Veo 3, NFI; 287 AI) | 0.930 | 0.913 |
+| Held-out AI caught at threshold | 91.5% | 86.7% |
+| External AI caught at threshold | 65.9% | 53.0% |
+| AIGVD real test clips flagged | 2.3% | 2.7% |
+| Real clips flagged after a heavy re-encode (H.264 CRF 32, 480 px) | 14.0% | 5.0% |
+| Mean score change, clean vs heavy re-encode of the same real clip | 0.120 | 0.060 |
+| Real YouTube-UGC clips flagged (held-out categories, 182) | 28.0% | 0.0% |
+| Kaggle REAL/AI set (report only): AI caught / real false alarms | 28 / 10 (66 clips) | 26 of 32 / 0 of 31 (63 clips that decode) |
+
+**Limitations.** It catches fewer AI clips than v1.1 at the threshold, most clearly on the newest
+closed generators (Sora 2 / Veo 3: about half). Fusion, calibration and bands rest on 231 clips.
+The timeline shows the CLIP probe's per-frame scores shifted by the clip's Community Forensics
+score; Community Forensics itself scores only the 8 model frames.
+
+**Package check.** The package's analyzer, run on the original files, reproduces the research
+scores: on 99 test clips (20 each from AIGVD real test, held-out AI, external AI, UGC held-out, Kaggle; one 2160p UGC file skipped for exceeding the 200 MB upload limit), mean absolute difference in probability 0.001, largest 0.018, and every clip falls on the same side of the threshold. Median analysis time 4.4 s per clip on a laptop CPU.
+
+---
+
+## Previous models: clip-l14-video v1.1 and clip-l14-face v1.1
+
 
 Two linear probes on frozen CLIP features, shipped in
 `src/mediaforensics/weights/clip-l14-video-v1/` and

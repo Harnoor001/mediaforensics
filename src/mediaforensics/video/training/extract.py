@@ -7,7 +7,13 @@ Three views of each clip can be cached:
 * ``social``: the clip re-encoded like a social-media upload (480p H.264,
   CRF 30, no metadata), then the inference pipeline (robustness test);
 * ``matched``: the clip re-encoded at a generator-like resolution (320-720 px
-  short side), for checking that low resolution alone does not look "AI".
+  short side), for checking that low resolution alone does not look "AI";
+* ``parity``: training view of probe v1.2. Every clip of both classes goes
+  through a random 1-2 pass encode chain (H.264 / H.265 / VP9, CRF 12-36,
+  240-2160 px, occasional fps change), then the image augmentation;
+* ``q_clean`` / ``q_heavy``: the same clip near-lossless (H.264 CRF 12, source
+  size) and heavy (H.264 CRF 32, 480p); the score gap between them measures
+  how much encoding quality alone moves the probe.
 
 The ``train`` view first re-encodes the clip at a random 240-720 px short side
 and CRF 18-32 (p=0.8, both classes; see
@@ -38,15 +44,18 @@ from mediaforensics.video.data.sources import stable_unit
 from mediaforensics.video.frames import N_MODEL_FRAMES, augmented_crops, model_crops, to_batch
 from mediaforensics.video.ingest import VideoLimits, decode_frames, load_video, sample_times
 from mediaforensics.video.transforms import (
+    ParityPass,
     matched_reencode,
+    parity_reencode,
+    random_parity_augment,
     random_video_augment,
     social_reencode,
 )
 
 logger = logging.getLogger(__name__)
 
-View = Literal["clean", "train", "social", "matched"]
-VIEWS: tuple[View, ...] = ("clean", "train", "social", "matched")
+View = Literal["clean", "train", "social", "matched", "parity", "q_clean", "q_heavy"]
+VIEWS: tuple[View, ...] = ("clean", "train", "social", "matched", "parity", "q_clean", "q_heavy")
 TRAINING_LIMITS = VideoLimits(max_bytes=400 * 1024 * 1024, max_duration_s=1200.0)
 
 
@@ -102,12 +111,19 @@ def prepare(rec: ClipRecord, cfg: ExtractConfig) -> Prepared | None:
             data = matched_reencode(data, rec.clip_id)
         elif cfg.view == "train":
             data = random_video_augment(data, np.random.default_rng(seed + 1))
+        elif cfg.view == "parity":
+            data = random_parity_augment(data, np.random.default_rng(seed + 2))
+        elif cfg.view == "q_clean":
+            data = parity_reencode(data, [ParityPass("libx264", 12, 4320, None, upscale=False)])
+        elif cfg.view == "q_heavy":
+            data = parity_reencode(data, [ParityPass("libx264", 32, 480, None, upscale=False)])
         loaded = load_video(data, rec.path, TRAINING_LIMITS)
         probe = loaded.probe
         times = sample_times(probe.duration_s, cfg.n_frames)
         frames = decode_frames(loaded, times, max_side=cfg.max_side, limits=TRAINING_LIMITS)
         images = [f.image for f in frames]
-        crops = augmented_crops(images, seed) if cfg.view == "train" else model_crops(images)
+        augment = cfg.view in ("train", "parity")
+        crops = augmented_crops(images, seed) if augment else model_crops(images)
     except Exception as exc:
         logger.warning("skipping %s: %s", rec.clip_id, exc)
         return None

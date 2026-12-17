@@ -146,6 +146,7 @@ class SpeechBackbone:
         cache_dir: Path | None = None,
         openvino_device: str = "GPU",
         openvino_precision: str = "f16",
+        batch_size: int = 8,
     ) -> None:
         from transformers import AutoModel
         from transformers.utils import logging as hf_logging
@@ -157,6 +158,7 @@ class SpeechBackbone:
         hf_logging.set_verbosity_error()  # type: ignore[no-untyped-call]
         hf_logging.disable_progress_bar()  # type: ignore[no-untyped-call]
         self.model_id = model_id
+        self.batch_size = batch_size
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
@@ -218,13 +220,14 @@ class SpeechBackbone:
             out = self.net(torch.from_numpy(batch).to(self.device))
         return cast("np.ndarray", out.float().cpu().numpy())
 
-    def features(self, windows: Sequence[np.ndarray], batch_size: int = 8) -> np.ndarray:
+    def features(self, windows: Sequence[np.ndarray], batch_size: int | None = None) -> np.ndarray:
         """Pooled features for 16 kHz windows, as an ``(N, L, 2, D)`` float32 array.
 
         Each window is standardised. Windows of equal length are batched together
         and never zero-padded (padding changes the features of encoders with
         group normalisation). The detector always passes 4 s windows.
         """
+        batch_size = batch_size or self.batch_size
         n = len(windows)
         out = np.zeros((n, *self.feature_shape), dtype=np.float32)
         lengths = np.array([len(w) for w in windows], dtype=np.int64)

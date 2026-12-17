@@ -1,0 +1,29 @@
+# Settings for streamlit_app/app.py (Streamlit reads this file from the repository root).
+[server]
+maxUploadSize = 50      # MB; smaller limits per media type are in mediaforensics.portal.pool
+fileWatcherType = "none"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"  # visitors never see a traceback
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "Inter, ui-sans-serif, system-ui, sans-serif"
+baseRadius = "10px"
+
+[theme.light]
+primaryColor = "#141414"
+backgroundColor = "#f7f7f5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#141414"
+borderColor = "#d2d2cc"
+
+[theme.dark]
+primaryColor = "#ededea"
+backgroundColor = "#111110"
+secondaryBackgroundColor = "#191918"
+textColor = "#ededea"
+borderColor = "#3a3a37"

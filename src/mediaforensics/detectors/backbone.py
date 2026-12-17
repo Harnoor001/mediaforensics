@@ -97,6 +97,7 @@ class ClipBackbone:
         cache_dir: Path | None = None,
         openvino_device: str = "GPU",
         openvino_precision: str = "f16",
+        batch_size: int = 16,
     ) -> None:
         from transformers import CLIPVisionModelWithProjection
         from transformers.utils import logging as hf_logging
@@ -108,6 +109,7 @@ class ClipBackbone:
         hf_logging.set_verbosity_error()
         hf_logging.disable_progress_bar()
         self.model_id = model_id
+        self.batch_size = batch_size
         self.layers = tuple(int(i) for i in layers)
         self.device = resolve_device(device)
         # transformers' annotations are incomplete; treat the model dynamically.
@@ -149,8 +151,9 @@ class ClipBackbone:
         cls_tokens = [hidden[i][:, 0, :] for i in self.layers]
         return torch.cat([*cls_tokens, out.image_embeds], dim=1)  # type: ignore[attr-defined]
 
-    def features(self, pixel_values: np.ndarray, batch_size: int = 16) -> np.ndarray:
+    def features(self, pixel_values: np.ndarray, batch_size: int | None = None) -> np.ndarray:
         """Features for an NCHW float32 batch, as an ``(N, feature_dim)`` array."""
+        batch_size = batch_size or self.batch_size
         chunks: list[np.ndarray] = []
         with self._lock:
             for start in range(0, len(pixel_values), batch_size):

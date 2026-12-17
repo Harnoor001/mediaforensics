@@ -103,6 +103,7 @@ class SpeechDetector:
         runtime: str = "auto",
         num_threads: int = 0,
         cache_dir: Path | None = None,
+        batch_size: int = 8,
     ) -> SpeechDetector:
         from mediaforensics.audio.backbone import SpeechBackbone
 
@@ -115,6 +116,7 @@ class SpeechDetector:
             runtime=runtime,
             num_threads=num_threads,
             cache_dir=cache_dir,
+            batch_size=batch_size,
         )
         return cls(backbone, probe, spec)
 

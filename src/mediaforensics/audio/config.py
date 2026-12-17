@@ -52,6 +52,8 @@ class AudioSettings:
     runtime: str = "auto"
     device: str = "auto"
     num_threads: int = 0
+    # Windows per encoder forward pass. Smaller needs less memory; scores do not change.
+    batch_size: int = 8
     load_model: bool = True
     data_dir: Path = field(default_factory=_default_cache)
 
@@ -70,6 +72,7 @@ class AudioSettings:
             runtime=os.environ.get("MF_AUDIO_RUNTIME", os.environ.get("MF_RUNTIME", base.runtime)),
             device=os.environ.get("MF_AUDIO_DEVICE", os.environ.get("MF_DEVICE", base.device)),
             num_threads=_env_int("MF_AUDIO_NUM_THREADS", base.num_threads),
+            batch_size=_env_int("MF_AUDIO_BATCH_SIZE", base.batch_size),
             load_model=_env_bool("MF_AUDIO_LOAD_MODEL", base.load_model),
             data_dir=Path(data) if data else base.data_dir,
         )

@@ -1,0 +1,39 @@
+.mf-verdict, .mf-scale, .mf-ends, .mf-det, .mf-evidence, .mf-facts {
+  --mf-real: #0f7a43; --mf-mid: #a8650a; --mf-ai: #b42318; --mf-rule: #8a8a8440;
+  color-scheme: light dark;
+}
+.mf-verdict { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border-radius: 10px; border: 1px solid; }
+.mf-verdict > div:last-child { text-align: right; }
+.mf-verdict small { display: block; opacity: .75; }
+.mf-verdict strong { font-size: 1.5rem; line-height: 1.25; }
+.mf-verdict.mf-ai { color: light-dark(#b42318, #ef6a5e); background: light-dark(#f6d6d366, #42201c); }
+.mf-verdict.mf-mid { color: light-dark(#8a5208, #d99a3a); background: light-dark(#f4e2c466, #3a2d17); }
+.mf-verdict.mf-real { color: light-dark(#0f7a43, #3fb27a); background: light-dark(#d5ecdf66, #1c3427); }
+.mf-scale { position: relative; height: 8px; margin: .9rem 0 .4rem; border-radius: 4px; background: #0f7a4333; }
+.mf-scale .mf-band { position: absolute; top: 0; bottom: 0; }
+.mf-scale .mf-band-mid { background: #d99a3a66; }
+.mf-scale .mf-band-ai { background: #b4231866; border-radius: 0 4px 4px 0; }
+.mf-scale b { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: currentColor; }
+.mf-ends { display: flex; justify-content: space-between; font-size: .8rem; opacity: .7; }
+.mf-det { padding: .6rem 0; border-bottom: 1px solid var(--mf-rule); }
+.mf-det > div:first-child { display: flex; justify-content: space-between; gap: 1rem; }
+.mf-det small { display: block; opacity: .7; }
+.mf-det em { margin-left: .5rem; padding: .05rem .45rem; border: 1px solid var(--mf-rule); border-radius: 99px; font-size: .75rem; font-style: normal; }
+.mf-evidence { list-style: none; margin: 0 !important; padding: 0 !important; }
+.mf-evidence li { margin-left: 0 !important; }
+.mf-evidence li { display: flex; gap: .9rem; margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--mf-rule); }
+.mf-evidence li > div { min-width: 0; overflow-wrap: anywhere; }
+.mf-evidence p { margin: .15rem 0; opacity: .85; }
+.mf-evidence small { opacity: .65; }
+.mf-tag { flex: 0 0 6.6rem; height: fit-content; padding: .1rem .4rem; border-radius: 6px; font-size: .78rem; text-align: center; background: #8a8a8426; }
+.mf-tag-ai { color: light-dark(#b42318, #ef6a5e); background: #b4231826; }
+.mf-tag-authentic { color: light-dark(#0f7a43, #3fb27a); background: #0f7a4326; }
+.mf-facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 1rem 0 0; font-size: .88rem; }
+.mf-facts dt { opacity: .65; }
+.mf-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Phones: the evidence label goes above its text instead of beside it. */
+@media (max-width: 640px) {
+  .mf-evidence li { flex-direction: column; gap: .35rem; }
+  .mf-tag { flex: none; align-self: flex-start; }
+}

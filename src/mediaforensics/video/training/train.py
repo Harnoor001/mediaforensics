@@ -252,3 +252,150 @@ def train_video_probe(
         out_dir,
     )
     return probe
+
+
+# ---------------------------------------------------------------------------
+# v1.2: parity training view, cross-fitted selection and calibration
+# ---------------------------------------------------------------------------
+
+CROSSFIT_VARIANTS: tuple[tuple[str, ...], ...] = (("mean",), ("mean", "std"))
+N_FOLDS = 5
+
+
+def group_keys(clips: ClipFeatures) -> np.ndarray:
+    """Clips that show the same source scene share a key (no leakage across folds).
+
+    AIGVDBench open-source generations reuse the real clip's file name, and
+    closed-source clips share a numbered prompt across generators, so the file
+    name (without its folder) is the key.
+    """
+    return np.array([str(c).rsplit("/", 1)[-1] for c in clips.clip_ids])
+
+
+def crossfit_scores(
+    clips: ClipFeatures, blocks: Sequence[str], c: float, n_folds: int = N_FOLDS, seed: int = 0
+) -> np.ndarray:
+    """Out-of-fold decision values: each clip is scored by a fit that never saw its group."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    x = aggregate_many(clips.feats, blocks)
+    out = np.zeros(len(clips))
+    folds = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+    for tr, te in folds.split(x, clips.labels, group_keys(clips)):
+        mean = x[tr].mean(axis=0)
+        scale = np.where(x[tr].std(axis=0) < 1e-6, 1.0, x[tr].std(axis=0))
+        clf = LogisticRegression(C=c, max_iter=5000)
+        clf.fit(
+            (x[tr] - mean) / scale,
+            clips.labels[tr],
+            sample_weight=family_weights(clips.labels[tr], clips.families[tr]),
+        )
+        out[te] = clf.decision_function((x[te] - mean) / scale)
+    return out
+
+
+def train_video_probe_crossfit(
+    features_dir: Path,
+    out_dir: Path,
+    version: str = "1.2.0",
+    train_view: str = "parity",
+    variants: Sequence[tuple[str, ...]] = CROSSFIT_VARIANTS,
+    c_grid: Sequence[float] = C_GRID,
+) -> LinearProbe:
+    """Probe v1.2: fit on the parity view of the train split (AIGVDBench seen
+    families + YouTube-UGC real), choose blocks and C by grouped 5-fold
+    out-of-fold AUC, calibrate on the same out-of-fold scores, then refit on
+    everything. No validation or test clips are used, so the verdict-gate real
+    sets (AIGVDBench real val/test, CelebV test) stay untouched.
+    """
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+
+    views = train_view.split("+")
+    clips = load_clip_features(features_dir, views[0])
+    for extra in views[1:]:  # same clip in several views: same group, same fold
+        clips = clips.concat(load_clip_features(features_dir, extra))
+    clips = clips.subset(
+        (clips.splits == "train") & ~np.isin(clips.families, list(HELD_OUT_FAMILIES))
+    )
+    logger.info("train %d clips (AI %d)", len(clips), int(clips.labels.sum()))
+    best: tuple[float, tuple[str, ...], float, np.ndarray] | None = None
+    table: dict[str, dict[str, float]] = {}
+    for blocks in variants:
+        for c in c_grid:
+            z = crossfit_scores(clips, blocks, c)
+            auc = float(roc_auc_score(clips.labels, z))
+            table.setdefault("+".join(blocks), {})[str(c)] = round(auc, 5)
+            logger.info("blocks=%s C=%g out-of-fold AUC=%.4f", "+".join(blocks), c, auc)
+            # Prefer fewer blocks / earlier C unless clearly better.
+            if best is None or auc > best[0] + 0.002:
+                best = (auc, tuple(blocks), c, z)
+    assert best is not None
+    oof_auc, blocks, c, z = best
+    platt = LogisticRegression(C=1e6, max_iter=1000).fit(z.reshape(-1, 1), clips.labels)
+    a, b = float(platt.coef_[0, 0]), float(platt.intercept_[0])
+    p = 1.0 / (1.0 + np.exp(-(a * z + b)))
+    y = clips.labels
+    threshold = best_threshold(y, p)
+    band_high = max(float(np.quantile(p[y == 0], 1 - BAND_QUANTILE)), threshold)
+    band_low = min(float(np.quantile(p[y == 1], BAND_QUANTILE)), threshold)
+    metrics = binary_metrics(y, p, threshold, band_low, band_high)
+
+    x = aggregate_many(clips.feats, blocks)
+    mean = x.mean(axis=0)
+    scale = np.where(x.std(axis=0) < 1e-6, 1.0, x.std(axis=0))
+    clf = LogisticRegression(C=c, max_iter=5000)
+    clf.fit((x - mean) / scale, y, sample_weight=family_weights(y, clips.families))
+    info = runtime_info(features_dir)
+    gens = Counter(clips.generators[y == 1].tolist())
+    real_sources = Counter(clips.sources[y == 0].tolist())
+    config = ProbeConfig(
+        backbone=str(info["backbone"]),
+        layers=[int(i) for i in info["layers"]],
+        feature_dim=int(clf.coef_.shape[1]),
+        version=version,
+        created_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        platt_a=a,
+        platt_b=b,
+        threshold=threshold,
+        band_low=band_low,
+        band_high=band_high,
+        input="video-aggregate",
+        training={
+            "blocks": list(blocks),
+            "n_frames": int(info["n_frames"]),
+            "frame_feature_dim": int(clips.feats.shape[2]),
+            "dataset": AIGVDBENCH_LICENSE + "; real: YouTube-UGC (CC BY 3.0)",
+            "n_train": len(clips),
+            "n_train_ai": int(y.sum()),
+            "n_train_real": int((y == 0).sum()),
+            "real_sources": dict(sorted(real_sources.items())),
+            "train_generators": dict(sorted(gens.items())),
+            "held_out_families": sorted(HELD_OUT_FAMILIES),
+            "selection": f"grouped {N_FOLDS}-fold out-of-fold AUC on the training clips",
+            "calibration": "Platt + threshold + bands on the same out-of-fold scores",
+            "augmentation": (
+                "parity view, both classes: 1-2 random encodes (H.264/H.265/VP9, CRF 12-36, "
+                "short side 240-2160 px up to 2x upscale, fps change p=0.2), then the image "
+                "frame augmentation"
+            ),
+            "frame_preprocessing": "letterbox trim, short side 224, centred 224 px crop",
+            "classifier": f"logistic regression, C={c}, family-balanced sample weights",
+            "C": c,
+            "feature_runtime": info["runtime"],
+            "oof_auc_by_blocks_and_c": table,
+            "oof_auc": round(oof_auc, 5),
+        },
+        validation_metrics=metrics,
+    )
+    probe = LinearProbe(
+        mean.astype(np.float32),
+        scale.astype(np.float32),
+        clf.coef_[0].astype(np.float32),
+        float(clf.intercept_[0]),
+        config,
+    )
+    probe.save(out_dir)
+    logger.info("saved video probe %s (%s, OOF AUC %.4f)", version, "+".join(blocks), oof_auc)
+    return probe

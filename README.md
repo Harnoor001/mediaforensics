@@ -137,6 +137,15 @@ The per-media groups (`mediaforensics video ...`, `mediaforensics audio ...`,
 `/api/v1/video/...`, `/api/v1/audio/...`) are still there for the media-specific
 options and data tools.
 
+**Streamlit (shareable link)**
+
+```bash
+streamlit run streamlit_app/app.py   # one page, one file at a time
+```
+
+The same detectors in a page that fits a free Streamlit Community Cloud app;
+see [docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md).
+
 **Docker**
 
 ```bash
@@ -205,7 +214,7 @@ the face-swap weights, which are not committed (see `MF_FACESWAP_WEIGHTS_DIR` be
 |---|---|---|
 | `MF_WEIGHTS_DIR` | `weights/clip-l14-probe-v1` | Content probe |
 | `MF_EDIT_WEIGHTS_DIR` | `weights/clip-l14-edit-v1` | Edit probe; `MF_EDIT_DETECTOR=0` turns the edit detector off |
-| `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-l14-video-v1`, `weights/clip-l14-face-v1` | Video probe and face-track probe |
+| `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-commfor-video-v1`, `weights/clip-l14-face-v1` | Video detector (v1.3 fused; set `weights/clip-l14-video-v1` for v1.1) and face-track probe |
 | `MF_AUDIO_WEIGHTS_DIR` | `weights/xlsr300m-speech-probe-v1` | Audio probe |
 | `MF_FACESWAP_WEIGHTS_DIR` | `weights/faceswap-ffpp-r101-v4` | Face-swap ResNet-101 (171 MB, **not committed**); without it the face-swap score is skipped and everything else runs. Create it with `python Ips-Hsk/scripts/export_faceswap_run.py` (see docs/MODEL_CARD_FACESWAP.md) |
 | `MF_FACESWAP_IN_VERDICT` | `0` | `1` makes the face-swap score `moderate` evidence in the verdict |

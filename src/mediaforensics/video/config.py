@@ -12,7 +12,8 @@ from pathlib import Path
 
 from mediaforensics.config import PACKAGE_DIR, Settings
 
-DEFAULT_VIDEO_WEIGHTS = PACKAGE_DIR / "weights" / "clip-l14-video-v1"
+# Fused CLIP probe + fine-tuned Community Forensics (v1.3); v1.1 stays in clip-l14-video-v1.
+DEFAULT_VIDEO_WEIGHTS = PACKAGE_DIR / "weights" / "clip-commfor-video-v1"
 DEFAULT_FACE_WEIGHTS = PACKAGE_DIR / "weights" / "clip-l14-face-v1"
 
 

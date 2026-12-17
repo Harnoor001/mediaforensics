@@ -6,8 +6,10 @@ import logging
 import math
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 import numpy as np
 from PIL import Image
@@ -26,9 +28,15 @@ from mediaforensics.fusion import GatedScore, face_swap_gated
 from mediaforensics.schemas import Evidence
 from mediaforensics.video.config import VideoSettings
 from mediaforensics.video.container import inspect_container
-from mediaforensics.video.detector import FaceScorer, VideoDetector
+from mediaforensics.video.detector import (
+    FaceScorer,
+    FusedVideoDetector,
+    VideoDetector,
+    VideoScores,
+    load_video_detector,
+)
 from mediaforensics.video.faces import FaceDetector, Track, detect_tracks, track_crops
-from mediaforensics.video.frames import model_crops, to_batch
+from mediaforensics.video.frames import model_crops, to_batch, trim_letterbox
 from mediaforensics.video.fusion import (
     face_evidence,
     face_swap_evidence,
@@ -53,6 +61,10 @@ from mediaforensics.video.schemas import (
     VideoModelScore,
 )
 
+if TYPE_CHECKING:
+    from mediaforensics.audio.analyzer import AudioAnalyzer
+    from mediaforensics.detectors.backbone import ClipBackbone
+
 logger = logging.getLogger(__name__)
 
 # Video container label -> audio decoder container key (see audio.decode.AV_DEMUXERS).
@@ -68,7 +80,7 @@ SOUNDTRACK_CONTAINERS: dict[str, str] = {
 LIMITATIONS = [
     "Scores are probabilistic. The video detector was trained on public datasets of "
     "generated clips and can be wrong, especially on generators released after training.",
-    "Only a sample of frames is analysed (16 for the score, about one per second for the "
+    "Only a sample of frames is analysed (8 for the default score, about one per second for the "
     "timeline). A short AI-generated insert inside a long real video may be missed.",
     "Heavy recompression, very low resolution, screen recordings and strong filters reduce "
     "accuracy.",
@@ -149,15 +161,25 @@ class VideoAnalyzer:
         face_detector: FaceDetector | None = None,
         face_scorer: FaceScorer | None = None,
         face_swap: FaceSwapScorer | None = None,
+        audio_analyzer: Callable[[], AudioAnalyzer] | None = None,
     ) -> None:
         self.settings = settings
         self.detector = detector
         self.face_detector = face_detector
         self.face_scorer = face_scorer
         self.face_swap = face_swap
+        # Scores the soundtrack; None uses the process-wide audio analyzer.
+        self.audio_analyzer = audio_analyzer
 
     @classmethod
-    def from_settings(cls, settings: VideoSettings, load_model: bool = True) -> VideoAnalyzer:
+    def from_settings(
+        cls,
+        settings: VideoSettings,
+        load_model: bool = True,
+        backbone: ClipBackbone | None = None,
+        audio_analyzer: Callable[[], AudioAnalyzer] | None = None,
+    ) -> VideoAnalyzer:
+        """``backbone`` is an already loaded CLIP to share; without one a new one is loaded."""
         face_detector = None
         if settings.faces:
             try:
@@ -173,22 +195,34 @@ class VideoAnalyzer:
         image_probe = None
         if (base.weights_dir / CONFIG_FILE).is_file():
             image_probe = LinearProbe.load(base.weights_dir)
-        backbone = ClipBackbone(
+        backbone = backbone or ClipBackbone(
             model_id=probe.config.backbone,
             layers=probe.config.layers,
             device=base.device,
             num_threads=base.num_threads,
             runtime=base.runtime,
+            batch_size=base.batch_size,
         )
-        detector = VideoDetector(probe, backbone, image_probe)
+        detector = load_video_detector(
+            settings.video_weights_dir, backbone, image_probe, num_threads=base.num_threads
+        )
         face_swap = load_face_swap(base.faceswap_weights_dir) if face_detector else None
         return cls(
-            settings, detector, face_detector, load_face_scorer(settings, backbone), face_swap
+            settings,
+            detector,
+            face_detector,
+            load_face_scorer(settings, backbone),
+            face_swap,
+            audio_analyzer,
         )
 
     def _times(self, duration: float) -> tuple[list[float], list[int]]:
         """All frame times to decode, and the indices of the video probe's frames."""
-        n = self.settings.n_frames
+        # The fused model runs on the frame count it was trained with.
+        if isinstance(self.detector, FusedVideoDetector):
+            n = self.detector.n_frames
+        else:
+            n = self.settings.n_frames
         model_times = [round(t, 3) for t in sample_times(duration, n)]
         extra: list[float] = []
         per_second = math.ceil(duration)
@@ -222,7 +256,8 @@ class VideoAnalyzer:
             if find_trim(samples).silent:  # digital silence: do not ask the model
                 return None, "too little sound"
             try:
-                return score_waveform(samples, SAMPLE_RATE).clip.model, None
+                audio = self.audio_analyzer() if self.audio_analyzer is not None else None
+                return score_waveform(samples, SAMPLE_RATE, audio).clip.model, None
             except ValueError:
                 return None, "too little sound"
         except ModelUnavailableError:
@@ -248,6 +283,24 @@ class VideoAnalyzer:
         except Exception:  # information only: never fail an analysis that worked
             logger.warning("face-swap scoring failed", exc_info=True)
             return {}
+
+    def _score_fused(
+        self,
+        loaded: LoadedVideo,
+        model_times: list[float],
+        timeline_feats: np.ndarray,
+        limits: VideoLimits,
+    ) -> VideoScores:
+        """Fused score on the model frames, decoded at native resolution as in training."""
+        from mediaforensics.video.commfor import NATIVE_MAX_SIDE, clip_crop, native_crop
+
+        det = self.detector
+        assert isinstance(det, FusedVideoDetector)
+        native = decode_frames(loaded, model_times, max_side=NATIVE_MAX_SIDE, limits=limits)
+        frames = trim_letterbox([f.image for f in native])
+        clip_feats = det.backbone.features(to_batch([clip_crop(f) for f in frames]))
+        commfor = det.commfor.logits([native_crop(f) for f in frames])
+        return det.score_fused(clip_feats, timeline_feats, commfor)
 
     def analyze(self, data: bytes, filename: str = "upload") -> VideoAnalysis:
         s = self.settings
@@ -300,9 +353,16 @@ class VideoAnalyzer:
                     spans.append((len(crops) + len(face_crops), len(tc)))
                     face_crops.extend(tc)
             feats = self.detector.backbone.features(to_batch([*crops, *face_crops]))
-            timings["backbone"] = (time.perf_counter() - t) * 1000
             frame_feats = feats[: len(crops)]
-            scores = self.detector.score(frame_feats[model_idx], frame_feats)
+            method = "calibrated logistic regression on " + "+".join(self.detector.blocks)
+            if isinstance(self.detector, FusedVideoDetector):
+                scores = self._score_fused(
+                    loaded, [times[i] for i in model_idx], frame_feats, limits
+                )
+                method += " fused with Community Forensics (fine-tuned) frame logits"
+            else:
+                scores = self.detector.score(frame_feats[model_idx], frame_feats)
+            timings["backbone"] = (time.perf_counter() - t) * 1000
             cfg = self.detector.probe.config
             model = VideoModelScore(
                 name=self.detector.name,
@@ -315,7 +375,7 @@ class VideoAnalyzer:
                 band_low=cfg.band_low,
                 band_high=cfg.band_high,
                 frames=len(model_idx),
-                method="calibrated logistic regression on " + "+".join(self.detector.blocks),
+                method=method,
             )
             evidence.insert(0, video_evidence(model))
             if scores.baseline_probability is not None and self.detector.image_probe:

@@ -75,6 +75,7 @@ class AudioAnalyzer:
                 runtime=settings.runtime,
                 num_threads=settings.num_threads,
                 cache_dir=settings.data_dir / "openvino",
+                batch_size=settings.batch_size,
             )
         return cls(settings, detector)
 

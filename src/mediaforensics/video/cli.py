@@ -199,7 +199,9 @@ def _backbone(runtime: str) -> object:
 
 @app.command()
 def extract(
-    view: Annotated[str, typer.Option(help="clean, train, social or matched.")] = "clean",
+    view: Annotated[
+        str, typer.Option(help="clean, train, social, matched, parity, q_clean or q_heavy.")
+    ] = "clean",
     splits: Annotated[str, typer.Option(help="Comma-separated splits.")] = "val,test,external",
     clips: Annotated[
         str, typer.Option(help="main (AIGVDBench + external) or faces (face sets, own folder).")
@@ -221,7 +223,7 @@ def extract(
     if clips == "faces":
         manifests, out_dir = [root / "manifest_faces.jsonl"], root / "features_facesets"
     else:
-        names = ("manifest.jsonl", "manifest_external.jsonl")
+        names = ("manifest.jsonl", "manifest_external.jsonl", "manifest_ugc.jsonl")
         manifests = [root / n for n in names if (root / n).is_file()]
         out_dir = root / "features"
     cfg = ExtractConfig(
@@ -251,13 +253,29 @@ def train(
         list[str] | None,
         typer.Option(help="Add this view's real train/val clips (e.g. matched). Repeatable."),
     ] = None,
+    crossfit: Annotated[
+        bool,
+        typer.Option(help="v1.2 protocol: parity view, grouped out-of-fold selection/calibration."),
+    ] = False,
+    train_view: Annotated[
+        str, typer.Option(help="Crossfit only: training view(s), e.g. parity or train+parity.")
+    ] = "parity",
 ) -> None:
     """Train the video probe on cached features (seen families only)."""
     from mediaforensics.video.config import DEFAULT_VIDEO_WEIGHTS
-    from mediaforensics.video.training.train import train_video_probe
+    from mediaforensics.video.training.train import train_video_probe, train_video_probe_crossfit
 
     _setup_logging()
     root = _video_root()
+    if crossfit:
+        probe = train_video_probe_crossfit(
+            root / "features",
+            out_dir or DEFAULT_VIDEO_WEIGHTS,
+            version=version,
+            train_view=train_view,
+        )
+        console.print_json(json.dumps(probe.config.validation_metrics))
+        return
     probe = train_video_probe(
         root / "features",
         out_dir or DEFAULT_VIDEO_WEIGHTS,

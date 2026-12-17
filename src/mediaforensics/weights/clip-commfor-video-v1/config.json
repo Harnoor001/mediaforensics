@@ -1,0 +1,60 @@
+{
+  "backbone": "openai/clip-vit-large-patch14",
+  "layers": [
+    12,
+    16,
+    20,
+    24
+  ],
+  "feature_dim": 9728,
+  "version": "1.3.0",
+  "created_utc": "2026-12-15T11:36:07+00:00",
+  "platt_a": 0.9999631643295288,
+  "platt_b": 0.00014264612400438637,
+  "threshold": 0.5,
+  "band_low": 0.29700779914855957,
+  "band_high": 0.760455310344696,
+  "training": {
+    "blocks": [
+      "mean",
+      "std"
+    ],
+    "n_frames": 8,
+    "frame_feature_dim": 4864,
+    "dataset": "CC BY 4.0 (AIGVDBench) + CC BY 3.0 (YouTube-UGC); parity re-encodes",
+    "n_train": 2670,
+    "n_train_ai": 1540,
+    "n_train_real": 1130,
+    "train_families": [
+      "AnimateDiff",
+      "CogVideoX",
+      "EasyAnimate",
+      "Jimeng",
+      "LTX",
+      "Open-Sora",
+      "Pika",
+      "Pyramid-Flow",
+      "Runway",
+      "SEINE",
+      "SVD",
+      "VideoCrafter"
+    ],
+    "C": 0.003,
+    "fusion": "fused logit = w_clip * probe decision + w_commfor * mean Community Forensics frame logit + bias (fusion.json); Platt, threshold and bands apply to the fused logit",
+    "commfor": "OwensLab/commfor-model-384 (MIT), fine-tuned 4 epochs on the same train split minus 231 validation clips",
+    "threshold_rule": "0.5 on the Platt-calibrated validation probability (research doc s.11)"
+  },
+  "validation_metrics": {
+    "gate_held_out_auc": 0.9838,
+    "gate_external_auc": 0.9132,
+    "gate_real_reencode_mean_abs_delta": 0.0595,
+    "gate_ugc_heldout_fpr": 0.0,
+    "held_out_tpr": 0.8667,
+    "external_tpr": 0.5296,
+    "aigvd_real_test_fpr": 0.0267,
+    "fusion_val_auc": 0.9894
+  },
+  "input": "global",
+  "max_side": 0,
+  "max_per_side": 0
+}

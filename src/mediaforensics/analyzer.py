@@ -111,16 +111,20 @@ class Analyzer:
         self.face_swap = face_swap
 
     @classmethod
-    def from_settings(cls, settings: Settings, load_model: bool = True) -> Analyzer:
+    def from_settings(
+        cls, settings: Settings, load_model: bool = True, backbone: ClipBackbone | None = None
+    ) -> Analyzer:
+        """``backbone`` is an already loaded CLIP to share; without one a new one is loaded."""
         if not load_model:
             return cls(settings, None)
         probe = LinearProbe.load(settings.weights_dir)
-        backbone = ClipBackbone(
+        backbone = backbone or ClipBackbone(
             model_id=probe.config.backbone,
             layers=probe.config.layers,
             device=settings.device,
             num_threads=settings.num_threads,
             runtime=settings.runtime,
+            batch_size=settings.batch_size,
         )
         detector = ClipProbeDetector(probe, backbone, max_crops=settings.max_crops)
         face_detector, face_swap = load_photo_faces(settings)

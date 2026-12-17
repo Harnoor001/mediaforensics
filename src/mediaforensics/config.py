@@ -52,6 +52,8 @@ class Settings:
     max_pixels: int = 90_000_000
     max_crops: int = 3
     num_threads: int = 0
+    # Crops per CLIP forward pass. Smaller needs less memory; scores do not change.
+    batch_size: int = 16
     load_model: bool = True
     result_cache_size: int = 200
     data_dir: Path = field(default_factory=_default_data_dir)
@@ -77,6 +79,7 @@ class Settings:
             max_pixels=_env_int("MF_MAX_PIXELS", base.max_pixels),
             max_crops=_env_int("MF_MAX_CROPS", base.max_crops),
             num_threads=_env_int("MF_NUM_THREADS", base.num_threads),
+            batch_size=_env_int("MF_BATCH_SIZE", base.batch_size),
             load_model=_env_bool("MF_LOAD_MODEL", base.load_model),
             result_cache_size=_env_int("MF_RESULT_CACHE_SIZE", base.result_cache_size),
             data_dir=Path(data) if data else base.data_dir,

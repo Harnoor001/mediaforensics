@@ -37,13 +37,12 @@ def _html(at: Any) -> str:
     return " ".join(str(h.proto) for h in at.get("html"))
 
 
-def test_first_page_states_the_limits_and_the_terms(app: Any) -> None:
+def test_first_page_states_the_limits(app: Any) -> None:
     assert not app.exception
     assert app.title[0].value == "Was this made by AI?"
-    text = " ".join(c.value for c in app.caption)
-    assert "non-commercial" in text
-    assert "does not save it" in text
     assert "50 MB" in app.file_uploader[0].label
+    assert not app.caption
+    assert not app.divider
 
 
 @pytest.mark.parametrize("kind", ["image", "video", "audio"])

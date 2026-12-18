@@ -244,11 +244,6 @@ def main() -> None:
         "Show image heatmaps (slower)",
         help="For images only: shows which regions influenced the scores.",
     )
-    st.caption(
-        "Your file is sent to this page's server on Streamlit Community Cloud and kept in "
-        "memory while this tab is open. This app does not save it. Please do not upload private "
-        "or sensitive files."
-    )
 
     if upload is None:
         for name in ("key", "analysis", "pdf", "error"):
@@ -264,13 +259,6 @@ def main() -> None:
                 st.html(view.facts_html(view.facts(analysis.result)))
             with findings:
                 show_result(analysis, st.session_state.pdf)
-
-    st.divider()
-    st.caption(
-        "Research tool for non-commercial use. Scores are statistical and can be wrong, "
-        "especially for generators newer than the training data. Do not use a result as the "
-        "sole basis for a decision about a person."
-    )
 
 
 main()

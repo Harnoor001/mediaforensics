@@ -15,7 +15,7 @@ from mediaforensics import __version__
 from mediaforensics.config import Settings
 from mediaforensics.detectors.backbone import ClipBackbone
 from mediaforensics.detectors.edit import EditDetection, PatchProbeDetector
-from mediaforensics.detectors.image import ClipProbeDetector, Detector
+from mediaforensics.detectors.image import Detector, load_image_detector
 from mediaforensics.detectors.probe import CONFIG_FILE, LinearProbe
 from mediaforensics.explain import overlay, to_data_uri
 from mediaforensics.faceswap import FaceSwapScorer, load_face_swap
@@ -126,7 +126,13 @@ class Analyzer:
             runtime=settings.runtime,
             batch_size=settings.batch_size,
         )
-        detector = ClipProbeDetector(probe, backbone, max_crops=settings.max_crops)
+        detector = load_image_detector(
+            settings.weights_dir,
+            probe,
+            backbone,
+            max_crops=settings.max_crops,
+            num_threads=settings.num_threads,
+        )
         face_detector, face_swap = load_photo_faces(settings)
         return cls(
             settings, detector, load_edit_detector(settings, backbone), face_detector, face_swap

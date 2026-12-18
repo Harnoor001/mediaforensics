@@ -1,0 +1,6 @@
+{
+  "w_clip": 0.6871069732069737,
+  "w_commfor": 0.7304025034921133,
+  "bias": -0.3991823809206208,
+  "commfor_file": "commfor.safetensors"
+}

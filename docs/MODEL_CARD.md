@@ -1,4 +1,44 @@
-# Model card: clip-l14-probe v1.1
+# Model card: image content detector v1.2 (default) and clip-l14-probe v1.1
+
+## v1.2: CLIP probe + Community Forensics
+
+The default since December 2026 (`src/mediaforensics/weights/clip-commfor-image-v1/`). It adds a
+second network to the v1.1 probe described below:
+
+* **Community Forensics** ViT-S/16 (`OwensLab/commfor-model-384`, MIT), fine-tuned for 4 epochs on
+  3,417 OpenFake training files and 2,804 Open Images portraits, with downscale and JPEG
+  augmentation. It reads the central 384 px at native resolution, where the probe sees the whole
+  image at 224 px.
+* **Fusion** (`fusion.json`): a weighted sum of the two logits, fitted by class-balanced logistic
+  regression on validation images. The threshold (0.64) and bands (0.25 / 0.83) are v1.1's.
+
+| 800 OpenFake test images (unseen generators) and 787 held-out real portraits | v1.1 | v1.2 |
+|---|---|---|
+| ROC-AUC | 0.978 | **0.990** |
+| AI images scoring 70% or more | **82.0%** | 79.0% |
+| AI images caught at v1.1's false-alarm rate (2.5% of reals) | 82.0% | **89.5%** |
+| AI images rated "likely AI" | 74.3% | **76.0%** |
+| AI images wrongly rated "no AI indicators" | **7.8%** | 11.0% |
+| Real images scoring 70% or more | 2.5% | **0.8%** |
+| Real portraits scoring 70% or more | 4.7% | **0.1%** |
+| Real portraits rated "no AI indicators" | 81.2% | **99.0%** |
+
+**How it was chosen.** The adoption rule fixed before training asked for more AI images at 70% or
+above than v1.1. v1.2 misses that check (79.0% against 82.0%) and passes the other three. The
+fusion was also refitted with balanced classes after the first test results were seen. The project
+owner chose to ship it for its better ranking and far fewer false alarms.
+
+**Limitations.** More AI images than before are rated "no AI indicators" (11.0% against 7.8%). The
+fusion was fitted on generators seen in training, so it is cautious on new ones. v1.2 has not been
+measured on the Reddit, recompression or head-and-shoulders sets below. Only the central part of
+large images reaches Community Forensics. The heatmap shows the CLIP probe only. Weights are for
+non-commercial use, as v1.1.
+
+Set `MF_WEIGHTS_DIR` to `weights/clip-l14-probe-v1` to go back to v1.1.
+
+---
+
+Everything below describes the v1.1 probe, which v1.2 contains unchanged.
 
 ## Summary
 

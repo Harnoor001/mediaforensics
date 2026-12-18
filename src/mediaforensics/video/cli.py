@@ -302,7 +302,7 @@ def evaluate(
     summary = evaluate_video(
         _video_root() / "features",
         weights_dir or DEFAULT_VIDEO_WEIGHTS,
-        Settings.from_env().weights_dir,
+        Settings.from_env().clip_probe_dir,
         out_dir,
     )
     console.print((out_dir / "summary.md").read_text(encoding="utf-8"))

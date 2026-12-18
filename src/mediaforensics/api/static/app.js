@@ -232,7 +232,7 @@ function detectorsFor(r) {
   const rows = [];
   const m = r.model;
   if (r.media_type === "image") {
-    if (m) rows.push(detectorRow("Content", "Whole image, CLIP ViT-L/14", m.probability_ai, m.band_low, m.band_high));
+    if (m) rows.push(detectorRow("Content", `Whole image, CLIP ViT-L/14${m.name.includes("commfor") ? " + Community Forensics" : ""}`, m.probability_ai, m.band_low, m.band_high));
     const e = r.edit_model;
     if (e) rows.push(detectorRow("Pixel-level edits", `${e.crops} full-resolution patches`, e.probability_ai, e.band_low, e.band_high));
     (r.faces || []).forEach((f, i) => rows.push(

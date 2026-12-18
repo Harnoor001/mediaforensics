@@ -18,6 +18,22 @@ web app, a REST API and a CLI. The same command and the same endpoint also take
 
 ![Web app](docs/assets/screenshot.png)
 
+**Image detector v1.2 (default).** The v1.1 probe is now combined with a fine-tuned Community
+Forensics network ([model card](docs/MODEL_CARD.md)):
+
+| 800 OpenFake test images (unseen generators) and 787 held-out real portraits | v1.1 | v1.2 |
+|---|---|---|
+| ROC-AUC | 0.978 | **0.990** |
+| AI images scoring 70% or more | **82.0%** | 79.0% |
+| AI images caught at v1.1's false-alarm rate (2.5% of reals) | 82.0% | **89.5%** |
+| AI images rated "likely AI" | 74.3% | **76.0%** |
+| AI images wrongly rated "no AI indicators" | **7.8%** | 11.0% |
+| Real images scoring 70% or more | 2.5% | **0.8%** |
+| Real portraits scoring 70% or more | 4.7% | **0.1%** |
+| Real portraits rated "no AI indicators" | 81.2% | **99.0%** |
+
+The table below is the fuller evaluation of the v1.1 probe alone.
+
 <!-- RESULTS:START -->
 ## Results
 
@@ -168,7 +184,7 @@ curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
   "verdict_label": "Likely AI-generated",
   "score": 0.97,
   "summary": "The detector rates this image 97% likely to be AI-generated. No signed provenance confirms it, ...",
-  "model": {"name": "clip-probe", "probability_ai": 0.97, "band_low": 0.254, "band_high": 0.83, "crops": 1},
+  "model": {"name": "clip-commfor-image-fusion", "probability_ai": 0.97, "band_low": 0.254, "band_high": 0.83, "crops": 1},
   "evidence": [
     {"source": "model", "code": "model.score", "direction": "ai", "strength": "strong", "...": "..."},
     {"source": "file", "code": "file.no_metadata", "direction": "neutral", "strength": "info", "...": "..."}
@@ -212,7 +228,7 @@ the face-swap weights, which are not committed (see `MF_FACESWAP_WEIGHTS_DIR` be
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MF_WEIGHTS_DIR` | `weights/clip-l14-probe-v1` | Content probe |
+| `MF_WEIGHTS_DIR` | `weights/clip-commfor-image-v1` | Image content detector (v1.2 fused; set `weights/clip-l14-probe-v1` for v1.1) |
 | `MF_EDIT_WEIGHTS_DIR` | `weights/clip-l14-edit-v1` | Edit probe; `MF_EDIT_DETECTOR=0` turns the edit detector off |
 | `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-commfor-video-v1`, `weights/clip-l14-face-v1` | Video detector (v1.3 fused; set `weights/clip-l14-video-v1` for v1.1) and face-track probe |
 | `MF_AUDIO_WEIGHTS_DIR` | `weights/xlsr300m-speech-probe-v1` | Audio probe |

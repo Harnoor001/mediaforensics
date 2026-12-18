@@ -7,7 +7,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PACKAGE_DIR = Path(__file__).resolve().parent
-DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
+# Image detector v1.2: the CLIP probe fused with fine-tuned Community Forensics.
+DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-commfor-image-v1"
+# The CLIP probe on its own (v1.1): still the base of v1.2, and the video baseline.
+CLIP_PROBE_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"
 DEFAULT_EDIT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-edit-v1"
 # Face-swap ResNet. Its weights (~171 MB) are not committed: put the
 # exported folder here or point MF_FACESWAP_WEIGHTS_DIR at it (see docs/MODEL_CARD_FACESWAP.md).
@@ -57,6 +60,12 @@ class Settings:
     load_model: bool = True
     result_cache_size: int = 200
     data_dir: Path = field(default_factory=_default_data_dir)
+
+    @property
+    def clip_probe_dir(self) -> Path:
+        """Weights for code that uses the CLIP probe without the fusion."""
+        fused = (self.weights_dir / "fusion.json").is_file()
+        return CLIP_PROBE_WEIGHTS_DIR if fused else self.weights_dir
 
     @classmethod
     def from_env(cls) -> Settings:

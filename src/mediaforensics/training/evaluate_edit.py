@@ -97,13 +97,15 @@ def content_probabilities(
 
     from mediaforensics.config import Settings
     from mediaforensics.detectors.backbone import ClipBackbone
-    from mediaforensics.detectors.image import ClipProbeDetector
+    from mediaforensics.detectors.image import load_image_detector
     from mediaforensics.imaging import to_rgb
 
     settings = Settings.from_env()
     probe = LinearProbe.load(settings.weights_dir)
     backbone = ClipBackbone(probe.config.backbone, probe.config.layers, runtime=runtime)
-    detector = ClipProbeDetector(probe, backbone, max_crops=settings.max_crops)
+    detector = load_image_detector(
+        settings.weights_dir, probe, backbone, max_crops=settings.max_crops
+    )
     out: dict[str, float] = {}
     for i, key in enumerate(keys):
         source, name = key.split("/", 1)

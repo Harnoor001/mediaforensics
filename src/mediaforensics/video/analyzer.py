@@ -193,8 +193,8 @@ class VideoAnalyzer:
         probe = LinearProbe.load(settings.video_weights_dir)
         base = settings.base
         image_probe = None
-        if (base.weights_dir / CONFIG_FILE).is_file():
-            image_probe = LinearProbe.load(base.weights_dir)
+        if (base.clip_probe_dir / CONFIG_FILE).is_file():
+            image_probe = LinearProbe.load(base.clip_probe_dir)
         backbone = backbone or ClipBackbone(
             model_id=probe.config.backbone,
             layers=probe.config.layers,

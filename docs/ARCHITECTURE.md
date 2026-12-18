@@ -73,6 +73,12 @@ crops are taken along the long side, covering the full frame. Because the
 probe is linear, averaging the crops' logits equals scoring their averaged
 features, and evaluation uses exactly the same procedure.
 
+**Two views of the image (v1.2).** The default image detector adds a fine-tuned Community
+Forensics ViT-S/16 that reads the central 384 px at native resolution, where fine generator traces
+survive. `FusedImageDetector` sums the two logits with the weights in `fusion.json`, then applies
+the probe's calibration and bands. `load_image_detector` picks it when the weights folder holds a
+`fusion.json`; code that needs the probe alone uses `Settings.clip_probe_dir`.
+
 **Shortcut prevention.** Real photos in web datasets are mostly small JPEGs;
 generator outputs are often large PNGs. A detector can score well by learning
 "PNG and large means fake", then fail on a recompressed fake. During training

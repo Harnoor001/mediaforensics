@@ -488,14 +488,14 @@ def train(
 
     ``--no-balance-sources --no-pool-validation --version 1.0.0`` reproduces v1.0.
     """
-    from mediaforensics.config import DEFAULT_WEIGHTS_DIR, Settings
+    from mediaforensics.config import CLIP_PROBE_WEIGHTS_DIR, Settings
     from mediaforensics.training.train import train_probe
 
     _setup_logging(False)
     settings = Settings.from_env()
     probe = train_probe(
         features_dir or settings.data_dir / "features",
-        out or DEFAULT_WEIGHTS_DIR,
+        out or CLIP_PROBE_WEIGHTS_DIR,
         version=version,
         portraits=portraits,
         balance_sources=balance_sources,
@@ -530,7 +530,7 @@ def evaluate(
     _setup_logging(False)
     settings = Settings.from_env()
     aucs = evaluate_all(
-        features_dir or settings.data_dir / "features", settings.weights_dir, out_dir
+        features_dir or settings.data_dir / "features", settings.clip_probe_dir, out_dir
     )
     summary = json.loads((out_dir / "metrics.json").read_text(encoding="utf-8"))
     for path, marker in ((readme, "RESULTS"), (model_card, "CARD")):

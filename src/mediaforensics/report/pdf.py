@@ -24,8 +24,10 @@ from mediaforensics.schemas import AnalysisResult
 METHOD = (
     "The file is checked for Content Credentials (C2PA), IPTC/XMP source type, EXIF and PNG "
     "text that declare AI use or a camera. The content detector is a logistic-regression probe "
-    "on CLIP ViT-L/14 features of the whole image at 224 px; the pixel-level detector is a "
-    "second probe on 224 px patches at the image's own resolution. Both are calibrated to "
+    "on CLIP ViT-L/14 features of the whole image at 224 px, combined in the default model with "
+    "a fine-tuned Community Forensics network that reads the central 384 px at native "
+    "resolution; the pixel-level detector is another probe on 224 px patches at the image's own "
+    "resolution. Both are calibrated to "
     "probabilities. File evidence shifts their log-odds by fixed weights, and a signed or "
     "embedded declaration of AI use decides the verdict on its own."
 )

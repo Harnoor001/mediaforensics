@@ -56,6 +56,12 @@ def _info_only(result: Any, code: str) -> bool:
     return any(code in e.code and e.strength == "info" for e in result.evidence)
 
 
+def content_detail(detector_name: str) -> str:
+    """What the image content detector reads, by model."""
+    detail = "Whole image, CLIP ViT-L/14"
+    return f"{detail} + Community Forensics" if "commfor" in detector_name else detail
+
+
 def detector_rows(result: Any) -> list[DetectorRow]:
     """One row per detector that ran, in the order the main web page uses."""
     rows: list[DetectorRow] = []
@@ -69,7 +75,8 @@ def detector_rows(result: Any) -> list[DetectorRow]:
             )
 
     if result.media_type == "image":
-        add("Content", "Whole image, CLIP ViT-L/14", result.model)
+        if result.model is not None:
+            add("Content", content_detail(result.model.name), result.model)
         edit = result.edit_model
         add("Pixel-level edits", f"{edit.crops if edit else 0} full-resolution patches", edit)
     elif result.media_type == "video":

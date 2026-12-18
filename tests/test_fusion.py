@@ -91,3 +91,10 @@ def test_model_evidence_direction() -> None:
     assert model_evidence(model(0.97)).direction == "ai"
     assert model_evidence(model(0.5)).direction == "neutral"
     assert model_evidence(model(0.03)).direction == "authentic"
+
+
+def test_model_evidence_says_what_the_fused_model_reads() -> None:
+    plain = model_evidence(model(0.5)).detail
+    fused = model_evidence(model(0.5).model_copy(update={"name": "clip-commfor-image-fusion"}))
+    assert "Community Forensics" not in plain
+    assert "central 384 px at native resolution" in fused.detail

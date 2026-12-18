@@ -60,15 +60,20 @@ def model_evidence(model: ModelScore) -> Evidence:
         direction, strength = "authentic", ("moderate" if p <= 0.05 else "weak")
     else:
         direction, strength = "neutral", "weak"
+    reads = f" features of the whole image, averaged over {model.crops} crop(s)"
+    if "commfor" in model.name:
+        reads = (
+            f": CLIP reads the whole image in {model.crops} crop(s) and Community Forensics "
+            "reads the central 384 px at native resolution"
+        )
     return Evidence(
         source="model",
         code="model.score",
         title=f"Content detector rates the image {p:.0%} likely AI-generated",
         detail=(
-            f"{model.name} v{model.version} on {model.backbone} features of the whole image, "
-            f"averaged over {model.crops} crop(s). Above {model.band_high:.0%} counts as likely "
-            f"AI and below {model.band_low:.0%} as no indication; both thresholds come from "
-            "validation data."
+            f"{model.name} v{model.version} on {model.backbone}{reads}. "
+            f"Above {model.band_high:.0%} counts as likely AI and below "
+            f"{model.band_low:.0%} as no indication; both thresholds come from validation data."
         ),
         direction=direction,
         strength=strength,

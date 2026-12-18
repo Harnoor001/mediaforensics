@@ -25,18 +25,6 @@ streamlit run streamlit_app/app.py
 The first start downloads about 3 GB of model weights from Hugging Face, so it
 takes several minutes. No secrets are needed.
 
-## Two pages: simple and full
-
-- **Simple** (on Streamlit Community Cloud): the file, a plain result such as "Likely made by
-  AI", the chance of AI as a percentage, and two plain sentences on why. No detectors,
-  evidence, charts, heatmaps or downloads.
-- **Full** (everywhere else, such as your own computer): the technical page with detectors,
-  timeline, evidence, limitations, heatmaps and the PDF and JSON downloads.
-
-The page picks itself: the app checks whether it runs from Streamlit Cloud's checkout folder
-(`/mount/src/`). Set `MF_PORTAL_VIEW=simple` or `MF_PORTAL_VIEW=full` to choose by hand, for
-example to preview the simple page locally.
-
 After a push, reboot the app (Manage app → ⋮ → Reboot app): file watching is off, so the
 running app keeps the old code until it restarts.
 

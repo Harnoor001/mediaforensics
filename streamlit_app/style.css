@@ -37,5 +37,3 @@
   .mf-evidence li { flex-direction: column; gap: .35rem; }
   .mf-tag { flex: none; align-self: flex-start; }
 }
-.mf-plain { margin: .9rem 0 0; font-size: 1.05rem; line-height: 1.5; }
-.mf-plain + .mf-plain { margin-top: .35rem; opacity: .8; }

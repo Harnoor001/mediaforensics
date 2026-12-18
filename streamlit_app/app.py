@@ -4,10 +4,6 @@ Run locally from the repository root:
 
     streamlit run streamlit_app/app.py
 
-Two pages: on Streamlit Community Cloud visitors get a simple result (a plain verdict, the
-chance of AI and two sentences on why); everywhere else you get the full technical page with
-detectors, evidence and the PDF report. Set MF_PORTAL_VIEW=simple or full to choose.
-
 See docs/DEPLOY_STREAMLIT.md for how it is deployed.
 """
 
@@ -53,7 +49,6 @@ FILE_TYPES = [
     *("wav", "mp3", "flac", "ogg", "opus", "m4a", "aac"),
 ]
 STYLE = Path(__file__).with_name("style.css")
-MODE = view.page_mode(os.environ.get("MF_PORTAL_VIEW", ""), Path(__file__).resolve().as_posix())
 
 
 @st.cache_resource(show_spinner=False)
@@ -88,8 +83,7 @@ def analyse(pool: ModelPool, upload: Any, explain: bool) -> None:
         try:
             analysis = pool.analyze(data, upload.name, explain=explain)
             st.session_state.analysis = analysis
-            if MODE == "full":  # the simple page offers no downloads
-                st.session_state.pdf = view.report_pdf(analysis, data)
+            st.session_state.pdf = view.report_pdf(analysis, data)
         except AnalysisError as exc:  # about the file, safe to show
             st.session_state.error = exc.message
         except Exception:
@@ -133,8 +127,6 @@ def show_media(upload: Any, analysis: PortalAnalysis | None) -> None:
         st.video(upload)
     elif kind == "audio":
         st.audio(upload)
-    elif kind == "image" and MODE == "simple":
-        st.image(upload)
     elif kind == "image" and analysis is not None:
         result = analysis.result
         views = [("Original", None, "")]
@@ -195,14 +187,6 @@ def show_timeline(result: Any) -> None:
         )
 
 
-def show_simple_result(analysis: PortalAnalysis) -> None:
-    result = analysis.result
-    plain = view.plain_summary(result.verdict, analysis.media)
-    st.html(view.simple_verdict_html(result.verdict, plain.label, result.score))
-    if plain.lines:  # "No signs of AI" has none, and Streamlit rejects an empty block
-        st.html(view.plain_lines_html(plain.lines))
-
-
 def show_result(analysis: PortalAnalysis, pdf: bytes) -> None:
     result = analysis.result
     model = result.model
@@ -245,24 +229,18 @@ def main() -> None:
     limits = pool.limits
 
     st.title("Was this made by AI?")
-    if MODE == "full":
-        st.write(
-            "Upload an image, a video or an audio clip. Each file is checked by the detectors "
-            "for its type and by its file metadata, then given a verdict you can trace back to "
-            "the evidence."
-        )
-    else:
-        st.write(
-            "Upload an image, a video or an audio clip to find out whether it was made or "
-            "changed by AI."
-        )
+    st.write(
+        "Upload an image, a video or an audio clip. Each file is checked by the detectors for "
+        "its type and by its file metadata, then given a verdict you can trace back to the "
+        "evidence."
+    )
     upload = st.file_uploader(
         f"Image up to {limits.image_mb:g} MB, video up to {limits.video_mb:g} MB and "
         f"{limits.video_s:g} seconds, audio up to {limits.audio_mb:g} MB and "
         f"{limits.audio_s / 60:g} minutes",
         type=FILE_TYPES,
     )
-    explain = MODE == "full" and st.toggle(
+    explain = st.toggle(
         "Show image heatmaps (slower)",
         help="For images only: shows which regions influenced the scores.",
     )
@@ -278,13 +256,9 @@ def main() -> None:
             media, findings = st.columns([5, 7], gap="large")
             with media:
                 show_media(upload, analysis)
-                if MODE == "full":
-                    st.html(view.facts_html(view.facts(analysis.result)))
+                st.html(view.facts_html(view.facts(analysis.result)))
             with findings:
-                if MODE == "full":
-                    show_result(analysis, st.session_state.pdf)
-                else:
-                    show_simple_result(analysis)
+                show_result(analysis, st.session_state.pdf)
 
 
 main()

@@ -11,6 +11,8 @@ import pytest
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
+from mediaforensics.schemas import Verdict
+
 from .audio_helpers import speechlike, wav_bytes
 from .helpers import jpeg_bytes, noise_image
 from .test_portal_pool import Counter
@@ -121,4 +123,18 @@ def test_simple_page_shows_only_verdict_percent_and_two_lines(simple_app: Any, k
     assert not simple_app.subheader
     assert not simple_app.expander
     assert not simple_app.tabs
-    assert html.count("mf-plain") == 2
+    verdict = simple_app.session_state["analysis"].result.verdict
+    assert html.count("mf-plain") == (0 if verdict == Verdict.NO_AI_INDICATORS else 2)
+
+
+def test_simple_page_with_no_signs_of_ai_shows_only_the_result(
+    simple_app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mediaforensics.portal import view
+
+    monkeypatch.setattr(view, "plain_summary", lambda *_a: view.PlainSummary("No signs of AI", ()))
+    simple_app.file_uploader[0].set_value(UPLOADS["image"]()).run()
+    assert not simple_app.exception
+    html = _content_html(simple_app)
+    assert "No signs of AI" in html
+    assert "mf-plain" not in html

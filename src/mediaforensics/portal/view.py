@@ -167,7 +167,7 @@ MADE_BY_AI_REASON = {
 @dataclass(frozen=True)
 class PlainSummary:
     label: str
-    lines: tuple[str, str]  # what we found, and why
+    lines: tuple[str, ...]  # what we found and why; empty when there is no sign of AI
 
 
 def page_mode(setting: str, app_path: str) -> Mode:
@@ -179,7 +179,12 @@ def page_mode(setting: str, app_path: str) -> Mode:
 
 
 def plain_summary(verdict: Verdict, kind: Kind) -> PlainSummary:
-    """The verdict for someone who does not want the technical detail: a label and two lines."""
+    """The verdict for someone who does not want the technical detail: a label and two lines.
+
+    "No signs of AI" stands on its own, without lines.
+    """
+    if verdict == Verdict.NO_AI_INDICATORS:
+        return PlainSummary(PLAIN_LABELS[verdict], ())
     reason = {
         Verdict.AI_GENERATED: "Information saved inside the file names an AI tool.",
         Verdict.AI_EDITED: "Information saved inside the file names an AI tool.",
@@ -188,7 +193,6 @@ def plain_summary(verdict: Verdict, kind: Kind) -> PlainSummary:
             "The fine detail of the picture looks re-drawn by an AI editing tool."
         ),
         Verdict.INCONCLUSIVE: "Its result falls in the grey zone between real and AI.",
-        Verdict.NO_AI_INDICATORS: "None of our checks found the traces AI tools usually leave.",
     }[verdict]
     return PlainSummary(PLAIN_LABELS[verdict], (plain_sentence(verdict, kind), reason))
 

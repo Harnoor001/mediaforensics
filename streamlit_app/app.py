@@ -199,7 +199,8 @@ def show_simple_result(analysis: PortalAnalysis) -> None:
     result = analysis.result
     plain = view.plain_summary(result.verdict, analysis.media)
     st.html(view.simple_verdict_html(result.verdict, plain.label, result.score))
-    st.html(view.plain_lines_html(plain.lines))
+    if plain.lines:  # "No signs of AI" has none, and Streamlit rejects an empty block
+        st.html(view.plain_lines_html(plain.lines))
 
 
 def show_result(analysis: PortalAnalysis, pdf: bytes) -> None:

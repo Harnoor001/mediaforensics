@@ -114,7 +114,7 @@ JARGON = ("detector", "clip", "threshold", "probe", "provenance", "c2pa", "metad
 def test_plain_summary_is_two_lines_without_jargon(verdict: Verdict, kind: str) -> None:
     plain = view.plain_summary(verdict, kind)  # type: ignore[arg-type]
     assert plain.label
-    assert len(plain.lines) == 2
+    assert len(plain.lines) == (0 if verdict == Verdict.NO_AI_INDICATORS else 2)
     words = " ".join((plain.label, *plain.lines)).lower()
     for term in JARGON:
         assert term not in words, (verdict, kind, term)
@@ -151,3 +151,10 @@ def test_simple_verdict_card_shows_label_and_percent() -> None:
 )
 def test_page_mode(setting: str, app_path: str, mode: str) -> None:
     assert view.page_mode(setting, app_path) == mode
+
+
+def test_no_signs_of_ai_gets_no_explanation() -> None:
+    plain = view.plain_summary(Verdict.NO_AI_INDICATORS, "image")
+    assert plain.label == "No signs of AI"
+    assert plain.lines == ()
+    assert view.plain_lines_html(plain.lines) == ""

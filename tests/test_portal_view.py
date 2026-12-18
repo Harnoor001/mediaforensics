@@ -104,3 +104,50 @@ def test_data_uri_bytes_round_trip(settings: Any, stub_detector: Any) -> None:
     )
     assert result.heatmap_png is not None
     assert view.data_uri_bytes(result.heatmap_png)[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0")
+
+
+JARGON = ("detector", "clip", "threshold", "probe", "provenance", "c2pa", "metadata", "model", "%")
+
+
+@pytest.mark.parametrize("verdict", list(Verdict))
+@pytest.mark.parametrize("kind", ["image", "video", "audio"])
+def test_plain_summary_is_two_lines_without_jargon(verdict: Verdict, kind: str) -> None:
+    plain = view.plain_summary(verdict, kind)  # type: ignore[arg-type]
+    assert plain.label
+    assert len(plain.lines) == 2
+    words = " ".join((plain.label, *plain.lines)).lower()
+    for term in JARGON:
+        assert term not in words, (verdict, kind, term)
+
+
+def test_plain_summary_says_why() -> None:
+    edited = view.plain_summary(Verdict.LIKELY_AI_EDITED, "image")
+    assert edited.label == "Likely edited by AI"
+    assert "edit" in edited.lines[1]
+    voice = view.plain_summary(Verdict.LIKELY_AI_GENERATED, "audio")
+    assert voice.label == "Likely made by AI"
+    assert "voice" in voice.lines[1]
+    declared = view.plain_summary(Verdict.AI_GENERATED, "video")
+    assert "inside the file" in declared.lines[1]
+
+
+def test_simple_verdict_card_shows_label_and_percent() -> None:
+    markup = view.simple_verdict_html(Verdict.LIKELY_AI_GENERATED, "Likely made by AI", 0.873)
+    assert "mf-ai" in markup
+    assert "Likely made by AI" in markup
+    assert "87%" in markup
+    assert "mf-scale" not in markup
+
+
+@pytest.mark.parametrize(
+    ("setting", "app_path", "mode"),
+    [
+        ("simple", "/home/me/app.py", "simple"),
+        ("full", "/mount/src/mediaforensics/streamlit_app/app.py", "full"),
+        ("", "/mount/src/mediaforensics/streamlit_app/app.py", "simple"),
+        ("", "C:/Users/me/mediaforensics/streamlit_app/app.py", "full"),
+        ("nonsense", "/home/me/app.py", "full"),
+    ],
+)
+def test_page_mode(setting: str, app_path: str, mode: str) -> None:
+    assert view.page_mode(setting, app_path) == mode

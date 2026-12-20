@@ -7,16 +7,16 @@
     24
   ],
   "feature_dim": 4864,
-  "version": "1.4.0",
-  "created_utc": "2026-12-19T09:54:27+00:00",
-  "platt_a": 1.0258769989013672,
-  "platt_b": -0.7335398197174072,
+  "version": "1.5.0",
+  "created_utc": "2026-12-20T04:38:55+00:00",
+  "platt_a": 1.0527620146518872,
+  "platt_b": 0.19772155594172938,
   "threshold": 0.6395,
   "band_low": 0.25402594725761607,
   "band_high": 0.8302055746933751,
   "training": {
-    "dataset": "ComplexDataLab/OpenFake (CC BY-NC 4.0)",
-    "train_split": "core/train (random row groups) + core/validation (cross-fitted)",
+    "dataset": "ComplexDataLab/OpenFake (CC BY-NC 4.0), Open Images portraits, V&A posters, LAION-Mobile phone photos, Dollar Street",
+    "train_split": "72544 images (31692 AI) for training, 12691 for validation, split by website or household",
     "sample_weighting": "per source 1/sqrt(count), classes weighted equally",
     "extra_real": null,
     "augmentation": "random downscale (short side 256-1024, p=0.7), Gaussian blur (p=0.1), JPEG re-encode q65-100 (p=0.9), random crop position",
@@ -28,21 +28,26 @@
       "no_indicators_edge_ai_tail": 0.02
     },
     "feature_runtime": "openvino-gpu-f16",
-    "fusion": "fused logit = w_clip * probe logit + w_commfor * Community Forensics logit + bias, then Platt scaling; fitted on v1.4 validation images and OpenFake Reddit stills, half weight each; threshold and bands are v1.1's",
-    "commfor": "OwensLab/commfor-model-384 (MIT), fine-tuned in three rounds (v1.2, v1.3, v1.4) on 12210 images (4437 AI): OpenFake core/train, Open Images portraits, V&A posters; downscale, noise and JPEG 30-95 augmentation"
+    "fusion": "fused logit = w_clip * probe logit + w_commfor * Community Forensics logit + bias, then Platt scaling; fitted on v1.5 validation images and OpenFake Reddit stills, half weight each; threshold and bands are v1.1's",
+    "commfor": "OwensLab/commfor-model-384 (MIT), fine-tuned in four rounds (v1.2, v1.3, v1.4, v1.5); the last on 72544 images (31692 AI), 6 epochs; downscale, noise, photo-filter and JPEG augmentation"
   },
   "validation_metrics": {
     "set": "OpenFake test sample (unseen generators): 400 AI, 400 real; 787 held-out real portraits",
-    "roc_auc": 0.9929,
-    "ai_at_least_70pct": 0.9075,
-    "real_at_least_70pct": 0.02,
-    "portraits_at_least_70pct": 0.0064,
+    "roc_auc": 0.9998,
+    "ai_at_least_70pct": 0.9525,
+    "real_at_least_70pct": 0.0,
+    "portraits_at_least_70pct": 0.0038,
     "benchmark": {
       "set": "909 verified images, not used in training: 461 AI, 448 real",
-      "roc_auc": 0.9876,
-      "ai_at_least_70pct": 0.8612,
-      "real_at_least_70pct": 0.0156,
-      "real_posters_at_least_70pct": 0.022
+      "roc_auc": 0.9868,
+      "ai_at_least_70pct": 0.8959,
+      "real_at_least_70pct": 0.0246,
+      "real_posters_at_least_70pct": 0.0879
+    },
+    "phone_photos": {
+      "set": "real phone photos, not used in training: 1987 VizWiz, 2000 LAION-Mobile",
+      "vizwiz_at_least_70pct": 0.0015,
+      "laion_mobile_at_least_70pct": 0.0075
     }
   },
   "input": "global",

@@ -118,7 +118,7 @@ def test_settings_point_probe_only_users_at_the_plain_probe(tmp_path: Path) -> N
 def test_the_default_image_weights_are_the_fused_model() -> None:
     fused, plain = LinearProbe.load(DEFAULT_WEIGHTS_DIR), LinearProbe.load(CLIP_PROBE_WEIGHTS_DIR)
     fusion = FusionParams.load(DEFAULT_WEIGHTS_DIR)
-    assert fused.config.version == "1.4.0"
+    assert fused.config.version == "1.5.0"
     assert (DEFAULT_WEIGHTS_DIR / fusion.commfor_file).is_file()
     assert fused.coef.shape == plain.coef.shape
     for field in ("threshold", "band_low", "band_high"):

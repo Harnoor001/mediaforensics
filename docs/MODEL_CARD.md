@@ -1,47 +1,51 @@
-# Model card: image content detector v1.4 (default) and clip-l14-probe v1.1
+# Model card: image content detector v1.5 (default) and clip-l14-probe v1.1
 
-## v1.4: CLIP probe + Community Forensics
+## v1.5: CLIP probe + Community Forensics
 
 The default since December 2026 (`src/mediaforensics/weights/clip-commfor-image-v1/`). Two networks
 read each image:
 
 * **CLIP probe**, built like the v1.1 probe described below and refitted with the new images. It
   sees the whole image at 224 px.
-* **Community Forensics** ViT-S/16 (`OwensLab/commfor-model-384`, MIT), fine-tuned in three rounds
-  (v1.2, v1.3, v1.4). The last round used 12,210 images (4,437 AI): OpenFake training files,
-  Open Images portraits, and 1,457 real and 840 AI posters, with downscale, noise and JPEG 30-95
-  augmentation. It reads the central 384 px at native resolution.
+* **Community Forensics** ViT-S/16 (`OwensLab/commfor-model-384`, MIT), fine-tuned in four rounds
+  (v1.2 to v1.5). The last round used 72,544 images (31,692 AI): OpenFake training files, Open
+  Images portraits, V&A posters, LAION-Mobile phone photos and Dollar Street household photos, with
+  downscale, noise, photo-filter and JPEG augmentation. It reads the central 384 px at native resolution.
 * **Fusion** (`fusion.json`): a weighted sum of the two logits, fitted on validation images and
   OpenFake Reddit stills. The threshold (0.64) and bands (0.25 / 0.83) are v1.1's.
 
-| Test | v1.2 | v1.4 |
+| Test | v1.4 | v1.5 |
 |---|---|---|
 | **909-image benchmark** (461 AI, 448 real) | | |
-| ROC-AUC | 0.975 | **0.988** |
-| AI images scoring 70% or more | 75.5% | **86.1%** |
-| &nbsp;&nbsp;FLUX.2 klein images | 50% | **74%** |
-| &nbsp;&nbsp;Filtered or heavily recompressed images | 59% | **81%** |
-| Real images scoring 70% or more | 1.6% | 1.6% |
-| Real images rated "inconclusive" | **3.8%** | 8.3% |
+| ROC-AUC | 0.988 | 0.987 |
+| AI images scoring 70% or more | 86.1% | **89.6%** |
+| &nbsp;&nbsp;FLUX.2 klein images | 74% | **81%** |
+| &nbsp;&nbsp;Filtered or heavily recompressed images | 81% | **87%** |
+| Real images scoring 70% or more | **1.6%** | 2.5% |
+| &nbsp;&nbsp;Real posters | **2.2%** | 8.8% |
+| Real images rated "inconclusive" | 8.3% | 8.5% |
 | **800 OpenFake test images** (unseen generators) | | |
-| ROC-AUC | 0.990 | **0.993** |
-| AI images scoring 70% or more | 79.0% | **90.8%** |
-| Real images scoring 70% or more | **0.8%** | 2.0% |
-| **787 held-out real portraits** scoring 70% or more | **0.1%** | 0.6% |
+| ROC-AUC | 0.993 | **1.000** |
+| AI images scoring 70% or more | 90.8% | **95.3%** |
+| Real images scoring 70% or more | 2.0% | **0.0%** |
+| **787 held-out real portraits** scoring 70% or more | 0.6% | **0.4%** |
+| **Real phone photos** scoring 70% or more | | |
+| &nbsp;&nbsp;2,000 web photos (LAION-Mobile) | 4.0% | **0.8%** |
+| &nbsp;&nbsp;1,987 photos by blind users (VizWiz) | 0.8% | **0.2%** |
 
-**How it was chosen.** Seven pass marks were fixed before training, and v1.4 passes all of them.
-v1.3 was not released: it wrongly scored 8 of 91 real posters at 70% or more. v1.4 adds poster
-images to training and scores 2 of 91 there (v1.2: 3).
+**How it was chosen.** The pass marks were fixed before training. v1.5 fails two of them: it wrongly
+scores 8 of 91 real posters at 70% or more (at most 4 allowed), which also takes all real benchmark
+images to 11 of 448 (at most 9 allowed). It passes the rest. The project owner released it anyway,
+because it is clearly better on ordinary photos and on AI images.
 
 **Limitations.**
 
-* 64 of the 461 AI images in the benchmark still score below 70%. Filtered, heavily recompressed
-  and small images are missed most often.
-* More real images than in v1.2 are rated "inconclusive", and slightly more real images and
-  portraits score 70% or more on the older tests.
-* The poster problem was found on the same benchmark that now shows it fixed, so that result still
-  needs confirming on new posters.
-* v1.4 has not been measured on the Reddit, recompression or head-and-shoulders sets below.
+* **Real posters.** About 1 in 11 scores 70% or more, mostly flat graphics, ads built on stock
+  photos, and digital illustrations. Treat a high score on a poster with care.
+* 48 of the 461 AI images in the benchmark still score below 70%.
+* The benchmark ROC-AUC did not rise, so part of the gain on AI images comes from higher scores
+  overall.
+* v1.5 has not been measured on the Reddit, recompression or head-and-shoulders sets below.
 * Only the central part of large images reaches Community Forensics. The heatmap shows the CLIP
   probe only. Weights are for non-commercial use, as v1.1.
 

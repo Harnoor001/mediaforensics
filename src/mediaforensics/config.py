@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PACKAGE_DIR = Path(__file__).resolve().parent
-# Image detector v1.4: the CLIP probe fused with fine-tuned Community Forensics.
+# Image detector v1.5: the CLIP probe fused with fine-tuned Community Forensics.
 DEFAULT_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-commfor-image-v1"
 # The CLIP probe on its own (v1.1): the video baseline and the starting point for training.
 CLIP_PROBE_WEIGHTS_DIR = PACKAGE_DIR / "weights" / "clip-l14-probe-v1"

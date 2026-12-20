@@ -18,23 +18,30 @@ web app, a REST API and a CLI. The same command and the same endpoint also take
 
 ![Web app](docs/assets/screenshot.png)
 
-**Image detector v1.4 (default).** A CLIP probe combined with a fine-tuned Community Forensics
+**Image detector v1.5 (default).** A CLIP probe combined with a fine-tuned Community Forensics
 network ([model card](docs/MODEL_CARD.md)):
 
-| Test | v1.2 | v1.4 |
+| Test | v1.4 | v1.5 |
 |---|---|---|
 | **909-image benchmark** (461 AI, 448 real) | | |
-| ROC-AUC | 0.975 | **0.988** |
-| AI images scoring 70% or more | 75.5% | **86.1%** |
-| &nbsp;&nbsp;FLUX.2 klein images | 50% | **74%** |
-| &nbsp;&nbsp;Filtered or heavily recompressed images | 59% | **81%** |
-| Real images scoring 70% or more | 1.6% | 1.6% |
-| Real images rated "inconclusive" | **3.8%** | 8.3% |
+| ROC-AUC | 0.988 | 0.987 |
+| AI images scoring 70% or more | 86.1% | **89.6%** |
+| &nbsp;&nbsp;FLUX.2 klein images | 74% | **81%** |
+| &nbsp;&nbsp;Filtered or heavily recompressed images | 81% | **87%** |
+| Real images scoring 70% or more | **1.6%** | 2.5% |
+| &nbsp;&nbsp;Real posters | **2.2%** | 8.8% |
+| Real images rated "inconclusive" | 8.3% | 8.5% |
 | **800 OpenFake test images** (unseen generators) | | |
-| ROC-AUC | 0.990 | **0.993** |
-| AI images scoring 70% or more | 79.0% | **90.8%** |
-| Real images scoring 70% or more | **0.8%** | 2.0% |
-| **787 held-out real portraits** scoring 70% or more | **0.1%** | 0.6% |
+| ROC-AUC | 0.993 | **1.000** |
+| AI images scoring 70% or more | 90.8% | **95.3%** |
+| Real images scoring 70% or more | 2.0% | **0.0%** |
+| **787 held-out real portraits** scoring 70% or more | 0.6% | **0.4%** |
+| **Real phone photos** scoring 70% or more | | |
+| &nbsp;&nbsp;2,000 web photos (LAION-Mobile) | 4.0% | **0.8%** |
+| &nbsp;&nbsp;1,987 photos by blind users (VizWiz) | 0.8% | **0.2%** |
+
+**Known weakness:** v1.5 wrongly scores about 1 in 11 real posters at 70% or more, mostly flat
+graphics, ads and digital illustrations.
 
 The table below is the fuller evaluation of the v1.1 probe alone.
 
@@ -232,7 +239,7 @@ the face-swap weights, which are not committed (see `MF_FACESWAP_WEIGHTS_DIR` be
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MF_WEIGHTS_DIR` | `weights/clip-commfor-image-v1` | Image content detector (v1.4 fused; set `weights/clip-l14-probe-v1` for v1.1) |
+| `MF_WEIGHTS_DIR` | `weights/clip-commfor-image-v1` | Image content detector (v1.5 fused; set `weights/clip-l14-probe-v1` for v1.1) |
 | `MF_EDIT_WEIGHTS_DIR` | `weights/clip-l14-edit-v1` | Edit probe; `MF_EDIT_DETECTOR=0` turns the edit detector off |
 | `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-commfor-video-v1`, `weights/clip-l14-face-v1` | Video detector (v1.3 fused; set `weights/clip-l14-video-v1` for v1.1) and face-track probe |
 | `MF_AUDIO_WEIGHTS_DIR` | `weights/xlsr300m-speech-probe-v1` | Audio probe |

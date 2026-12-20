@@ -44,7 +44,7 @@ from mediaforensics.portal.pool import ModelPool, PortalAnalysis
 
 logger = logging.getLogger("mediaforensics.portal")
 FILE_TYPES = [
-    *("jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff", "avif"),
+    *("jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff", "avif", "heic", "heif"),
     *("mp4", "m4v", "mov", "webm", "mkv", "avi"),
     *("wav", "mp3", "flac", "ogg", "opus", "m4a", "aac"),
 ]

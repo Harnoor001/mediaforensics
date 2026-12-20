@@ -24,6 +24,7 @@ classifiers = [
 dependencies = [
   "numpy>=1.26",
   "pillow>=10.3",
+  "pillow-heif>=0.18",  # iPhone photos (HEIC)
   "torch>=2.2",
   "timm>=1.0",
   "transformers>=4.44",

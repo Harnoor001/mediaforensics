@@ -64,6 +64,23 @@ AI_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ]
 ]
 
+# A credit line is free text (a photographer, an agency), so a tool name in it is only a
+# declaration when the line says so, as in Google's "Made with Google AI".
+CREDIT_DECLARES_AI = re.compile(
+    r"\b(?:made|created|edited|generated) (?:with|by|using)\b.*\bai\b", re.IGNORECASE
+)
+# Tool names that are also ordinary words. In a caption they count only next to an AI word.
+AMBIGUOUS_TOOLS = {"Google Imagen / Gemini", "Adobe Firefly", "Grok", "Ideogram"}
+AI_CONTEXT = re.compile(
+    r"\bai\b|\bgenerat(?:ed|ive|or)\b|\bprompt\b"
+    r"|\b(?:made|created|edited|rendered) (?:with|by|in|using)\b",
+    re.IGNORECASE,
+)
+# "Not AI-generated", "no Midjourney", "made without DALL-E".
+NEGATION = re.compile(
+    r"\b(?:not|no|non|never|without|isn't|wasn't)\b[\s\-\w]{0,20}$", re.IGNORECASE
+)
+
 EDITOR_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (name, re.compile(pattern, re.IGNORECASE))
     for name, pattern in [
@@ -296,6 +313,19 @@ def _tool_matches(texts: list[str]) -> list[str]:
     return hits
 
 
+def _caption_matches(texts: list[str]) -> list[str]:
+    """Like :func:`_tool_matches` for human-written captions, which can deny AI use or use
+    a tool's name as an ordinary word."""
+    hits: list[str] = []
+    for text in texts:
+        for name, pattern in AI_TOOL_PATTERNS:
+            if name in hits or (name in AMBIGUOUS_TOOLS and not AI_CONTEXT.search(text)):
+                continue
+            if any(not NEGATION.search(text[: m.start()]) for m in pattern.finditer(text)):
+                hits.append(name)
+    return hits
+
+
 def _editor_matches(texts: list[str]) -> list[str]:
     return sorted({name for t in texts for name, p in EDITOR_PATTERNS if p.search(t)})
 
@@ -476,6 +506,7 @@ def inspect_metadata(raw: bytes, img: Image.Image) -> MetadataFindings:
         )
 
     # 3. Tools that name themselves.
+    credits = xmp_fields.get("credit", [])
     tool_fields = [
         exif.get("Software", ""),
         exif.get("Make", ""),
@@ -483,7 +514,7 @@ def inspect_metadata(raw: bytes, img: Image.Image) -> MetadataFindings:
         exif.get("HostComputer", ""),
         *xmp_fields.get("creator_tool", []),
         *xmp_fields.get("software_agent", []),
-        *xmp_fields.get("credit", []),
+        *[c for c in credits if CREDIT_DECLARES_AI.search(c)],
         png_text.get("Software", ""),
         png_text.get("Source", ""),
     ]
@@ -504,12 +535,14 @@ def inspect_metadata(raw: bytes, img: Image.Image) -> MetadataFindings:
         exif.get("ImageDescription", ""),
         exif.get("UserComment", "") if not gen_found else "",
         *xmp_fields.get("description", []),
+        *[c for c in credits if not CREDIT_DECLARES_AI.search(c)],
         png_text.get("Description", ""),
         png_text.get("Comment", ""),
         png_text.get("Title", ""),
         jpeg_comment,
     ]
-    mentions = [t for t in _tool_matches([d for d in description_fields if d]) if t not in tools]
+    captions = [d for d in description_fields if d]
+    mentions = [t for t in _caption_matches(captions) if t not in tools]
     if mentions and not gen_found:
         ev.append(
             Evidence(

@@ -61,11 +61,13 @@ def model_evidence(model: ModelScore) -> Evidence:
     else:
         direction, strength = "neutral", "weak"
     reads = f" features of the whole image, averaged over {model.crops} crop(s)"
+    origin = "both thresholds come from validation data"
     if "commfor" in model.name:
         reads = (
             f": CLIP reads the whole image in {model.crops} crop(s) and Community Forensics "
             "reads the central 384 px at native resolution"
         )
+        origin = "both thresholds were set on v1.1's validation data and kept since"
     return Evidence(
         source="model",
         code="model.score",
@@ -73,7 +75,7 @@ def model_evidence(model: ModelScore) -> Evidence:
         detail=(
             f"{model.name} v{model.version} on {model.backbone}{reads}. "
             f"Above {model.band_high:.0%} counts as likely AI and below "
-            f"{model.band_low:.0%} as no indication; both thresholds come from validation data."
+            f"{model.band_low:.0%} as no indication; {origin}."
         ),
         direction=direction,
         strength=strength,

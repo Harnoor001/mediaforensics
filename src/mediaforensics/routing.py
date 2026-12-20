@@ -41,6 +41,8 @@ class UnsupportedMediaError(AnalysisError):
 def _is_image(data: bytes) -> bool:
     from PIL import Image
 
+    import mediaforensics.heif  # noqa: F401  (lets Pillow open iPhone photos)
+
     try:
         with Image.open(io.BytesIO(data)) as img:
             return bool(img.format)

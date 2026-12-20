@@ -150,3 +150,30 @@ def test_inspect_file_reports_no_c2pa_for_plain_jpeg() -> None:
     img = Image.open(io.BytesIO(data))
     report = inspect_file(data, img, "image/jpeg")
     assert report.fields["c2pa"]["present"] is False
+
+
+def _credit(text: str) -> bytes:
+    return jpeg_bytes(noise_image(), xmp=xmp_packet(f'photoshop:Credit="{text}"'))
+
+
+def test_a_credit_line_is_not_a_declaration() -> None:
+    """A studio called Gemini must not turn a real photo into 'AI-generated'."""
+    codes = _codes(_inspect(_credit("Gemini Photo Studio")))
+    assert not codes & {"meta.ai_tool", "meta.ai_mention"}
+    assert "meta.ai_tool" in _codes(_inspect(_credit("Made with Google AI")))
+    assert "meta.ai_mention" in _codes(_inspect(_credit("Midjourney")))
+
+
+def test_captions_that_deny_ai_or_use_ordinary_words_are_ignored() -> None:
+    for text in (
+        "Not AI-generated. Real photo.",
+        "This is not an AI-generated image",
+        "Shot on film, no Midjourney",
+        "Gemini constellation over Shimla",
+        "Firefly on a leaf",
+    ):
+        data = jpeg_bytes(noise_image(), exif={0x010E: text})
+        assert "meta.ai_mention" not in _codes(_inspect(data)), text
+    for text in ("AI-generated with Gemini", "Made with Firefly", "a Midjourney test"):
+        data = jpeg_bytes(noise_image(), exif={0x010E: text})
+        assert "meta.ai_mention" in _codes(_inspect(data)), text

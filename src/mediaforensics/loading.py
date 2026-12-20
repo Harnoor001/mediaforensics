@@ -9,11 +9,12 @@ from dataclasses import dataclass
 
 from PIL import Image
 
+import mediaforensics.heif  # noqa: F401  (lets Pillow open iPhone photos)
 from mediaforensics.errors import FileTooLargeError, InvalidImageError, UnsupportedFormatError
 from mediaforensics.imaging import to_rgb
 from mediaforensics.schemas import FileInfo
 
-SUPPORTED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "MPO", "AVIF"}
+SUPPORTED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "MPO", "AVIF", "HEIF"}
 # Pillow's MIME table has no entry for some formats it can decode.
 _EXTRA_MIME = {"AVIF": "image/avif"}
 

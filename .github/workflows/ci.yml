@@ -22,14 +22,17 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install CPU PyTorch
-        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - name: Install package
-        run: pip install -e ".[dev,train,c2pa]"
+        run: pip install -e ".[dev,train,c2pa,video,audio,faceswap]"
       - name: Lint
         run: |
           ruff check .
           ruff format --check .
+      # NumPy's type stubs differ between the versions each Python gets, so check types on the
+      # version set in pyproject.toml only.
       - name: Type-check
+        if: matrix.python-version == '3.11'
         run: mypy
       - name: Test
         run: pytest -m "not slow" --cov --cov-report=term-missing

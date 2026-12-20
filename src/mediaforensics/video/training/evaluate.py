@@ -309,7 +309,7 @@ def evaluate_video(
         train, val, probe_blocks(probe), float(probe.config.training.get("C", 0.01))
     )
 
-    summary = _round(summary)
+    summary.update(_round(summary))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     (out_dir / "summary.md").write_text(markdown_summary(summary), encoding="utf-8")

@@ -41,8 +41,8 @@ def test_first_page_states_the_limits(app: Any) -> None:
     assert not app.exception
     assert app.title[0].value == "Was this made by AI?"
     assert "50 MB" in app.file_uploader[0].label
-    assert not app.caption
-    assert not app.divider
+    assert "does not save it" in app.caption[0].value
+    assert "sole basis" in app.caption[0].value
 
 
 @pytest.mark.parametrize("kind", ["image", "video", "audio"])

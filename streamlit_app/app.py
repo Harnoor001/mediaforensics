@@ -240,6 +240,12 @@ def main() -> None:
         f"{limits.audio_s / 60:g} minutes",
         type=FILE_TYPES,
     )
+    st.caption(
+        "Your file is sent to this page's server on Streamlit Community Cloud and kept in "
+        "memory while this tab is open. This app does not save it. Please do not upload private "
+        "or sensitive files. Research tool for non-commercial use: scores are statistical, can be "
+        "wrong, and must not be the sole basis for a decision about a person."
+    )
     explain = st.toggle(
         "Show image heatmaps (slower)",
         help="For images only: shows which regions influenced the scores.",

@@ -133,6 +133,15 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
     async def _analysis_error(_: Request, exc: AnalysisError) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
+    @app.exception_handler(ModuleNotFoundError)
+    async def _missing_package(request: Request, exc: ModuleNotFoundError) -> JSONResponse:
+        """One package of an optional extra is missing, and this file needs it."""
+        package = (exc.name or "").split(".")[0]
+        if package not in plugins.EXTRA_PACKAGES:
+            raise exc
+        media = "video" if package == "cv2" or "/video/" in request.url.path else "audio"
+        return await _analysis_error(request, plugins.missing_extra(media, package))
+
     @app.middleware("http")
     async def _security_headers(request: Request, call_next: Any) -> Response:
         response: Response = await call_next(request)
@@ -249,6 +258,7 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
         getter = ctx.analyzers.get(media_type)
         if getter is None:
             raise UnsupportedMediaError(f"{media_type} analysis is not available on this server.")
+        plugins.require_decoder(media_type)
         plugin_analyzer = await run_in_threadpool(getter)
         found, attachment = await run_in_threadpool(
             analyze_as, media_type, data, name, plugin_analyzer

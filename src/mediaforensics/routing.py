@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from mediaforensics.errors import AnalysisError
+from mediaforensics.plugins import require_decoder
 
 if TYPE_CHECKING:
     from mediaforensics.audio.schemas import AudioAnalysisResult
@@ -105,6 +106,7 @@ def detect_media_type(data: bytes, filename: str) -> MediaKind | None:
 
 def make_analyzer(media: MediaKind, *, no_model: bool = False) -> Any:
     """A fresh analyzer for ``media``, configured from the environment."""
+    require_decoder(media)
     if media == "image":
         from mediaforensics.analyzer import Analyzer
         from mediaforensics.config import Settings

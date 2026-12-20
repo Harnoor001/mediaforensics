@@ -156,7 +156,8 @@ mediaforensics data samples --per-class 6             # labelled demo images fro
 audio files alike. The type is decided from the file's content (the extension only
 breaks a tie), and the result carries a `media_type`. A file that is none of the
 three is refused: the CLI reports it and the API answers `415`. Video and audio need
-the `video` and `audio` extras from the [quick start](#quick-start).
+the `video` and `audio` extras from the [quick start](#quick-start); without them the CLI
+says which one to install and the API answers `501`.
 
 ```bash
 mediaforensics analyze photo.jpg clip.mp4 voice.wav       # mixed batch, one table

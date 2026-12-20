@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 
 from mediaforensics.errors import FileTooLargeError
+from mediaforensics.plugins import require_decoder
 from mediaforensics.video.analyzer import VideoAnalyzer
 from mediaforensics.video.config import VideoSettings
 from mediaforensics.video.schemas import VideoAnalysisResult
@@ -119,6 +120,7 @@ def create_router(ctx: ApiContext, analyzer: VideoAnalyzer | None = None) -> API
                 raise FileTooLargeError(f"File exceeds the {settings.max_upload_mb} MB limit.")
             chunks.append(chunk)
         data = b"".join(chunks)
+        require_decoder("video")
         current = await run_in_threadpool(get_analyzer)
         analysis = await run_in_threadpool(current.analyze, data, file.filename or "upload")
         ctx.store.put(analysis.result, analysis.poster)

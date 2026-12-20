@@ -22,14 +22,40 @@ GPU, memory and network instead of slowing each other down.
 from __future__ import annotations
 
 import importlib
+import importlib.util
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING
+
+from mediaforensics.errors import MissingExtraError
 
 if TYPE_CHECKING:
     from filelock import FileLock
 
 MEDIA_PACKAGES: tuple[str, ...] = ("video", "audio")
+
+# Packages that can decode each media type. With none of them, no such file can be read.
+DECODERS: dict[str, tuple[str, ...]] = {"video": ("av",), "audio": ("soundfile", "av")}
+# Packages of the optional extras that a decoder may need for one file but not another.
+EXTRA_PACKAGES = frozenset({"av", "soundfile", "scipy", "cv2"})
+
+
+def missing_extra(media: str, package: str | None = None) -> MissingExtraError:
+    """The error to show when ``media`` support, or one ``package`` of it, is not installed."""
+    detail = f" (missing package '{package}')" if package else ""
+    return MissingExtraError(
+        f"{media.capitalize()} support is not installed{detail}: install the '{media}' extra."
+    )
+
+
+def require_decoder(media: str) -> None:
+    """Raise :class:`MissingExtraError` if nothing installed can read ``media`` files.
+
+    Call it before loading a model, so a basic install does not download one for nothing.
+    """
+    packages = DECODERS.get(media, ())
+    if packages and not any(importlib.util.find_spec(name) for name in packages):
+        raise missing_extra(media)
 
 
 def load_media_module(media: str, submodule: str) -> ModuleType | None:

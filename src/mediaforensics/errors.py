@@ -25,3 +25,9 @@ class FileTooLargeError(AnalysisError):
 
 class ModelUnavailableError(AnalysisError):
     status_code = 503
+
+
+class MissingExtraError(AnalysisError):
+    """The file's media type needs an optional extra that is not installed."""
+
+    status_code = 501

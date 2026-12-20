@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -195,3 +196,76 @@ def test_cli_missing_package_names_it(tmp_path: Path, monkeypatch: pytest.Monkey
     (tmp_path / "c.mp4").write_bytes(_mp4(None))
     result = runner.invoke(cli_app, ["analyze", str(tmp_path / "c.mp4"), "--no-model"])
     assert "missing package 'av'" in " ".join(result.output.split())
+
+
+def _without(monkeypatch: pytest.MonkeyPatch, *packages: str) -> None:
+    for name in packages:
+        monkeypatch.setitem(sys.modules, name, None)
+
+
+@pytest.mark.parametrize("route", ["/api/v1/analyze", "/api/v1/audio/analyze"])
+def test_audio_upload_without_the_extra_says_what_to_install(
+    route: str, settings: Settings, analyzer: Analyzer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = wav_bytes(speechlike(1.0))
+    _without(monkeypatch, "soundfile", "av")
+    with TestClient(create_app(settings, analyzer), raise_server_exceptions=False) as client:
+        res = client.post(route, files={"file": ("a.wav", data)})
+        # Refused before the speech model is loaded (or downloaded).
+        assert client.get("/api/health").json()["media"]["audio"]["loaded"] is False
+    assert res.status_code == 501
+    assert "audio support is not installed" in res.json()["detail"].lower()
+    assert "'audio' extra" in res.json()["detail"]
+
+
+@pytest.mark.parametrize("route", ["/api/v1/analyze", "/api/v1/video/analyze"])
+def test_video_upload_without_the_extra_says_what_to_install(
+    route: str, settings: Settings, analyzer: Analyzer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = _mp4(None)
+    _without(monkeypatch, "av")
+    with TestClient(create_app(settings, analyzer), raise_server_exceptions=False) as client:
+        res = client.post(route, files={"file": ("clip.mp4", data)})
+    assert res.status_code == 501
+    assert "'video' extra" in res.json()["detail"]
+
+
+def test_wav_upload_works_with_only_the_video_extra(
+    settings: Settings, analyzer: Analyzer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = wav_bytes(speechlike(1.0))
+    _without(monkeypatch, "soundfile")  # PyAV reads it instead
+    with TestClient(create_app(settings, analyzer)) as client:
+        res = client.post("/api/v1/analyze", files={"file": ("a.wav", data)})
+    assert res.status_code == 200
+
+
+def test_audio_upload_with_part_of_the_extra_names_the_missing_package(
+    settings: Settings, analyzer: Analyzer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = b"ID3" + bytes(7) + b"\xff\xfb\x90\x00" * 500
+    _without(monkeypatch, "av")  # soundfile is there, but MP3 needs PyAV
+    with TestClient(create_app(settings, analyzer), raise_server_exceptions=False) as client:
+        res = client.post("/api/v1/analyze", files={"file": ("a.mp3", data)})
+    assert res.status_code == 501
+    assert "missing package 'av'" in res.json()["detail"]
+
+
+def test_image_upload_works_without_the_extras(
+    settings: Settings, analyzer: Analyzer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _without(monkeypatch, "soundfile", "av")
+    with TestClient(create_app(settings, analyzer)) as client:
+        res = client.post("/api/v1/analyze", files={"file": ("p.png", png_bytes(noise_image()))})
+    assert res.status_code == 200
+
+
+def test_cli_without_the_video_extra_says_what_to_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "clip.mp4"
+    path.write_bytes(_mp4(None))
+    _without(monkeypatch, "av")
+    out = runner.invoke(cli_app, ["analyze", str(path), "--no-model"])
+    assert out.exit_code == 1
+    assert "'video' extra" in " ".join(out.output.split())

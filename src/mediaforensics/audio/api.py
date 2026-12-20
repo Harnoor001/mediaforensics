@@ -23,6 +23,7 @@ from fastapi.responses import FileResponse, Response
 from mediaforensics.audio.config import AudioSettings
 from mediaforensics.audio.schemas import AudioAnalysisResult
 from mediaforensics.errors import FileTooLargeError
+from mediaforensics.plugins import require_decoder
 
 if TYPE_CHECKING:
     from mediaforensics.api.app import ApiContext
@@ -93,6 +94,7 @@ def create_router(ctx: ApiContext) -> APIRouter:
         data = await file.read(limit + 1)
         if len(data) > limit:
             raise FileTooLargeError(f"File exceeds the {settings.max_upload_mb} MB limit.")
+        require_decoder("audio")
         analyzer = await run_in_threadpool(get_analyzer)
         result = await run_in_threadpool(analyzer.analyze, data, file.filename or "upload", model)
         ctx.store.put(result, None)

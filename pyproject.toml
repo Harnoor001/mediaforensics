@@ -41,7 +41,8 @@ dependencies = [
 [project.optional-dependencies]
 c2pa = ["c2pa-python>=0.6"]
 # Video and audio extras live on separate lines so their branches merge cleanly.
-video = ["av>=14", "opencv-python-headless>=4.8"]
+# av 19 dropped metadata_errors, which keeps files with garbled tags readable.
+video = ["av>=14,<19", "opencv-python-headless>=4.8"]
 openvino = ["openvino>=2024.4"]
 train = [
   "huggingface_hub>=0.23",
@@ -50,7 +51,7 @@ train = [
   "matplotlib>=3.8",
   "pyyaml>=6",
 ]
-audio = ["soundfile>=0.12", "av>=12", "scipy>=1.10"]
+audio = ["soundfile>=0.12", "av>=12,<19", "scipy>=1.10"]
 faceswap = ["torchvision>=0.17", "opencv-python-headless>=4.8"]
 dev = [
   "pytest>=8",

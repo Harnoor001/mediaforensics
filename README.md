@@ -1,11 +1,11 @@
 # MediaForensics
 
 **Detect AI-generated and AI-edited images, and explain why.** MediaForensics
-combines two detectors on a shared CLIP backbone with file forensics (C2PA
-Content Credentials, IPTC/XMP, EXIF, embedded generation parameters):
+combines two image detectors with file forensics (C2PA Content Credentials,
+IPTC/XMP, EXIF, embedded generation parameters):
 
-* a **content detector** that looks at the whole image and catches scenes
-  invented by 70+ image generators, and
+* a **content detector** that judges whether the scene was invented by an image
+  generator (trained on images from 70+ generators), and
 * a **pixel-level edit detector** that looks at full-resolution patches and
   catches real photos re-rendered by AI photo editors such as Gemini
   ("Nano Banana") or ChatGPT, even after a screenshot strips the file's
@@ -43,7 +43,8 @@ network ([model card](docs/MODEL_CARD.md)):
 **Known weakness:** v1.5 wrongly scores about 1 in 11 real posters at 70% or more, mostly flat
 graphics, ads and digital illustrations.
 
-The table below is the fuller evaluation of the v1.1 probe alone.
+The next two sections, **Results** and **AI-edited photos**, were measured with the older v1.1
+content detector (the CLIP probe alone). They have not been rerun with v1.5.
 
 <!-- RESULTS:START -->
 ## Results
@@ -97,15 +98,15 @@ Held-out Gemini edits flagged by the edit detector: 99.6% of original files, 98.
   Firefly, OpenAI, Google, camera makers), the IPTC `DigitalSourceType` field,
   Stable Diffusion / ComfyUI / NovelAI / InvokeAI parameters, AI tool names,
   camera EXIF and JPEG quality. The *detector* looks at the pixels.
-- **A content detector that generalises.** Frozen CLIP ViT-L/14, CLS tokens
-  from four transformer layers, and a calibrated linear probe, trained on
-  OpenFake (SD 1.5 to 3.5, SDXL fine-tunes, Flux 1/2, DALL-E 3, Imagen,
-  GPT-image and more). It is evaluated on *newer* generators it never saw
-  (Midjourney 7, GPT-image 1.5, Flux.2, Seedream, Veo and Sora frames), on
-  images from Reddit and on held-out real close-ups of people.
+- **A content detector with two views.** A calibrated linear probe on frozen CLIP
+  ViT-L/14 features reads the whole image, and a fine-tuned Community Forensics
+  ViT-S/16 reads the central 384 px at native resolution. v1.5 was trained on 72,544
+  images: OpenFake, real portraits, museum posters, phone photos and household photos.
+  It is tested on generators left out of training (such as Midjourney 7, GPT-image 1.5
+  and 2, Z-Image Turbo, Veo 3 and Sora 2) and on real portraits and phone photos.
 - **A pixel-level edit detector.** AI photo editors keep the scene of a real
   photo but re-render every pixel, so the content looks real. The same frozen
-  backbone scores 224 px patches cut at the image's own resolution, with a
+  CLIP backbone scores 224 px patches cut at the image's own resolution, with a
   probe trained on real photos paired with Gemini edits of the same photos
   (Pico-Banana-400K) plus diverse real photos, processed identically so that
   file format and size cannot be used as a shortcut. A patch map shows which
@@ -117,8 +118,8 @@ Held-out Gemini edits flagged by the edit detector: 99.6% of original files, 98.
   sources and strengths, and a PDF report with the file's SHA-256.
 - **Built to run anywhere.** FastAPI service with OpenAPI docs, a
   dependency-free web UI, a CLI, Docker, and optional OpenVINO acceleration on
-  Intel GPUs (about 3x faster end to end than PyTorch on a laptop CPU).
-- **Engineering hygiene.** Strict mypy, ruff, around 125 tests, CI on Python
+  Intel GPUs (more than 3x faster end to end than PyTorch on a laptop CPU).
+- **Engineering hygiene.** Strict mypy, ruff, over 300 tests, CI on Python
   3.10-3.12, no pickled models (safetensors + JSON), and upload limits against
   decompression bombs.
 
@@ -129,13 +130,15 @@ Requires Python 3.10+.
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ".[c2pa]"            # add ,openvino for Intel GPU acceleration
+pip install -e ".[c2pa,video,audio]"   # add ,openvino for Intel GPU acceleration
 
 mediaforensics serve                # web app on http://127.0.0.1:8000, API docs at /docs
 ```
 
 The first start downloads the CLIP ViT-L/14 weights (about 1.7 GB) from
-Hugging Face. The trained probe ships with the package.
+Hugging Face. The trained image, video and audio weights ship with the package. For
+images only, `pip install -e ".[c2pa]"` is enough; video and audio files need the
+`video` and `audio` extras. The first audio file also downloads the XLS-R 300M model.
 
 **CLI**
 
@@ -152,7 +155,8 @@ mediaforensics data samples --per-class 6             # labelled demo images fro
 `mediaforensics analyze` and `POST /api/v1/analyze` accept images, videos and
 audio files alike. The type is decided from the file's content (the extension only
 breaks a tie), and the result carries a `media_type`. A file that is none of the
-three is refused: the CLI reports it and the API answers `415`.
+three is refused: the CLI reports it and the API answers `415`. Video and audio need
+the `video` and `audio` extras from the [quick start](#quick-start).
 
 ```bash
 mediaforensics analyze photo.jpg clip.mp4 voice.wav       # mixed batch, one table
@@ -167,7 +171,8 @@ options and data tools.
 **Streamlit (shareable link)**
 
 ```bash
-streamlit run streamlit_app/app.py   # one page, one file at a time
+pip install -e ".[dev,video,audio]"   # dev includes Streamlit
+streamlit run streamlit_app/app.py    # one page, one file at a time
 ```
 
 The same detectors in a page that fits a free Streamlit Community Cloud app;
@@ -176,8 +181,10 @@ see [docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md).
 **Docker**
 
 ```bash
-docker compose up --build          # bakes the model weights into the image
+docker compose up --build          # bakes the CLIP weights into the image
 ```
+
+The Docker image analyzes images only. It does not install the `video` and `audio` extras.
 
 **REST API**
 
@@ -209,10 +216,10 @@ curl -o report.pdf "http://127.0.0.1:8000/api/v1/analyses/<id>/report.pdf"
 
 | Detector | Input | What it scores | Model | In the verdict? | Details |
 |---|---|---|---|---|---|
-| Content | image | Whole image generated by AI | CLIP ViT-L/14 + linear probe | yes | [model card](docs/MODEL_CARD.md) |
+| Content | image | Whole image generated by AI | CLIP ViT-L/14 probe + Community Forensics ViT-S/16 | yes | [model card](docs/MODEL_CARD.md) |
 | Edit | image | Real photo re-rendered by an AI editor | CLIP ViT-L/14 + patch probe | yes | [model card](docs/MODEL_CARD.md) |
 | File forensics | any image file | C2PA, IPTC/XMP, EXIF, generation parameters | rules | yes | [architecture](docs/ARCHITECTURE.md) |
-| Video | video | Frames, face tracks, timeline | CLIP ViT-L/14 + video probe | yes | [model card](docs/MODEL_CARD_VIDEO.md) |
+| Video | video | Frames, face tracks, timeline | CLIP ViT-L/14 probes + Community Forensics ViT-S/16 | yes | [model card](docs/MODEL_CARD_VIDEO.md) |
 | Audio | audio file | Synthetic or cloned speech | frozen XLS-R 300M + linear probe | yes | [model card](docs/MODEL_CARD_AUDIO.md) |
 | Face swap | photo faces and video face tracks | Face swapped or re-enacted (FaceForensics++ style) | ResNet-101 on YuNet crops | **no, information only** (`MF_FACESWAP_IN_VERDICT`, off) | [model card](docs/MODEL_CARD_FACESWAP.md) |
 | Soundtrack | video with audio | Audio detector run on the video's soundtrack (`soundtrack` in the result) | the audio probe | **no, information only** (`MF_SOUNDTRACK_IN_VERDICT`, off) | [video](docs/VIDEO.md) |
@@ -223,8 +230,8 @@ they feed the verdict. Both were tested against the existing real sets
 may enter the verdict only if no real set's share of flagged files rises by more than
 1.0 percentage point. The face-swap score (v4) passes, at +0.6 points at most, but stays
 off by default until the project owner decides to turn it on. The soundtrack score fails
-(+2.4 points on CelebV-HQ) and stays off. The Ips-Hsk audio v6 and edit ResNet were also
-tested head-to-head and not adopted; the same page has the numbers.
+(+2.4 points on CelebV-HQ) and stays off. An audio model and an edit ResNet from the
+author's earlier research prototype (Ips-Hsk, not public) were also tested head-to-head and not adopted; the same page has the numbers.
 
 **Read the face-swap score with care.** On its own it rates 1 of 177 real YouTube face
 clips (0.6%) and none of 787 real close-up photos of people as 50% or more likely
@@ -243,7 +250,7 @@ the face-swap weights, which are not committed (see `MF_FACESWAP_WEIGHTS_DIR` be
 | `MF_EDIT_WEIGHTS_DIR` | `weights/clip-l14-edit-v1` | Edit probe; `MF_EDIT_DETECTOR=0` turns the edit detector off |
 | `MF_VIDEO_WEIGHTS_DIR`, `MF_VIDEO_FACE_WEIGHTS_DIR` | `weights/clip-commfor-video-v1`, `weights/clip-l14-face-v1` | Video detector (v1.3 fused; set `weights/clip-l14-video-v1` for v1.1) and face-track probe |
 | `MF_AUDIO_WEIGHTS_DIR` | `weights/xlsr300m-speech-probe-v1` | Audio probe |
-| `MF_FACESWAP_WEIGHTS_DIR` | `weights/faceswap-ffpp-r101-v4` | Face-swap ResNet-101 (171 MB, **not committed**); without it the face-swap score is skipped and everything else runs. Create it with `python Ips-Hsk/scripts/export_faceswap_run.py` (see docs/MODEL_CARD_FACESWAP.md) |
+| `MF_FACESWAP_WEIGHTS_DIR` | `weights/faceswap-ffpp-r101-v4` | Face-swap ResNet-101 (171 MB, **not committed**); without it the face-swap score is skipped and everything else runs. The weights and their export script are not public, because of the FaceForensics++ terms (see the [model card](docs/MODEL_CARD_FACESWAP.md)) |
 | `MF_FACESWAP_IN_VERDICT` | `0` | `1` makes the face-swap score `moderate` evidence in the verdict |
 | `MF_SOUNDTRACK_IN_VERDICT` | `0` | `1` makes the soundtrack's audio score part of the video verdict |
 | `MF_DEVICE`, `MF_RUNTIME`, `MF_NUM_THREADS` | `auto` | Torch device and runtime (`torch` or `openvino`) |
@@ -254,18 +261,17 @@ The face-swap scorer needs the `faceswap` extra: `pip install -e ".[faceswap]"`
 
 ## Performance
 
-Measured on a laptop (Intel i7-12700H, Iris Xe integrated GPU, no CUDA):
+Image detector v1.5, measured on a laptop (Intel i7-12700H, Iris Xe integrated GPU, no CUDA)
+with eight sample images, after the models had loaded. Middle value, with the range in brackets:
 
-| Runtime | Content detector | Edit detector (4-9 patches) | Heatmaps |
+| Runtime | Content detector | Edit detector | Full analysis |
 |---|---|---|---|
-| OpenVINO, Iris Xe GPU, FP16 (`pip install -e ".[openvino]"`) | ~0.35 s | 0.45-1.1 s | +2-3 s (gradients run in PyTorch) |
-| PyTorch, CPU, FP32 (default, Docker) | ~0.6-1.1 s | 2-4.6 s | +2-3 s |
+| OpenVINO, Iris Xe GPU, FP16 (`pip install -e ".[openvino]"`) | 0.5 s (0.2-0.5) | 0.6 s (0.5-1.1) | 1.2 s (0.9-1.7) |
+| PyTorch, CPU, FP32 (default, Docker) | 1.2 s (0.7-1.5) | 2.9 s (2.1-4.9) | 4.1 s (3.1-6.3) |
 
-A full analysis takes about 1-1.5 s with OpenVINO and 3-5 s on the CPU. Both
-runtimes give the same answer: for the content detector the largest difference
-in calibrated probability across sample images was 0.002. File forensics take
-a few milliseconds. The two detectors share one CLIP backbone, so the edit
-detector adds forward passes, not memory.
+Heatmaps add about 4-5 s, because their gradients run in PyTorch. Both runtimes give the same
+answer: on ten sample images the content score differed by less than 0.001. File forensics take
+a few milliseconds. The CLIP probe and the edit detector share one CLIP backbone.
 
 ## How it works
 
@@ -273,7 +279,7 @@ detector adds forward passes, not memory.
 flowchart LR
     U[Image bytes] --> L[Safe decode + SHA-256]
     L --> F[File forensics<br/>C2PA · IPTC/XMP · EXIF · PNG chunks]
-    L --> D[Content detector<br/>whole image at 224 px → CLIP → probe]
+    L --> D[Content detector<br/>whole image at 224 px → CLIP → probe<br/>+ central 384 px → Community Forensics]
     L --> E[Edit detector<br/>native-resolution patches → CLIP → probe]
     F --> X[Fusion<br/>documented log-odds weights]
     D --> X
@@ -287,19 +293,21 @@ flowchart LR
    an IPTC source-type label or embedded generation parameters settle the
    question on their own. Camera EXIF is weak evidence, because it is easy to
    forge, and missing metadata is not evidence at all.
-3. **Detector.** The image is resized to a 224 px short side and covered with
-   up to three square crops. A frozen CLIP ViT-L/14 encodes each crop. A
-   logistic-regression probe on the CLS tokens of layers 12/16/20/24 plus the
-   projected embedding (4,864 features) scores them, and Platt scaling
-   calibrates the averaged logit. Training weights each generator by
-   1/sqrt(its image count) and also uses the validation images, with
-   calibration fitted on out-of-fold scores (unseen generators 0.965 -> 0.974
-   ROC-AUC over v1.0). In an [ablation](docs/evaluation/ablation.md) these
-   multi-layer features beat the final embedding alone (the UnivFD recipe) on
-   every evaluation set, e.g. Reddit 0.956 vs 0.931 ROC-AUC.
+3. **Content detector.** Two networks read the image and their scores are combined:
+   - *CLIP probe.* The image is resized to a 224 px short side and covered with up to
+     three square crops. A frozen CLIP ViT-L/14 encodes each crop, and a
+     logistic-regression probe scores the CLS tokens of layers 12/16/20/24 plus the
+     projected embedding (4,864 features). In an [ablation](docs/evaluation/ablation.md)
+     with the v1.1 probe, these multi-layer features beat the final embedding alone (the
+     UnivFD recipe) on every evaluation set, e.g. Reddit 0.956 vs 0.931 ROC-AUC.
+   - *Community Forensics.* A ViT-S/16, fine-tuned on this project's training images,
+     reads the central 384 px at native resolution, where fine generator traces survive.
+
+   A weighted sum of the two logits (`fusion.json`) is calibrated with Platt scaling. The
+   content heatmap shows the CLIP probe's view only.
 4. **Edit detector.** The image is only capped at 1536 px on its long side, and
    up to 3 x 3 patches of 224 px are cut at that resolution, so the texture an
-   AI renderer leaves in every pixel survives. The same backbone encodes each
+   AI renderer leaves in every pixel survives. The same CLIP backbone encodes each
    patch; a second probe scores it, and the mean patch logit is calibrated.
    Because AI editors re-render the whole frame, even a small edit (a new hair
    colour, a removed object) leaves the traces everywhere.
@@ -313,7 +321,15 @@ Design decisions, references and the full weight table are in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); training data, metrics and
 known failure modes are in the [model card](docs/MODEL_CARD.md).
 
-## Reproduce the model
+## Reproduce the models
+
+**v1.5 (default).** This repository holds the v1.5 weights, but not its training scripts, which
+are in a separate research repository. The [model card](docs/MODEL_CARD.md) describes the data,
+training steps and tests.
+
+**CLIP probe v1.1 and the edit detector.** The commands below rebuild these two. `train` writes to
+`weights/clip-l14-probe-v1` and leaves the default v1.5 weights alone; set `MF_WEIGHTS_DIR` to that
+folder to use the result.
 
 Training uses [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake)
 (CC BY-NC 4.0, about 4M images). Rather than downloading 3 TB, the pipeline
@@ -360,10 +376,10 @@ src/mediaforensics/
   report/pdf.py      PDF forensic report
   api/               FastAPI app + static web UI
   data/, training/   OpenFake, Pico-Banana and Open Images sampling, feature caches, training, evaluation
-  weights/           trained probes (safetensors + JSON config)
+  weights/           trained detector weights (safetensors + JSON config)
 tests/               unit, API, CLI and pipeline tests (pytest -m "not slow")
 docs/                architecture, model cards, evaluation outputs
-docs/evaluation/merge/   head-to-head results from merging the Ips-Hsk prototype
+docs/evaluation/merge/   head-to-head results from merging the research prototype
 ```
 
 ## Limitations and responsible use
@@ -372,10 +388,11 @@ docs/evaluation/merge/   head-to-head results from merging the Ips-Hsk prototype
   proof, and **no AI indicators** as "nothing found", not "authentic".
 - Accuracy drops on generators released after the training data, on heavily
   recompressed or resized images, and on screenshots.
-- Real close-ups of faces are flagged more often than other real photos (5.7%
-  vs about 3% at the threshold; tight face crops more still), because AI
-  portraits are so common. Retraining on real close-ups was tried and not
-  shipped; see the [model card](docs/MODEL_CARD.md).
+- **Real posters.** v1.5 scores about 1 in 11 real posters (8 of 91) at 70% or more, mostly flat
+  graphics, ads and digital illustrations.
+- Few ordinary photos are wrongly flagged: 0.4% of 787 real close-ups of people, 0.8% of 2,000
+  web phone photos and 0.2% of 1,987 photos by blind users score 70% or more. It can still happen.
+- About 1 in 10 AI images on the 909-image benchmark score below 70%.
 - The edit detector looks for AI re-rendering of pixels. Phone "beauty" modes
   and AI filters re-render pixels too and can trigger it; small edits pasted
   into an otherwise untouched photo (classic inpainting in Photoshop) may be
@@ -398,19 +415,20 @@ docs/evaluation/merge/   head-to-head results from merging the Ips-Hsk prototype
 - Pixel-accurate masks of edited regions (the patch map is coarse).
 - More photo editors in the edit detector's training data (GPT-image, Flux
   Kontext, Qwen-Image-Edit) and real selfies taken with phone beauty modes.
-- Modern real phone photos of people (selfies) in the content detector's
-  training data, to remove its portrait bias without the trade-offs measured
-  in the model card.
+- Real posters, ads and digital illustrations in the content detector's training data, to fix its
+  main weakness.
 
 ## Credits
 
 - Ojha, Li & Lee, *Towards Universal Fake Image Detectors that Generalize Across Generative Models*, CVPR 2023.
 - Koutlis & Papadopoulos, *Leveraging Representations from Intermediate Encoder-blocks for Synthetic Image Detection* (RINE), ECCV 2024.
-- OpenFake dataset, ComplexDataLab (CC BY-NC 4.0). The bundled probe weights inherit its non-commercial terms.
-- Open Images V7 (Google; photos CC BY 2.0, annotations CC BY 4.0): photos of people with large faces, chosen by their "Human face" boxes, measure how often real close-ups are flagged. The photos are not redistributed.
+- Park & Owens, *Community Forensics*, CVPR 2025: `OwensLab/commfor-model-384` (MIT), fine-tuned here for images and video.
+- OpenFake dataset, ComplexDataLab (CC BY-NC 4.0). The bundled image weights inherit its non-commercial terms.
+- Other v1.5 training photos: Victoria and Albert Museum posters (non-commercial use), Dollar Street (CC BY / BY-SA 4.0) and phone photos linked by LAION-Mobile (list CC BY 4.0; the photos keep their owners' rights). None are redistributed.
+- Open Images V7 (Google; photos CC BY 2.0, annotations CC BY 4.0): photos of people with large faces, chosen by their "Human face" boxes. Some train v1.5; 787 held-out ones measure how often real close-ups are flagged. The photos are not redistributed.
 - Pico-Banana-400K, Apple (CC BY-NC-ND 4.0), with Open Images photos (CC BY 2.0). Used to train the edit probe for non-commercial research and demonstration; the dataset itself is not redistributed.
 - OpenAI CLIP ViT-L/14; C2PA via `c2pa-python`.
-- The face-swap scorer is a ResNet-101 fine-tuned on FaceForensics++ in the Ips-Hsk
+- The face-swap scorer is a ResNet-101 fine-tuned on FaceForensics++ in the author's
   research prototype; see [docs/MODEL_CARD_FACESWAP.md](docs/MODEL_CARD_FACESWAP.md) for data and terms.
 
 Code is MIT-licensed; see [LICENSE](LICENSE).

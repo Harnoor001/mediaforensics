@@ -214,6 +214,41 @@ def test_container_evidence_from_tags() -> None:
     assert found.fields["c2pa"]["present"] is False
 
 
+@pytest.mark.parametrize(
+    ("tags", "code"),
+    [
+        # People and studios that share a tool's name say nothing about AI.
+        ({"artist": "Sora Tanaka"}, None),
+        ({"artist": "Sora"}, None),
+        ({"author": "Edited by Sora Tanaka"}, None),
+        ({"copyright": "(c) 2026 Runway Fashion Week"}, None),
+        ({"publisher": "Gemini Photo Studio"}, None),
+        ({"title": "Interview with Sora Tanaka"}, None),
+        ({"artist": "Not AI-generated"}, None),
+        # A hint, not a declaration.
+        ({"copyright": "Luma AI Films"}, "container.ai_mention"),
+        ({"artist": "Made with Sora"}, "container.ai_mention"),
+        ({"title": "Made with Sora"}, "container.ai_mention"),
+        # The credit names only the tool, or says AI was used.
+        ({"artist": "OpenAI Sora"}, "container.ai_tool"),
+        ({"copyright": "(c) 2026 Pika Labs"}, "container.ai_tool"),
+        ({"artist": "Generated with Kling AI"}, "container.ai_tool"),
+        # Software tags hold no people's names, so they still count as they are.
+        ({"encoder": "Sora"}, "container.ai_tool"),
+    ],
+)
+def test_names_in_credits_are_not_declarations(
+    clip: bytes, tags: dict[str, str], code: str | None
+) -> None:
+    probe = load_video(clip, "a.mp4").probe
+    probe.format_tags = tags
+    evidence = inspect_container(clip, probe).evidence
+    assert [e.code for e in evidence if e.direction == "ai"] == ([code] if code else [])
+    verdict = fuse_video(score(0.02), evidence).verdict
+    declared = code == "container.ai_tool"
+    assert verdict is (Verdict.AI_GENERATED if declared else Verdict.NO_AI_INDICATORS)
+
+
 def test_camera_tags_are_weak_authentic(clip: bytes) -> None:
     loaded = load_video(clip, "a.mp4")
     probe = loaded.probe

@@ -19,7 +19,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mediaforensics.forensics.c2pa_check import inspect_c2pa
-from mediaforensics.forensics.metadata import AI_TOOL_PATTERNS, read_xmp_fields
+from mediaforensics.forensics.metadata import (
+    AI_TOOL_PATTERNS,
+    AMBIGUOUS_TOOLS,
+    CREDIT_DECLARES_AI,
+    NEGATION,
+    read_xmp_fields,
+)
 from mediaforensics.schemas import Evidence
 from mediaforensics.video.ingest import VideoProbe
 
@@ -55,7 +61,20 @@ VIDEO_TOOL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ]
 ]
 
-# Tags whose value is the producing tool, versus free-text description tags.
+# Tool names that are also people's names or ordinary words. In a credit or a description
+# they count only next to an AI word: "Sora Tanaka" is a person, "Made with Sora" is not.
+AMBIGUOUS_WORDS = {"sora", "veo", "pika", "kling", "kwai", "runway", "vidu"}
+# No "by" here: "Edited by Sora Tanaka" names a person.
+AI_CONTEXT = re.compile(
+    r"\bai\b|\bgenerat(?:ed|ive|or)\b|\bprompt\b"
+    r"|\b(?:made|created|edited|rendered) (?:with|in|using)\b",
+    re.IGNORECASE,
+)
+# What a credit may hold besides the tool's name and still name nothing but the tool.
+CREDIT_FILLER = re.compile(r"\bcopyright\b|\(c\)|\bai\b|[\W\d_]", re.IGNORECASE)
+
+# Tags whose value is the producing tool, versus credits (a person, a studio or a tool)
+# and free-text description tags.
 TOOL_TAGS = (
     "encoder",
     "software",
@@ -65,11 +84,8 @@ TOOL_TAGS = (
     "vendor_id",
     "creation_tool",
     "tool",
-    "artist",
-    "author",
-    "copyright",
-    "publisher",
 )
+CREDIT_TAGS = ("artist", "author", "copyright", "publisher")
 TEXT_TAGS = ("comment", "description", "title", "synopsis", "keywords", "album", "genre")
 CAMERA_MAKE_TAGS = ("com.apple.quicktime.make", "make", "com.android.manufacturer")
 CAMERA_MODEL_TAGS = ("com.apple.quicktime.model", "model", "com.android.model")
@@ -118,6 +134,31 @@ def tool_matches(texts: list[str]) -> list[str]:
             if pattern.search(text) and not any(name in f for f in found):
                 found.append(name)
     return found
+
+
+def _text_matches(text: str) -> list[str]:
+    """Like :func:`tool_matches` for text written by people, which can deny AI use or hold
+    a person's name that is also a tool's."""
+    found: list[str] = []
+    context = AI_CONTEXT.search(text) is not None
+    for name, pattern in (*VIDEO_TOOL_PATTERNS, *AI_TOOL_PATTERNS):
+        if any(name in f for f in found):
+            continue
+        for m in pattern.finditer(text):
+            ambiguous = name in AMBIGUOUS_TOOLS or m.group().lower() in AMBIGUOUS_WORDS
+            if (context or not ambiguous) and not NEGATION.search(text[: m.start()]):
+                found.append(name)
+                break
+    return found
+
+
+def _credits_a_tool(text: str) -> bool:
+    """Whether a credit says AI was used, or names an AI tool and nothing else."""
+    if CREDIT_DECLARES_AI.search(text):
+        return True
+    for _, pattern in (*VIDEO_TOOL_PATTERNS, *AI_TOOL_PATTERNS):
+        text = pattern.sub(" ", text)
+    return not CREDIT_FILLER.sub("", text)
 
 
 _BASE64 = re.compile(r"^[A-Za-z0-9+/=]{16,}$")
@@ -203,6 +244,10 @@ def inspect_container(raw: bytes, probe: VideoProbe) -> ContainerFindings:
 
     tool_values = _values(tags, TOOL_TAGS) + xmp_fields.get("creator_tool", [])
     tools = tool_matches(tool_values)
+    credits = _values(tags, CREDIT_TAGS)
+    for credit in credits:
+        if _credits_a_tool(credit):
+            tools += [t for t in _text_matches(credit) if t not in tools]
     encoded = encoded_markers(tags)
     if encoded:
         fields["encoded_markers"] = encoded
@@ -213,13 +258,15 @@ def inspect_container(raw: bytes, probe: VideoProbe) -> ContainerFindings:
                 source="container",
                 code="container.ai_tool",
                 title="Container metadata names an AI video tool",
-                detail=f"Encoder/software tags mention: {', '.join(tools)}."
+                detail=f"Software or credit tags name: {', '.join(tools)}."
                 + (f" Encoded tags decode to: {', '.join(encoded)}." if encoded else ""),
                 direction="ai",
                 strength="strong",
             )
         )
-    mentions = [t for t in tool_matches(_values(tags, TEXT_TAGS)) if t not in tools]
+    mentions: list[str] = []
+    for text in [*credits, *_values(tags, TEXT_TAGS)]:
+        mentions += [t for t in _text_matches(text) if t not in (*tools, *mentions)]
     if mentions:
         ev.append(
             Evidence(
